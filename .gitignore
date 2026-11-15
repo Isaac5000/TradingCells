@@ -70,3 +70,13 @@ replay_pid*
 *.bak
 *.swp
 *~
+
+### Skills ###
+.agents/skills/
+.codex/skills/
+.claude/skills/
+.github/skills/
+
+# Archivos generados por Graphify
+graphify-out/
+**/graphify-out/
