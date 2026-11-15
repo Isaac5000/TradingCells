@@ -255,9 +255,9 @@ def resources():
         "property": "trading_cells:syringe_extraction", "entries": extracting, "fallback": {"type": "minecraft:range_dispatch",
         "property": "trading_cells:syringe_load", "fallback": syringe, "entries": loading}}})
 
-    for family in ("speed", "capacity"):
+    for family in ("speed", "quantity"):
         prefix = family
-        texture_family = "speed" if family == "speed" else "mob_farm_capacity"
+        texture_family = "speed" if family == "speed" else "mob_farm_quantity"
         for index, material in enumerate(MATERIALS):
             name = f"{prefix}_{material}_upgrade"
             add(f"{ASSETS}/models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {

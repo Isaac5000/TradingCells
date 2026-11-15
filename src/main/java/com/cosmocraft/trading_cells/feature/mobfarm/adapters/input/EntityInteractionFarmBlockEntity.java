@@ -170,10 +170,25 @@ public final class EntityInteractionFarmBlockEntity extends SimulationInventoryB
     }
     @Override public MachineDiagnosticSnapshot machineDiagnosticSnapshot() {
         boolean full = Arrays.stream(statuses).anyMatch(status -> status == Status.OUTPUT_FULL);
+        boolean error = Arrays.stream(statuses).anyMatch(status -> status == Status.ERROR);
         boolean ready = accepts(WORKER, worker()) && accepts(MODULE, creature()) && (!items.get(ITEM).isEmpty() || !items.get(TOOL).isEmpty());
-        return new MachineDiagnosticSnapshot(!enabled ? MachineDiagnosticStatus.PAUSED : full
-                ? MachineDiagnosticStatus.BLOCKED : ready ? MachineDiagnosticStatus.RUNNING : MachineDiagnosticStatus.INACTIVE,
-                !enabled ? "disabled" : full ? "output_full" : !accepts(WORKER, worker()) ? "missing_worker" : ready ? "" : "missing_input",
+        // A failure in one channel does not stop the other. Expose that as a
+        // partial failure without pretending the whole machine has stopped.
+        boolean availableChannel = Arrays.stream(InteractionSource.values()).anyMatch(source ->
+                !items.get(source.slot()).isEmpty()
+                        && statuses[source.ordinal()] == Status.READY);
+        boolean degraded = (error || full) && ready && availableChannel;
+        MachineDiagnosticStatus state = !enabled ? MachineDiagnosticStatus.PAUSED
+                : degraded ? MachineDiagnosticStatus.DEGRADED
+                : error || full ? MachineDiagnosticStatus.BLOCKED
+                : ready ? MachineDiagnosticStatus.RUNNING : MachineDiagnosticStatus.INACTIVE;
+        String reason = !enabled ? "disabled"
+                : degraded ? (error ? "partial_interaction_error" : "partial_output_full")
+                : error ? "interaction_error"
+                : full ? "output_full"
+                : !accepts(WORKER, worker()) ? "missing_worker"
+                : ready ? "" : "missing_input";
+        return new MachineDiagnosticSnapshot(state, reason,
                 progress, duration, 0, (int) items.subList(FIRST_OUTPUT, CAPACITY).stream().filter(stack -> !stack.isEmpty()).count(), OUTPUT_COUNT);
     }
     @Override public Component getDisplayName() { return Component.translatable("block.trading_cells.entity_interaction_farm"); }

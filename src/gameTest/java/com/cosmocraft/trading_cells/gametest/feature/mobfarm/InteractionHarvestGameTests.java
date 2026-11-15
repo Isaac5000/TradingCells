@@ -25,8 +25,30 @@ public final class InteractionHarvestGameTests {
                 new GameTestCase("interaction_harvest_mooshrooms", 80, InteractionHarvestGameTests::mooshrooms),
                 new GameTestCase("interaction_harvest_farmer_touch", 80, InteractionHarvestGameTests::farmerTouch),
                 new GameTestCase("interaction_harvest_creaking", 80, InteractionHarvestGameTests::creaking),
-                new GameTestCase("speed_upgrade_legacy_aliases", 80, InteractionHarvestGameTests::speedAliases));
+                new GameTestCase("speed_upgrade_legacy_aliases", 80, InteractionHarvestGameTests::speedAliases),
+                new GameTestCase("interaction_handler_registry_freeze", 80,
+                        InteractionHarvestGameTests::registryFreeze));
     }
+    private static void registryFreeze(GameTestHelper h) {
+        var cow = EntityEssenceData.moduleFor(h.getLevel(), Identifier.withDefaultNamespace("cow"));
+        // Harvest seals the handler registry before the first simulated action.
+        InteractionHarvestDispatcher.harvest(h.getLevel(), cow, new ItemStack(Items.BUCKET),
+                InteractionSource.ITEM);
+        try {
+            InteractionHarvestDispatcher.registerHandler(new com.cosmocraft.trading_cells.feature.mobfarm.adapters.interaction.InteractionHarvestHandler() {
+                @Override public boolean supports(net.minecraft.world.entity.LivingEntity entity, ItemStack input) {
+                    return false;
+                }
+                @Override public void interact(DisposableInteractionLevel level,
+                        net.minecraft.world.entity.LivingEntity entity, net.minecraft.world.entity.player.Player actor) {
+                }
+            }, 10);
+            throw new AssertionError("Late handler registration must be rejected");
+        } catch (IllegalStateException expected) {
+            h.succeed();
+        }
+    }
+
     private static void attemptCleanup(GameTestHelper h) {
         var source = h.getLevel();
         var rule = net.minecraft.world.level.gamerules.GameRules.MOB_DROPS;

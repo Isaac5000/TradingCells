@@ -874,6 +874,8 @@ tasks.named('check').configure {
     dependsOn tasks.named('verifyDomainRules')
     dependsOn tasks.named('checkProjectResources')
     dependsOn tasks.named('testRecipeResources')
+    dependsOn tasks.named('checkUpgradeFamilyTextures')
+    dependsOn tasks.named('checkMobSimulationResources')
     dependsOn tasks.named('testLogisticsResourceValidation')
     dependsOn tasks.named('testCreatureDisplayPedestalGeometry')
     dependsOn tasks.named('checkReleaseContracts')

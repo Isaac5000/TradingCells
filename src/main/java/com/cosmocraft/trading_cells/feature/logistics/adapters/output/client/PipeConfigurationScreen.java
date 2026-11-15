@@ -68,9 +68,6 @@ public final class PipeConfigurationScreen extends MachineContainerScreen<PipeCo
         }
         var tier = draft.upgradeTier();
         var profile = draft.profile(selected);
-        button(label("mode." + draft.mode().serializedName()), 12, 28, 108, ignored -> {
-            storeFields(); draft.setMode(draft.mode().next(), true); rebuildWidgets();
-        });
         if (menu.kind() == PipeKind.UNIVERSAL) {
             int index = 0;
             for (var type : LogisticsResourceType.values()) {
@@ -88,7 +85,7 @@ public final class PipeConfigurationScreen extends MachineContainerScreen<PipeCo
             case NEAREST -> Items.COMPASS.getDefaultInstance(); case FARTHEST -> Items.SPYGLASS.getDefaultInstance();
             case EQUAL -> Items.HOPPER.getDefaultInstance(); case RANDOM -> Items.DROPPER.getDefaultInstance();
         };
-        gate(icon(routingIcon, label("routing." + routing.name().toLowerCase(Locale.ROOT)), 16, 68, 18, false, ignored -> {
+        gate(icon(routingIcon, label("routing." + routing.name().toLowerCase(Locale.ROOT)), 52, 28, 18, false, ignored -> {
             storeFields(); var current = draft.profile(selected);
             setProfile(new PipeResourceProfile(current.enabled(), current.channel(), current.filters(), current.filterMode(),
                     PipeRoutingMode.values()[(current.routingMode().ordinal() + 1) % PipeRoutingMode.values().length]));
@@ -97,7 +94,7 @@ public final class PipeConfigurationScreen extends MachineContainerScreen<PipeCo
             case OFF -> Items.BARRIER.getDefaultInstance(); case BLACKLIST -> Items.COAL.getDefaultInstance();
             case WHITELIST -> Items.PAPER.getDefaultInstance(); case RULES -> Items.WRITABLE_BOOK.getDefaultInstance();
         };
-        gate(icon(filterIcon, label("filter.mode." + profile.filterMode().name().toLowerCase(Locale.ROOT)), 16, 90, 18, false, ignored -> {
+        gate(icon(filterIcon, label("filter.mode." + profile.filterMode().name().toLowerCase(Locale.ROOT)), 86, 28, 18, false, ignored -> {
             storeFields(); var current = draft.profile(selected);
             var next = switch (current.filterMode()) {
                 case OFF, RULES -> PipeResourceProfile.FilterMode.WHITELIST;

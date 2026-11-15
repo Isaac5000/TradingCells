@@ -44,8 +44,29 @@ public final class InteractionFarmGameTests {
                 new GameTestCase("interaction_farm_capacity_batches", 80, InteractionFarmGameTests::capacity),
                 new GameTestCase("interaction_farm_capacity_pending", 80, InteractionFarmGameTests::capacityPending),
                 new GameTestCase("interaction_farm_quantity_touch_protection", 80,
-                        InteractionFarmGameTests::quantityTouch));
+                        InteractionFarmGameTests::quantityTouch),
+                new GameTestCase("interaction_farm_partial_diagnostic_contract", 80,
+                        InteractionFarmGameTests::partialDiagnostics));
     }
+    private static void partialDiagnostics(GameTestHelper h) {
+        var machine = farm(h, "trading_cells_gametest:resource_creature");
+        machine.setItem(2, new ItemStack(Items.TNT));
+        cycle(machine);
+        h.assertValueEqual(machine.machineDiagnosticSnapshot().status(),
+                com.cosmocraft.trading_cells.shared.machines.domain.model.MachineDiagnosticStatus.BLOCKED,
+                "A failed sole channel blocks the whole machine");
+        h.assertValueEqual(machine.machineDiagnosticSnapshot().reason(), "interaction_error",
+                "A fully blocked machine keeps its original error reason");
+        machine.setItem(3, new ItemStack(InteractionTestContent.tool));
+        cycle(machine);
+        h.assertValueEqual(machine.machineDiagnosticSnapshot().status(),
+                com.cosmocraft.trading_cells.shared.machines.domain.model.MachineDiagnosticStatus.DEGRADED,
+                "A healthy TOOL channel keeps the machine partially operative");
+        h.assertValueEqual(machine.machineDiagnosticSnapshot().reason(), "partial_interaction_error",
+                "The partial failure is distinguishable from total blockage");
+        h.succeed();
+    }
+
     private static EntityInteractionFarmBlockEntity farm(GameTestHelper h, String type) {
         h.setBlock(GameTestFixtures.TEST_POS, net.minecraft.world.level.block.Blocks.AIR);
         h.setBlock(GameTestFixtures.TEST_POS, MobFarmRegistrationAdapter.INTERACTION_BLOCK.get());
@@ -219,6 +240,22 @@ public final class InteractionFarmGameTests {
         farm.setItem(2, new ItemStack(Items.TNT)); farm.setItem(3, new ItemStack(InteractionTestContent.tool)); cycle(farm);
         h.assertValueEqual(count(farm, Items.LAPIS_LAZULI), 2, "ITEM failure does not block TOOL");
         h.assertValueEqual(farm.getItem(2).getCount(), 1, "Failed channel remains unpaid");
+        h.assertValueEqual(farm.status(InteractionSource.ITEM), Status.ERROR, "Exception is retained for the failing channel");
+        h.assertValueEqual(farm.machineDiagnosticSnapshot().status(),
+                com.cosmocraft.trading_cells.shared.machines.domain.model.MachineDiagnosticStatus.DEGRADED,
+                "A failed channel must not hide production from the other channel");
+        h.assertValueEqual(farm.machineDiagnosticSnapshot().reason(), "partial_interaction_error",
+                "Diagnostic exposes the failed channel without saying the machine stopped");
+        cycle(farm);
+        h.assertValueEqual(count(farm, Items.LAPIS_LAZULI), 4, "Repeated ITEM error still permits TOOL production");
+        farm.toggleEnabled();
+        h.assertValueEqual(farm.machineDiagnosticSnapshot().status(),
+                com.cosmocraft.trading_cells.shared.machines.domain.model.MachineDiagnosticStatus.PAUSED, "Pause takes priority over error");
+        farm.toggleEnabled();
+        farm.setItem(2, new ItemStack(Items.EMERALD));
+        cycle(farm);
+        h.assertValueEqual(farm.machineDiagnosticSnapshot().status(),
+                com.cosmocraft.trading_cells.shared.machines.domain.model.MachineDiagnosticStatus.RUNNING, "Successful retry clears error");
         h.succeed();
     }
     private static void priority(GameTestHelper h) {

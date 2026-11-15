@@ -1,11 +1,20 @@
 # Checklist de publicacion 1.0.0
 
+## Alcance actual
+
+Minecraft 26.3.0, NeoForge 26.3.0.103 y Java 25; confirmar versiones en
+`gradle.properties`. Esta lista se completa para cada candidata y su commit/JAR
+exactos. Las evidencias antiguas del final no validan automaticamente la candidata
+actual. `check` y GameTests no sustituyen la matriz manual ni una instalacion real.
+
 ## Automatizacion
 
-- [x] Ejecutar `clean releaseCheck` dos veces con JAR identico (`2026-08-31`, 26/26 GameTests).
-- [x] Ejecutar `./gradlew runServer` y confirmar que alcanza `Done` sin errores de Trading Cells (`2026-08-25`).
-- [x] Comprobar que `build/libs/trading_cells-1.0.0.jar` es el unico artefacto que se publica.
-- [ ] Confirmar la CI del commit definitivo en Ubuntu, Windows y macOS.
+- [ ] Ejecutar `clean releaseCheck` para la candidata; conservar recuento actual y registros.
+- [ ] Repetir la compilacion limpia y comparar hashes si se certifica reproducibilidad.
+- [ ] Ejecutar `./gradlew runServer` con la candidata y confirmar `Done` sin errores del mod.
+- [ ] Comprobar que `build/libs/trading_cells-1.0.0.jar` es el unico artefacto publicable.
+- [ ] Confirmar CI del commit definitivo: compilacion y GameTests en Ubuntu, portabilidad en Windows.
+- [ ] Registrar prueba manual en macOS si se declara soporte verificado; la CI actual no tiene ese job.
 - [ ] Instalar ese JAR en una instancia limpia, no el classpath de desarrollo.
 
 ## Cliente y graficos
@@ -21,13 +30,21 @@
 - [ ] Probar cada maquina activa, inactiva, sin entrada, bloqueada y con salidas llenas.
 - [ ] Probar tolvas y tuberias por todas las caras, incluyendo objetos y XP liquido.
 - [ ] Probar Trader y Autotrader en multijugador: descuentos, restock, reset, seleccion, XP e intercambio masivo de 2304 operaciones.
-- [ ] Probar todos los objetivos, filtros, pausa, espadas y botin de las Granjas de Esqueletos, Zombis, Saqueadores y Creepers.
+- [ ] Probar Granja de entidades: modelos vanilla/de mods, tiers, filtros, pausa, espada, botin, XP, mejoras de velocidad y cantidad y salidas bloqueadas.
+- [ ] Probar Granja de interacciones: canales ITEM/TOOL independientes, cantidades, desgaste, Toque de Granjero, pausa, mejoras y pendientes tras reinicio.
+- [ ] Provocar una excepcion de interaccion: diagnostico bloqueado, causa en registro sin spam, ningun consumo y funcionamiento del otro canal.
+- [ ] Probar pedestal de criaturas, su representacion, colocacion y recuperacion de datos.
 - [ ] Probar Decapitacion I-VI y niveles de comandos: mundo, granjas, herreria y cabezas externas.
-- [ ] Probar Almacen e Infusor en limites de nivel, `Integer.MAX_VALUE`, fluido y salida ocupada sin perdida de XP.
-- [ ] Probar Toque de Seda II en Infusor y yunque, los diez bloques y las tres clases de herramienta documentadas.
+- [ ] Probar Almacen y Sintetizador de materia (`arcane_infuser`): limites de nivel, `Integer.MAX_VALUE`, fluido y salida ocupada sin perdida de XP.
+- [ ] Probar bloqueo de receta y modos XP del sintetizador, posiciones de ingredientes y recarga de datapacks con receta bloqueada ausente.
+- [ ] Probar jeringa, recarga, extraccion I-IV, viales, estabilizacion, recipientes devueltos, nucleos y modelos sin perdida de datos.
+- [ ] Probar Mesa de esencias y Generador de criaturas: XP I-IV, huevo como ingrediente, blacklist, huevos registrados/fallback y automatizacion.
+- [ ] Probar estacion de tormentas, condensador de 256 cargas, recarga/descarga de porra y soldador, Irrompible, Reparacion y transformaciones no letales/letales.
+- [ ] Probar Toque de Seda II en Sintetizador y yunque, los diez bloques y las tres clases de herramienta documentadas.
 - [ ] Confirmar que cada bloque especial solo obtiene velocidad eficiente con su herramienta correcta y Toque de Seda II.
 - [ ] Romper y recolocar generador, generador de desafio, arca, tarta parcial y bloques sospechosos comprobando sus datos.
-- [ ] Convertir un generador simple y otro modificado a huevo: vista fija, ausencia de advertencia confiable, tooltip, brillo, consumo unico, equipo, efectos, pasajeros y montura.
+- [ ] Extraer huevo de un generador colocado con Shift + clic derecho: mano ocupada, huevo centrado sobre el bloque, sin conversion al usar el bloque en el aire; conservar equipo, efectos, pasajeros y montura.
+- [ ] Cancelar o provocar fallo de aparicion del huevo: restaurar NBT completo y preview del generador, sin perdida ni duplicacion; reintento posterior correcto.
 - [ ] Completar una prueba normal y una ominosa con uno y varios jugadores; verificar recompensas, suspension por distancia, criaturas fugadas, salida/reentrada y bloqueo de reinicio por redstone.
 - [ ] Reabrir una misma arca normal y ominosa varias veces con el mismo jugador, comprobar que no guarda UUID y revisar el nombre localizado del objeto ominoso.
 - [ ] Verificar que arena y grava sospechosas conservan contenido pero reinician el progreso de cepillado.
@@ -46,16 +63,28 @@
 
 ## Publicacion
 
-- [x] Revisar `README.md`, `CHANGELOG.md`, configuracion y plantilla de CurseForge (`2026-08-25`).
+- [ ] Revisar `README.md`, `CHANGELOG.md`, configuracion y plantilla de CurseForge contra la candidata actual.
 - [ ] Completar imagenes, enlace de soporte y permiso de modpacks en la plantilla.
 - [ ] Verificar recetas, traducciones, modelos y pestañas creativas en la instancia limpia.
 - [ ] Archivar registros de la matriz manual y las mediciones aceptadas junto a la version.
 
-## Informe de ejecucion
+## Evidencias de la candidata
+
+Registrar aqui las comprobaciones del commit/JAR a publicar. Cada fila debe
+identificar tambien cambios locales cuando no corresponda a un commit limpio.
+Las ejecuciones de desarrollo no certifican por si solas el JAR final.
+
+| Fecha | Commit/JAR y cambios locales | Prueba | Resultado | Registro |
+| --- | --- | --- | --- | --- |
+| 2026-11-15 | HEAD `8660f35` + cambios locales de auditoria (sin commit) | `clean releaseCheck` x3: dos ejecuciones con 184/184 GameTests y otra con 185/185; 68/68 pruebas Python, SHA-256 del JAR igual en las tres | Automatizacion local correcta; **no certifica publicacion** | SHA-256 `42186B20B50C238390E6886E84E58CA672C4E924570512342AA6CF57F3A11020`; logs de terminal local |
+| Pendiente | Candidata por fijar | Matriz completa y JAR instalado | No certificada | Pendiente |
+
+## Evidencias historicas
 
 Cada fila debe incluir fecha, backend, mods, mundo o plantilla, resultado y un
 enlace o ruta al registro. No se marca una combinacion como aprobada solo por
 haber solicitado el backend: el log debe confirmar el backend efectivo.
+Las cifras y hashes siguientes pertenecen a versiones anteriores, no a 26.3.
 
 | Fecha | Prueba/backend | Mods | Mundo/plantilla | Resultado | Registro |
 | --- | --- | --- | --- | --- | --- |

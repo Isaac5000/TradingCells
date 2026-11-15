@@ -7,8 +7,9 @@ la fuente de verdad; `PROJECT_INDEX.md` contiene las rutas concretas.
 ## Diagnostico comun
 
 Las maquinas exponen una instantanea de solo lectura con estado, motivo, progreso,
-XP y ocupacion de salida. Los cuatro estados persistentes del contrato son
-`RUNNING`, `INACTIVE`, `PAUSED` y `BLOCKED`; cada feature conserva sus propios
+XP y ocupacion de salida. Los estados del diagnostico transitorio son
+`RUNNING`, `INACTIVE`, `PAUSED`, `BLOCKED` y `DEGRADED`. El ultimo indica
+que un canal puede trabajar mientras otro permanece bloqueado; cada feature conserva sus propios
 motivos. Jade consume la instantanea sin ejecutar ciclos
 ni calcular botin en cliente.
 

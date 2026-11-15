@@ -76,6 +76,17 @@ public final class SilkTouchTwoGameTests {
     }
 
     private static void silkTouchTwoSpecialDrops(GameTestHelper helper) {
+        var pos = helper.absolutePos(GameTestFixtures.TEST_POS);
+        var chunk = new net.minecraft.world.level.ChunkPos(pos.getX() >> 4, pos.getZ() >> 4);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(
+                        helper.getLevel().areEntitiesActuallyLoadedAndTicking(chunk),
+                        "Spawner interaction fixture must have loaded and ticking entities"))
+                .thenExecute(() -> assertSilkTouchTwoSpecialDrops(helper))
+                .thenSucceed();
+    }
+
+    private static void assertSilkTouchTwoSpecialDrops(GameTestHelper helper) {
         ItemStack pickaxe = enchantedTool(helper, Items.DIAMOND_PICKAXE, 2);
         ItemStack shovel = enchantedTool(helper, Items.DIAMOND_SHOVEL, 2);
         ItemStack axe = enchantedTool(helper, Items.DIAMOND_AXE, 2);
@@ -119,7 +130,6 @@ public final class SilkTouchTwoGameTests {
         assertSpecialMiningSpeedRequiresSilkTouchTwo(helper);
         assertSpawnerEggConversion(helper, pickaxe);
         assertAnvilKeepsSilkTouchTwo(helper);
-        helper.succeed();
     }
 
     private static void assertAnvilKeepsSilkTouchTwo(GameTestHelper helper) {
@@ -722,12 +732,44 @@ public final class SilkTouchTwoGameTests {
         helper.assertTrue(!normal.isCanceled(), "Ordinary click does not extract an egg");
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COMPARATOR, 2));
         player.setShiftKeyDown(true);
+        var original = spawner.saveCustomOnly(helper.getLevel().registryAccess());
+        spawner.getSpawner().getOrCreateDisplayEntity(helper.getLevel(), pos);
+        for (boolean throwOnJoin : List.of(false, true)) {
+            java.util.function.Consumer<net.neoforged.neoforge.event.entity.EntityJoinLevelEvent> reject = event -> {
+                if (event.getLevel() == helper.getLevel() && event.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity item
+                        && bounds.intersects(item.getBoundingBox())) {
+                    if (throwOnJoin) { throw new IllegalStateException("Injected egg delivery failure"); }
+                    event.setCanceled(true);
+                }
+            };
+            var bus = net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
+            bus.addListener(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent.class, reject);
+            try {
+                var rejected = new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock(
+                        player, InteractionHand.MAIN_HAND, pos, hit);
+                try {
+                    bus.post(rejected);
+                    helper.assertTrue(!throwOnJoin, "Injected join exception must propagate");
+                    helper.assertTrue(rejected.isCanceled(), "Rejected delivery must not fall through to another interaction");
+                } catch (IllegalStateException failure) {
+                    if (!throwOnJoin || !"Injected egg delivery failure".equals(failure.getMessage())) { throw failure; }
+                }
+                helper.assertValueEqual(spawner.saveCustomOnly(helper.getLevel().registryAccess()), original,
+                        "Failed delivery preserves the entire spawner state");
+                helper.assertTrue(helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, bounds).isEmpty(),
+                        "Failed delivery leaves no loose egg");
+                helper.assertTrue(spawner.getSpawner().getOrCreateDisplayEntity(helper.getLevel(), pos) != null,
+                        "Failed delivery restores the creature preview");
+            } finally { bus.unregister(reject); }
+        }
         var shifted = new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock(
                 player, InteractionHand.MAIN_HAND, pos, hit);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(shifted);
         var drops = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, bounds);
-        helper.assertTrue(shifted.isCanceled() && drops.size() == 1, "Shift-click drops exactly one egg");
+        helper.assertTrue(shifted.isCanceled(), "Shift-click must be handled by spawner extraction");
+        helper.assertValueEqual(drops.size(), 1, "Shift-click dropped item entities");
         var drop = drops.getFirst();
+        helper.assertValueEqual(drop.getItem().getCount(), 1, "Shift-click drops exactly one egg");
         helper.assertTrue(drop.getY() > pos.getY() + 1 && drop.getX() == pos.getX() + 0.5
                 && drop.getZ() == pos.getZ() + 0.5, "Egg is centered above the spawner");
         helper.assertTrue(PreservedSpawnerItemAdapter.isTrustedEgg(drop.getItem()), "Dropped egg retains hierarchy");

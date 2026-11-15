@@ -25,7 +25,52 @@ public final class LogisticsUpgradeGameTests {
                 new GameTestCase("logistics_legacy_upgrades_migrate_without_loss", 20, LogisticsUpgradeGameTests::migration),
                 new GameTestCase("logistics_features_follow_installed_material", 20, LogisticsUpgradeGameTests::features),
                 new GameTestCase("logistics_upgrade_swap_restores_owned_profile", 20, LogisticsUpgradeGameTests::swap),
-                new GameTestCase("logistics_upgrade_server_permissions", 20, LogisticsUpgradeGameTests::permissions));
+                new GameTestCase("logistics_upgrade_server_permissions", 20, LogisticsUpgradeGameTests::permissions),
+                new GameTestCase("logistics_mode_only_changes_with_wrench", 20,
+                        LogisticsUpgradeGameTests::wrenchOnlyMode));
+    }
+
+    private static void wrenchOnlyMode(GameTestHelper helper) {
+        var pipe = pipe(helper, ORIGIN, PipeKind.ITEM);
+        var player = player(helper, pipe);
+        var initial = pipe.face(Direction.NORTH).mode();
+        // Same server operation the wrench performs on shift-right-click.
+        pipe.cycleSide(Direction.NORTH);
+        var wrenchMode = pipe.face(Direction.NORTH).mode();
+        helper.assertValueEqual(wrenchMode, initial.next(), "Wrench cycles the physical side mode");
+        boolean explicit = pipe.face(Direction.NORTH).explicitMode();
+
+        var menu = new PipeConfigurationMenu(12, player.getInventory(), pipe,
+                Direction.NORTH, InteractionHand.OFF_HAND);
+        player.containerMenu = menu;
+        helper.assertValueEqual(menu.getSlot(0).x, 17, "Upgrade moved into the top-left controls");
+        helper.assertValueEqual(menu.getSlot(0).y, 29, "Upgrade aligns with routing and list-mode buttons");
+
+        var modified = pipe.face(Direction.NORTH).copy();
+        modified.setMode(wrenchMode.next(), false);
+        modified.setPriority(42);
+        PipeConfigurationPayload.handleOnServer(payload(pipe, modified, InteractionHand.OFF_HAND), player);
+        helper.assertValueEqual(pipe.face(Direction.NORTH).mode(), wrenchMode,
+                "Configuration packets cannot undo or replace the wrench's mode");
+        helper.assertValueEqual(pipe.face(Direction.NORTH).explicitMode(), explicit,
+                "Editing filters does not silently change automatic or explicit side semantics");
+        helper.assertValueEqual(pipe.face(Direction.NORTH).priority(), 42,
+                "Other editable properties still save from the menu");
+
+        // A face in automatic mode must remain automatic after a menu save,
+        // even when an obsolete client tries to force a different side mode.
+        pipe.face(Direction.NORTH).setMode(PipeSideMode.NONE, false);
+        var forged = pipe.face(Direction.NORTH).copy();
+        forged.setMode(PipeSideMode.EXTRACT, true);
+        forged.setPriority(43);
+        PipeConfigurationPayload.handleOnServer(payload(pipe, forged, InteractionHand.OFF_HAND), player);
+        helper.assertValueEqual(pipe.face(Direction.NORTH).mode(), PipeSideMode.NONE,
+                "Automatic NONE remains unchanged when a client sends EXTRACT");
+        helper.assertFalse(pipe.face(Direction.NORTH).explicitMode(),
+                "Saving settings never turns an automatic mode into an explicit one");
+        helper.assertValueEqual(pipe.face(Direction.NORTH).priority(), 43,
+                "The menu still saves priority with an automatically configured face");
+        helper.succeed();
     }
 
     private static void swap(GameTestHelper helper) {
@@ -63,6 +108,8 @@ public final class LogisticsUpgradeGameTests {
         player.getInventory().setItem(9, upgrade(PipeUpgradeTier.ULTIMATE));
         helper.assertFalse(menu.quickMoveStack(player, 1).isEmpty(), "Real shift-click inserts speed upgrade");
         helper.assertTrue(menu.getSlot(0).hasItem(), "Single upgrade slot populated");
+        helper.assertValueEqual(menu.getSlot(0).x, 17, "Upgrade slot occupies former mode button area");
+        helper.assertValueEqual(menu.getSlot(0).y, 29, "Upgrade slot is aligned with top row");
         helper.assertValueEqual(menu.slots.size(), 42, "One upgrade slot, player inventory, armor and offhand");
         helper.assertValueEqual(menu.getSlot(37).y, menu.getSlot(1).y - 14, "Equipment uses the standard inventory alignment");
         helper.assertValueEqual(menu.getSlot(41).y, menu.getSlot(28).y, "Offhand aligns with hotbar");

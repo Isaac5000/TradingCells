@@ -4,6 +4,7 @@ import com.cosmocraft.trading_cells.feature.captures.adapters.api.CapturedMobSta
 import com.cosmocraft.trading_cells.feature.captures.domain.model.CapturedMobKind;
 import com.cosmocraft.trading_cells.feature.mobfarm.adapters.input.EntityEssenceData;
 import com.cosmocraft.trading_cells.feature.mobfarm.domain.model.InteractionSource;
+import com.cosmocraft.trading_cells.platform.neoforge.bootstrap.TradingCells;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -19,35 +20,80 @@ import net.minecraft.world.phys.Vec3;
 
 public final class InteractionHarvestDispatcher {
     private static final Map<MinecraftServer, DisposableInteractionLevel> LEVELS = new IdentityHashMap<>();
-    private static final List<InteractionHarvestHandler> HANDLERS = new ArrayList<>(List.of(
-            new BeeHarvestHandler(), new MooshroomHarvestHandler(), new CreakingHarvestHandler(), new DragonBreathHarvestHandler()));
+    private static final Map<MinecraftServer, Long> NEXT_ERROR_REPORT = new IdentityHashMap<>();
+    private record RegisteredHandler(InteractionHarvestHandler handler, int priority) { }
+    // Immutable snapshots keep execution safe even if another integration starts up.
+    // Higher priority wins; equal priority preserves registration order.
+    private static volatile List<RegisteredHandler> HANDLERS = List.of(
+            new RegisteredHandler(new BeeHarvestHandler(), 0),
+            new RegisteredHandler(new MooshroomHarvestHandler(), 0),
+            new RegisteredHandler(new CreakingHarvestHandler(), 0),
+            new RegisteredHandler(new DragonBreathHarvestHandler(), 0));
+    private static volatile boolean registrationClosed;
     private InteractionHarvestDispatcher() { }
 
-    public static void registerHandler(InteractionHarvestHandler handler) { HANDLERS.add(java.util.Objects.requireNonNull(handler)); }
+    /** Register before the first simulation. Equal-priority handlers retain registration order. */
+    public static void registerHandler(InteractionHarvestHandler handler) {
+        registerHandler(handler, 0);
+    }
+
+    /** Explicit priority; duplicate implementations are rejected to avoid accidental shadowing. */
+    public static synchronized void registerHandler(InteractionHarvestHandler handler, int priority) {
+        java.util.Objects.requireNonNull(handler, "handler");
+        if (registrationClosed) {
+            throw new IllegalStateException("Interaction handlers must be registered before simulations start");
+        }
+        if (HANDLERS.stream().anyMatch(entry -> entry.handler().getClass() == handler.getClass())) {
+            throw new IllegalArgumentException("Duplicate interaction handler: " + handler.getClass().getName());
+        }
+        var next = new ArrayList<>(HANDLERS);
+        next.add(new RegisteredHandler(handler, priority));
+        next.sort(java.util.Comparator.comparingInt(RegisteredHandler::priority).reversed());
+        HANDLERS = List.copyOf(next);
+    }
+
+    private static synchronized void finishRegistration() {
+        registrationClosed = true;
+    }
     public static void close(MinecraftServer server) {
+        NEXT_ERROR_REPORT.remove(server);
         var level = LEVELS.remove(server);
         if (level != null) {
             try { level.close(); } catch (IOException error) { throw new java.io.UncheckedIOException(error); }
         }
     }
     public static InteractionHarvestResult harvest(ServerLevel source, ItemStack module, ItemStack input, InteractionSource channel) {
+        if (!registrationClosed) { finishRegistration(); }
         if (input.isEmpty()) { return InteractionHarvestResult.rejected(InteractionHarvestResult.Status.EMPTY); }
         if (capturesCreature(input)) { return InteractionHarvestResult.rejected(InteractionHarvestResult.Status.UNSUPPORTED); }
         DisposableInteractionLevel level;
         try {
             level = LEVELS.get(source.getServer());
             if (level == null) { level = DisposableInteractionLevel.create(source); LEVELS.put(source.getServer(), level); }
-        } catch (IOException | RuntimeException failure) { return InteractionHarvestResult.rejected(InteractionHarvestResult.Status.ERROR); }
+        } catch (IOException | RuntimeException failure) { return failed(source, module, input, channel, failure); }
         try {
             level.reset(source);
             return execute(level, module, input, channel);
         } catch (UnsupportedOperationException failure) {
             return InteractionHarvestResult.rejected(InteractionHarvestResult.Status.UNSUPPORTED);
         } catch (RuntimeException | LinkageError failure) {
-            return InteractionHarvestResult.rejected(InteractionHarvestResult.Status.ERROR);
+            return failed(source, module, input, channel, failure);
         } finally {
             level.finishAttempt();
         }
+    }
+    private static InteractionHarvestResult failed(ServerLevel source, ItemStack module, ItemStack input,
+            InteractionSource channel, Throwable failure) {
+        var server = source.getServer();
+        long now = server.getTickCount();
+        if (now >= NEXT_ERROR_REPORT.getOrDefault(server, Long.MIN_VALUE)) {
+            NEXT_ERROR_REPORT.put(server, now + 1200);
+            TradingCells.LOGGER.warn("Entity interaction failed: creature={}, input={}, channel={}, dimension={}. "
+                            + "Further interaction errors are suppressed for 1200 server ticks.",
+                    EntityEssenceData.entityTypeId(module), net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(input.getItem()),
+                    channel, source.dimension().identifier(), failure);
+        }
+        return InteractionHarvestResult.rejected(InteractionHarvestResult.Status.ERROR);
     }
     private static InteractionHarvestResult execute(DisposableInteractionLevel level, ItemStack module,
             ItemStack input, InteractionSource channel) {
@@ -62,7 +108,8 @@ public final class InteractionHarvestDispatcher {
                 entity.setPos(0.5, 64, 0.5);
                 entity.setNoGravity(true);
                 LivingEntity target = entity;
-                var selected = HANDLERS.stream().filter(handler -> handler.supports(target, input)).findFirst();
+                var selected = HANDLERS.stream().map(RegisteredHandler::handler)
+                        .filter(handler -> handler.supports(target, input)).findFirst();
                 if (selected.isPresent()) { selected.get().interact(level, entity, actor); }
                 else { actor.interactOn(entity, InteractionHand.MAIN_HAND, Vec3.ZERO); }
                 if (scope.rejected() || !entity.isAlive() || entity.isRemoved() || entity.level() != level

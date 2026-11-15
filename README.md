@@ -5,7 +5,7 @@ Trading Cells es un mod para Minecraft 26.3 con NeoForge que automatiza el traba
 ## Requisitos
 
 - Minecraft `26.3.0`
-- NeoForge `26.3.0.88` o posterior compatible con Minecraft 26.3
+- NeoForge `26.3.0.103` o posterior compatible con Minecraft 26.3
 - Java `25`
 - Roughly Enough Items `26.3.824` (beta) o posterior compatible es opcional
 
@@ -33,7 +33,7 @@ Contratos, compatibilidad y pruebas: [Granja de interacciones](docs/ENTITY_INTER
 - **Convertidor de Aldeanos**: zombifica y cura sin perder ofertas, y conserva los descuentos de curación.
 - **Granja de Hierro**: produce hierro con multiplicadores base `x1`, `x2` y `x3` según los aldeanos instalados.
 - **Granja de Entidades**: el modelo de criatura selecciona la entidad simulada;
-  usa su botín real, una espada y mejoras de velocidad y capacidad. Los bloques
+  usa su botín real, una espada y mejoras de velocidad y cantidad. Los bloques
   antiguos separados por familia están retirados.
 - **Granja de interacciones**: obtiene recursos mediante un objeto y una
   herramienta en canales independientes, sin matar a la criatura guardada.

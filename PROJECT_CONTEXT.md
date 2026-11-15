@@ -8,6 +8,31 @@ XP al romper y recolocar los bloques. El codigo actual es la fuente de verdad.
 
 ## Estado actual
 
+- Correcciones de auditoria 2026-11-06: entrega fallida de huevo (cancelacion o
+  excepcion) restaura NBT completo y preview del generador; la entrega correcta
+  sigue siendo unica y sobre el bloque. Errores de interacciones se reflejan en
+  diagnostico BLOCKED/interaction_error, sin bloquear la produccion del otro canal.
+  La causa se registra con criatura, objeto, canal y dimension, como maximo un
+  aviso por servidor cada 1.200 ticks; el estado de limitacion se limpia al cerrar.
+  Checklist de publicacion actualizado a 26.3 y maquinas actuales, con evidencias
+  historicas separadas y sin certificar automaticamente la candidata.
+  Regresiones reproducidas antes de corregir: `fixes-20261106-red.log`.
+  `compileGameTestJava verifyDomainRules` y `runGameTestServer check`: 183/183 y OK;
+  registros completos en `graphify-out/validation/fixes-20261106-*.log`.
+  Las excepciones de entrega inyectadas del registro son parte de la prueba.
+  No se han ejecutado matriz visual ni `clean releaseCheck` de publicacion.
+- CI 2026-10-25: el commit `8660f35` si llego a GitHub. En la ejecucion
+  `40120869916` pasan compilacion y portabilidad; falla solo
+  `silk_touch_two_special_drops` (recuento de huevo en tick 0, 182/183).
+  Localmente la version anterior pasa 183/183: fallo intermitente no reproducido.
+  La prueba ahora espera entidades cargadas y activas en su chunk antes de
+  interactuar; separa cancelacion/recuento y exige cantidad de pila uno.
+  Evita la consulta prematura al indice de entidades como posible causa, sin
+  afirmar que el registro remoto demuestre esa causa unica. No cambia codigo
+  del mod ni se deshabilitan pruebas. `runGameTestServer check`: 183/183 y OK.
+  Logs: `graphify-out/validation/github-40120869916-gametests.log`,
+  `ci-20261025-before.log`, `ci-20261025-after-2.log`. Pendiente confirmar en
+  GitHub tras subir el cambio; no se ha hecho commit/push ni reejecucion remota.
 - Salidas de interacciones 2026-10-19: copia de ranuras intactas diferida hasta
   confirmar espacio completo. Sin mutaciones ni referencias compartidas en el
   resultado. Equivalencia con 500 casos deterministas; `runGameTestServer check`:
@@ -206,7 +231,7 @@ XP al romper y recolocar los bloques. El codigo actual es la fuente de verdad.
   `docs/FIXES_20261001.md` y `docs/FARMER_CROP_DATAPACKS.md`.
 
 - Version de desarrollo no publicada: `1.0.0` para Minecraft `26.3.0` y
-  NeoForge `26.3.0.88`; versiones efectivas en `gradle.properties`.
+  NeoForge `26.3.0.103`; versiones efectivas en `gradle.properties`.
 - Java 25 y Gradle Wrapper 9.8.0; `gradlew` esta registrado como ejecutable.
 - La referencia reproducible anterior se documento el `2026-08-31` en
   `docs/releases/1.0.0-validation.md`: dos JAR identicos con 26 GameTests. Es

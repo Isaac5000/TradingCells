@@ -698,7 +698,7 @@ class UpgradePaletteTests(unittest.TestCase):
         with Image.open(BASES / "quarry.png") as source:
             bounds = source.convert("RGBA").getchannel("A").getbbox()
         icons = []
-        for family in ("speed", "mob_farm_capacity"):
+        for family in ("speed", "mob_farm_quantity"):
             base = family_base(family)
             self.assertEqual(base.getchannel("A").getbbox(), bounds)
             icon = utility_emblem(family)
@@ -738,19 +738,32 @@ class UpgradePaletteTests(unittest.TestCase):
     def test_all_upgrade_items_use_only_their_family_texture(self):
         root = Path(__file__).resolve().parents[1] / "src/main/resources"
         names = [f"{family}_{material}_upgrade" for family in FAMILIES if family != "pipe" for material in MATERIALS]
-        # Registration IDs were renamed to quantity_*; the texture generator
-        # deliberately retains its legacy family path for artwork compatibility.
-        names = [name.removeprefix("mob_farm_").replace("capacity_", "quantity_", 1)
-                 for name in names]
+        names = [name.removeprefix("mob_farm_") for name in names]
         names += [f"{tier}_pipe_upgrade" for tier in ("copper", "iron", "gold", "diamond", "netherite")]
-        generated_resources = resources()
+        logistics = resources()
+        simulation = simulation_resources()
         for name in names:
             with self.subTest(item=name):
                 relative = f"{ASSETS}/items/{name}.json"
                 expected = {"model": {"type": "minecraft:model", "model": f"trading_cells:item/{name}"}}
                 self.assertEqual(json.loads((root / relative).read_text(encoding="utf-8")), expected)
-                if relative in generated_resources:
-                    self.assertEqual(json.loads(generated_resources[relative]), expected)
+                if name.startswith(("speed_", "quantity_")):
+                    self.assertIn(relative, simulation, "Simulation generator must emit its canonical items")
+                    self.assertEqual(json.loads(simulation[relative]), expected)
+                    material = name.removeprefix("speed_").removeprefix("quantity_").removesuffix("_upgrade")
+                    model = f"{ASSETS}/models/item/{name}.json"
+                    recipe = f"data/trading_cells/recipe/{name}.json"
+                    for generated_path in (model, recipe):
+                        self.assertIn(generated_path, simulation, "Generator must emit canonical models and recipes")
+                        self.assertEqual((root / generated_path).read_text(encoding="utf-8"),
+                                         simulation[generated_path])
+                    if name.startswith("quantity_"):
+                        for prefix in ("capacity_",):
+                            old = name.replace("quantity_", prefix, 1)
+                            for category in (f"{ASSETS}/items", f"{ASSETS}/models/item",
+                                             "data/trading_cells/recipe"):
+                                self.assertFalse((root / category / f"{old}.json").exists(),
+                                                 "No obsolete capacity resources may return")
 
     def test_sprite_transparency_and_opaque_block_housing(self):
         images = generated()
@@ -770,6 +783,10 @@ class UpgradePaletteTests(unittest.TestCase):
             for name in TERMINALS
         )
         self.assertEqual(set(images), expected)
+        for material in MATERIALS:
+            self.assertFalse((ORIGINALS / "mob_farm_capacity" / f"{material}_upgrade.png").exists(),
+                             "Generated textures may not use the retired capacity path")
+            self.assertIn(ORIGINALS / "mob_farm_quantity" / f"{material}_upgrade.png", images)
         self.assertFalse(any(path.parent.name == "item" for path in images),
                          "Terminal items use block models, not duplicate item PNGs")
         for path, image in images.items():
@@ -809,7 +826,8 @@ class UpgradePaletteTests(unittest.TestCase):
 
     def test_recolor_preserves_pixel_positions_and_shading(self):
         for family in FAMILIES:
-            with Image.open(BASES / f"{family}.png") as source:
+            with Image.open(BASES / ("mob_farm_capacity.png"
+                                    if family == "mob_farm_quantity" else f"{family}.png")) as source:
                 base = source.convert("RGBA")
             for material in MATERIALS:
                 with self.subTest(family=family, material=material):

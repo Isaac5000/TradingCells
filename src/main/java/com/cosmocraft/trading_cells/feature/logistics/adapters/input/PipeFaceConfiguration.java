@@ -106,7 +106,14 @@ public final class PipeFaceConfiguration {
     }
 
     public void applyEditableSettings(PipeFaceConfiguration source) {
-        setMode(source.mode(), true);
+        applyEditableSettings(source, true);
+    }
+
+    /** A menu edits routing policies, not physical INSERT/EXTRACT/NONE mode. */
+    public void applyEditableSettings(PipeFaceConfiguration source, boolean allowModeChange) {
+        if (allowModeChange) {
+            setMode(source.mode(), true);
+        }
         setPriority(source.priority());
         copyProfiles(source.activeProfiles(), activeProfiles());
         refreshEffectiveProfiles();

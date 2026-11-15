@@ -58,7 +58,7 @@ public final class PipeConfigurationMenu extends AbstractContainerMenu {
         if (pipe != null && stillValid(inventory.player)) { pipe.reclaimLegacyUpgrades(face, inventory.player); }
         var upgrades = pipe == null ? new SimpleContainer(1) : pipe.upgrades(face);
         for (int index = 0; index < 1; index++) {
-            addSlot(new Slot(upgrades, index, 17, 50) {
+            addSlot(new Slot(upgrades, index, 17, 29) {
                 @Override
                 public boolean mayPlace(ItemStack stack) { return stack.getItem() instanceof PipeUpgradeItem; }
                 @Override

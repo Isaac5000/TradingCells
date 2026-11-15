@@ -234,7 +234,7 @@ herramientas y recursos obsoletos. Ambas tareas forman parte de `check`.
 `checkPortability` rechaza herramientas auxiliares especificas de un sistema,
 shells externos, rutas absolutas operativas, APIs de proceso Windows sin proteger,
 colisiones de mayusculas/minusculas y bytecode Python versionado. Tambien forma
-parte de `check`; la CI lo ejecuta en Ubuntu, Windows y macOS.
+parte de `check`; la CI lo ejecuta en Ubuntu y Windows; macOS requiere una comprobacion manual hasta incorporar un job especifico.
 
 Los GameTests viven en `src/gameTest`, fuera del JAR. Una registradora minima
 recoge suites por feature y fixtures compartidos; cada prueba publica un contrato

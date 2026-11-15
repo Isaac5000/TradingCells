@@ -14,7 +14,7 @@ ORIGINALS = TEXTURES / "upgrades"
 BASES = Path(__file__).resolve().parent / "assets/upgrade_bases"
 FRAMES = BASES / "frames"
 MATERIALS = ("copper", "iron", "gold", "diamond", "netherite")
-FAMILIES = ("quarry", "piglin_barter", "pipe", "speed", "mob_farm_capacity")
+FAMILIES = ("quarry", "piglin_barter", "pipe", "speed", "mob_farm_quantity")
 TERMINALS = ("network_terminal", "network_crafting_terminal")
 TERMINAL_BODY = "network_terminal_body"
 TERMINAL_ORIGINALS = BASES / "originals/terminals"
@@ -28,7 +28,7 @@ SPECIAL_RIVETS = {
     "netherite": ((25, 4, 4), (65, 8, 5), (125, 17, 9), (185, 30, 14),
                   (230, 60, 25), (255, 115, 57), (255, 212, 140)),
 }
-UTILITY_EMBLEMS = {"speed": "clock", "mob_farm_capacity": "bundle"}
+UTILITY_EMBLEMS = {"speed": "clock", "mob_farm_quantity": "bundle"}
 # Opaque colors from Minecraft 26.2's stick.png, dark to light.
 WOOD_PALETTE = ((40, 30, 11), (73, 54, 21), (104, 78, 30), (137, 103, 39))
 QUARRY_HANDLE_ROWS = {
@@ -100,7 +100,10 @@ def bake_wooden_emblems():
 
 
 def family_base(family):
-    with Image.open(BASES / f"{family}.png") as source:
+    # Preserve the approved artwork under its historical source name; only
+    # published assets use the canonical quantity identifier.
+    source_name = "mob_farm_capacity" if family == "mob_farm_quantity" else family
+    with Image.open(BASES / f"{source_name}.png") as source:
         base = source.convert("RGBA")
     if base.size != (64, 64):
         raise ValueError(f"Unexpected base size: {family}")
@@ -125,7 +128,8 @@ def utility_emblem(family):
 
 def bake_utility_emblems():
     for family in UTILITY_EMBLEMS:
-        Image.alpha_composite(generic_frame("copper"), utility_emblem(family)).save(BASES / f"{family}.png")
+        Image.alpha_composite(generic_frame("copper"), utility_emblem(family)).save(
+            BASES / ("mob_farm_capacity.png" if family == "mob_farm_quantity" else f"{family}.png"))
 
 
 def rivet_pixels(base):
@@ -378,7 +382,7 @@ def main():
                 pending.extend(((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)))
         # Inventory pixel art needs opaque texels, not near-opaque generated alpha.
         image.putalpha(image.getchannel("A").point(lambda alpha: 255 if alpha >= 128 else 0))
-        if family in ("speed", "mob_farm_capacity"):
+        if family in ("speed", "mob_farm_quantity"):
             with Image.open(BASES / "quarry.png") as reference:
                 left, top, right, bottom = reference.convert("RGBA").getchannel("A").getbbox()
             visible = image.getchannel("A").getbbox()

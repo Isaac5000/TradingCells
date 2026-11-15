@@ -30,15 +30,15 @@
     "semantic_hash": ""
   },
   "src/main/java/com/cosmocraft/trading_cells/feature/logistics/adapters/input/LogisticsNetworkEvents.java": {
-    "mtime": 1792348501.448583,
-    "seen": 1792348724.638717,
-    "ast_hash": "a29967791dcc6e6b97f29016437c675c",
+    "mtime": 1792852472.2234213,
+    "seen": 1792866539.133714,
+    "ast_hash": "278f20e804f70b84c99cc84c5b480705",
     "semantic_hash": ""
   },
   "src/main/java/com/cosmocraft/trading_cells/feature/logistics/adapters/input/LogisticsNetworkManager.java": {
-    "mtime": 1792348584.4524758,
-    "seen": 1792348724.6387181,
-    "ast_hash": "1a70467dbbbfb6ce390ba1dda5b3f185",
+    "mtime": 1792852464.860083,
+    "seen": 1792866539.133715,
+    "ast_hash": "3f0da9902ae75012a2a0cf93132c5cbd",
     "semantic_hash": ""
   },
   "src/main/java/com/cosmocraft/trading_cells/feature/logistics/adapters/input/LogisticsPipeBlock.java": {
@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/cosmocraft/trading_cells/feature/logistics/adapters/input/LogisticsPipeBlockEntity.java": {
-    "mtime": 1792242535.1254067,
-    "seen": 1792320907.1954658,
-    "ast_hash": "693a32be12ec4d98113b4b74ee6cb576",
+    "mtime": 1794782340.3105283,
+    "seen": 1794782609.5902865,
+    "ast_hash": "3fe2985d989498b3eae7de1c07cf7f2f",
     "semantic_hash": ""
   },
   "src/main/java/com/cosmocraft/trading_cells/feature/logistics/adapters/input/LogisticsPipeInteractionAdapter.java": {
@@ -96,9 +96,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/cosmocraft/trading_cells/feature/logistics/adapters/input/PipeConfigurationMenu.java": {
-    "mtime": 1792242892.9783704,
-    "seen": 1792320907.1954737,
-    "ast_hash": "f2cb8f102428f94df7abad44590ca296",
+    "mtime": 1794782333.9090633,
+    "seen": 1794782609.5902977,
+    "ast_hash": "c5dc0d94e12a2fabc88f3fbefd4e8fab",
     "semantic_hash": ""
   },
   "src/main/java/com/cosmocraft/trading_cells/feature/logistics/adapters/input/PipeConnection.java": {
@@ -108,9 +108,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/cosmocraft/trading_cells/feature/logistics/adapters/input/PipeFaceConfiguration.java": {
-    "mtime": 1788852998.9819577,
-    "seen": 1792320907.1954753,
-    "ast_hash": "c52f740c798da221b5bcbde0ea242cc1",
+    "mtime": 1794782337.2733479,
+    "seen": 1794782609.5902998,
+    "ast_hash": "412540c0aae16881dbd57e646b992bca",
     "semantic_hash": ""
   },
   "src/main/java/com/cosmocraft/trading_cells/feature/logistics/adapters/input/PipeInteractionFace.java": {
@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/cosmocraft/trading_cells/feature/logistics/adapters/output/client/PipeConfigurationScreen.java": {
-    "mtime": 1792290799.856904,
-    "seen": 1792320907.1954913,
-    "ast_hash": "6bf54628ecbc8a84c8f5dd7ddaccad1f",
+    "mtime": 1794782331.0324564,
+    "seen": 1794782609.5903223,
+    "ast_hash": "790f3bbec8381657f03465e98881a17e",
     "semantic_hash": ""
   },
   "src/main/java/com/cosmocraft/trading_cells/feature/logistics/adapters/output/client/PipeEditorIcons.java": {
@@ -288,9 +288,9 @@
     "semantic_hash": ""
   },
   "build.gradle": {
-    "mtime": 1792264917.5204475,
-    "seen": 1792348724.6383605,
-    "ast_hash": "b39e4428d2d7623ef618bc7d89b7aacb",
+    "mtime": 1794777180.4472558,
+    "seen": 1794778238.7074254,
+    "ast_hash": "31ef3250cd4ef94df539718de1591ba1",
     "semantic_hash": ""
   },
   "docs/archive/arcane_infusions/allay_spawn_egg_infusion.json": {
@@ -876,9 +876,9 @@
     "semantic_hash": ""
   },
   "src/gameTest/java/com/cosmocraft/trading_cells/gametest/feature/farmer/FarmerGameTests.java": {
-    "mtime": 1791067429.6640422,
-    "seen": 1792348724.638467,
-    "ast_hash": "ad7691341f413e4e19168139c6b100a0",
+    "mtime": 1792849787.647028,
+    "seen": 1792866539.1334155,
+    "ast_hash": "f472a8a0e235bff63828ed1a9ab8132b",
     "semantic_hash": ""
   },
   "src/gameTest/java/com/cosmocraft/trading_cells/gametest/feature/infusion/ArcaneInfuserGameTests.java": {
@@ -900,9 +900,9 @@
     "semantic_hash": ""
   },
   "src/gameTest/java/com/cosmocraft/trading_cells/gametest/feature/logistics/LogisticsChunkGameTests.java": {
-    "mtime": 1792348545.2354097,
-    "seen": 1792348724.6384711,
-    "ast_hash": "acb0f736d8addea6cb50c33c27f2e475",
+    "mtime": 1792852405.4767177,
+    "seen": 1792866539.1334202,
+    "ast_hash": "96e295f424061322eabbdd70a9d5c9f6",
     "semantic_hash": ""
   },
   "src/gameTest/java/com/cosmocraft/trading_cells/gametest/feature/logistics/LogisticsContainerGameTests.java": {
@@ -960,9 +960,9 @@
     "semantic_hash": ""
   },
   "src/gameTest/java/com/cosmocraft/trading_cells/gametest/feature/logistics/LogisticsUpgradeGameTests.java": {
-    "mtime": 1788990656.1491048,
-    "seen": 1792348724.6384811,
-    "ast_hash": "bfe6d4b912b4db59e46f1fd8b1077fd8",
+    "mtime": 1794782527.802735,
+    "seen": 1794782609.5899844,
+    "ast_hash": "90cab8e816afe5328986c47acba54cb6",
     "semantic_hash": ""
   },
   "src/gameTest/java/com/cosmocraft/trading_cells/gametest/feature/machine/MachineCapabilityGameTests.java": {
@@ -1002,15 +1002,15 @@
     "semantic_hash": ""
   },
   "src/gameTest/java/com/cosmocraft/trading_cells/gametest/feature/mobfarm/InteractionFarmGameTests.java": {
-    "mtime": 1790741894.2703753,
-    "seen": 1792348724.638488,
-    "ast_hash": "41ed7b881b30c30fae9a57ccf1f62362",
+    "mtime": 1794778278.7238948,
+    "seen": 1794778497.030802,
+    "ast_hash": "3de9beb7ea44bde1bf754bd81dbfc135",
     "semantic_hash": ""
   },
   "src/gameTest/java/com/cosmocraft/trading_cells/gametest/feature/mobfarm/InteractionHarvestGameTests.java": {
-    "mtime": 1792360318.8912613,
-    "seen": 1792384904.2334573,
-    "ast_hash": "54ad0e988387eb09c9021a111a917ee1",
+    "mtime": 1794777823.8290737,
+    "seen": 1794778238.7075963,
+    "ast_hash": "2f175885c4e77fbfc235e83af3432e79",
     "semantic_hash": ""
   },
   "src/gameTest/java/com/cosmocraft/trading_cells/gametest/feature/mobfarm/InteractionTestContent.java": {
@@ -1026,15 +1026,15 @@
     "semantic_hash": ""
   },
   "src/gameTest/java/com/cosmocraft/trading_cells/gametest/feature/mobfarm/MobSimulationCatalogGameTests.java": {
-    "mtime": 1792698764.5184948,
-    "seen": 1792698868.9908323,
-    "ast_hash": "955ec7668e1bf66ddf7035542ea69596",
+    "mtime": 1792850866.5149174,
+    "seen": 1792866539.1334517,
+    "ast_hash": "c49506b5ae7e34bf9b5a3e01954341f0",
     "semantic_hash": ""
   },
   "src/gameTest/java/com/cosmocraft/trading_cells/gametest/feature/mobfarm/MobSimulationGameTests.java": {
-    "mtime": 1791794501.5706966,
-    "seen": 1792348724.6384947,
-    "ast_hash": "0fe799c5ebdef869a192a3e6db4d40d8",
+    "mtime": 1792849574.6797073,
+    "seen": 1792866539.1334531,
+    "ast_hash": "a53d4e5b039b9b4720443acb5d7e8f46",
     "semantic_hash": ""
   },
   "src/gameTest/java/com/cosmocraft/trading_cells/gametest/feature/mobfarm/MobSimulationLootGameTests.java": {
@@ -1050,9 +1050,9 @@
     "semantic_hash": ""
   },
   "src/gameTest/java/com/cosmocraft/trading_cells/gametest/feature/silktouch/SilkTouchTwoGameTests.java": {
-    "mtime": 1791836366.841286,
-    "seen": 1792348724.6384978,
-    "ast_hash": "db846f537267f5f603a5cee612ae39eb",
+    "mtime": 1793981468.377331,
+    "seen": 1793981662.550058,
+    "ast_hash": "f99d2d5f2ac83a33497c07885ae3d353",
     "semantic_hash": ""
   },
   "src/gameTest/java/com/cosmocraft/trading_cells/gametest/feature/trader/VillagerTradingGameTests.java": {
@@ -1896,15 +1896,15 @@
     "semantic_hash": ""
   },
   "src/main/java/com/cosmocraft/trading_cells/feature/farmer/adapters/output/client/PiglinFarmerScreen.java": {
-    "mtime": 1791067270.6871958,
-    "seen": 1792348724.6386395,
-    "ast_hash": "5264305340882897c7bc6f05105230af",
+    "mtime": 1792849590.431062,
+    "seen": 1792866539.133636,
+    "ast_hash": "f3ca4af58679e096e6c3d3b50e101dbd",
     "semantic_hash": ""
   },
   "src/main/java/com/cosmocraft/trading_cells/feature/farmer/adapters/output/client/VillagerFarmerScreen.java": {
-    "mtime": 1791067269.8197234,
-    "seen": 1792348724.6386404,
-    "ast_hash": "09f1eb0eca610817a58e7ca5f7992577",
+    "mtime": 1792849590.43005,
+    "seen": 1792866539.1336374,
+    "ast_hash": "56a779a7520483e6dcf14762f1b3d6e2",
     "semantic_hash": ""
   },
   "src/main/java/com/cosmocraft/trading_cells/feature/farmer/application/port/input/FarmerUseCase.java": {
@@ -2274,9 +2274,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/cosmocraft/trading_cells/feature/mobfarm/adapters/input/EntityInteractionFarmBlockEntity.java": {
-    "mtime": 1790708109.9973524,
-    "seen": 1792348724.6387775,
-    "ast_hash": "043ebed8e3965018ede38ea02037532b",
+    "mtime": 1794777785.2834823,
+    "seen": 1794778238.7079294,
+    "ast_hash": "6f2e75fcfee450e60669142a0a02337c",
     "semantic_hash": ""
   },
   "src/main/java/com/cosmocraft/trading_cells/feature/mobfarm/adapters/input/EntityInteractionFarmMenu.java": {
@@ -2358,9 +2358,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/cosmocraft/trading_cells/feature/mobfarm/adapters/input/MobFarmBlockEntity.java": {
-    "mtime": 1791794772.2577298,
-    "seen": 1792348724.6387913,
-    "ast_hash": "6d1ca2d983c543e192b4d10c07b6cfff",
+    "mtime": 1792849397.2814317,
+    "seen": 1792866539.1337972,
+    "ast_hash": "23690bbb699b1a0a832fdd7cc989eec3",
     "semantic_hash": ""
   },
   "src/main/java/com/cosmocraft/trading_cells/feature/mobfarm/adapters/input/MobFarmMenu.java": {
@@ -2412,9 +2412,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/cosmocraft/trading_cells/feature/mobfarm/adapters/interaction/InteractionHarvestDispatcher.java": {
-    "mtime": 1792360318.8901043,
-    "seen": 1792384904.2338362,
-    "ast_hash": "42c3272bde1d11cab7d474cbc3788115",
+    "mtime": 1794777602.5101423,
+    "seen": 1794778238.707959,
+    "ast_hash": "acd3a076c0c74d70f843c1c08cc2bf5c",
     "semantic_hash": ""
   },
   "src/main/java/com/cosmocraft/trading_cells/feature/mobfarm/adapters/interaction/InteractionHarvestHandler.java": {
@@ -2502,9 +2502,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/cosmocraft/trading_cells/feature/mobfarm/adapters/output/MobFarmRegistrationAdapter.java": {
-    "mtime": 1792698249.94069,
-    "seen": 1792698868.9912107,
-    "ast_hash": "01217039f42fae38cef02ed1211f747c",
+    "mtime": 1792849508.87153,
+    "seen": 1792866539.1338282,
+    "ast_hash": "2fb11f5204a16041b357fe5a1a2c2d15",
     "semantic_hash": ""
   },
   "src/main/java/com/cosmocraft/trading_cells/feature/mobfarm/adapters/output/client/CreatureGeneratorScreen.java": {
@@ -2826,9 +2826,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/cosmocraft/trading_cells/feature/silktouch/adapters/input/PreservedSpawnerInteractionAdapter.java": {
-    "mtime": 1790932853.7123582,
-    "seen": 1792348724.6388688,
-    "ast_hash": "9a78ac7944fb62c15eb3529eae3f2a4a",
+    "mtime": 1793981533.7820847,
+    "seen": 1793981662.5510423,
+    "ast_hash": "9f1861a20a28cb031a95a44791940ec7",
     "semantic_hash": ""
   },
   "src/main/java/com/cosmocraft/trading_cells/feature/silktouch/adapters/input/PreservedSpawnerItemAdapter.java": {
@@ -3924,9 +3924,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/cosmocraft/trading_cells/platform/neoforge/network/PipeConfigurationPayload.java": {
-    "mtime": 1788955139.3770022,
-    "seen": 1792348724.6390548,
-    "ast_hash": "4208fc39c5b82a470062da846c9c7e23",
+    "mtime": 1794782343.8297167,
+    "seen": 1794782609.5907304,
+    "ast_hash": "89d0a79878b41cd6fec392f6345fbed2",
     "semantic_hash": ""
   },
   "src/main/java/com/cosmocraft/trading_cells/platform/neoforge/network/PipeMenuSyncPayload.java": {
@@ -4056,9 +4056,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/cosmocraft/trading_cells/shared/machines/domain/model/MachineDiagnosticStatus.java": {
-    "mtime": 1788455030.694423,
-    "seen": 1792348724.6390774,
-    "ast_hash": "319259f98b002f1027b36dd2e0ace2aa",
+    "mtime": 1794777478.749958,
+    "seen": 1794778238.7083328,
+    "ast_hash": "98bfbee164a799a42f17ee846cf933d6",
     "semantic_hash": ""
   },
   "src/main/java/com/cosmocraft/trading_cells/shared/machines/domain/model/MachineRedstoneMode.java": {
@@ -4287,36 +4287,6 @@
     "mtime": 1785159046.0,
     "seen": 1792348724.639121,
     "ast_hash": "42c9a78e3c3f7a83a74759a93ff70565",
-    "semantic_hash": ""
-  },
-  "src/main/resources/assets/trading_cells/items/capacity_copper_upgrade.json": {
-    "mtime": 1791108253.8655894,
-    "seen": 1792348724.639122,
-    "ast_hash": "2005265b929750e626ec8679261a03b5",
-    "semantic_hash": ""
-  },
-  "src/main/resources/assets/trading_cells/items/capacity_diamond_upgrade.json": {
-    "mtime": 1791108253.8685956,
-    "seen": 1792348724.639123,
-    "ast_hash": "2f509ef904ebce0e093f635d53ee1909",
-    "semantic_hash": ""
-  },
-  "src/main/resources/assets/trading_cells/items/capacity_gold_upgrade.json": {
-    "mtime": 1791108253.8675966,
-    "seen": 1792348724.639124,
-    "ast_hash": "da41905e489a06959b745ea3fc768619",
-    "semantic_hash": ""
-  },
-  "src/main/resources/assets/trading_cells/items/capacity_iron_upgrade.json": {
-    "mtime": 1791108253.8665965,
-    "seen": 1792348724.639125,
-    "ast_hash": "39d84d8216d4f0ad17a999cc9609dffa",
-    "semantic_hash": ""
-  },
-  "src/main/resources/assets/trading_cells/items/capacity_netherite_upgrade.json": {
-    "mtime": 1791108253.8696086,
-    "seen": 1792348724.6391258,
-    "ast_hash": "c3b02f434e0a38c2a13a33c4e92fa092",
     "semantic_hash": ""
   },
   "src/main/resources/assets/trading_cells/items/converter.json": {
@@ -4740,15 +4710,15 @@
     "semantic_hash": ""
   },
   "src/main/resources/assets/trading_cells/lang/en_us.json": {
-    "mtime": 1792698421.863534,
-    "seen": 1792698868.9916947,
-    "ast_hash": "1e4cfbdc19abd82241b4ea2348db77b8",
+    "mtime": 1792849590.4340708,
+    "seen": 1792866539.1343155,
+    "ast_hash": "acfaa8fdd773802bee3b9e8271240890",
     "semantic_hash": ""
   },
   "src/main/resources/assets/trading_cells/lang/es_es.json": {
-    "mtime": 1792698414.5755458,
-    "seen": 1792698868.9916956,
-    "ast_hash": "ff6ba6740d44cbbc9c07995cd6bbf8de",
+    "mtime": 1792849590.4320676,
+    "seen": 1792866539.1343164,
+    "ast_hash": "e5a360e060d0f83967196b475172c2f1",
     "semantic_hash": ""
   },
   "src/main/resources/assets/trading_cells/models/block/arcane_infuser.json": {
@@ -8363,36 +8333,6 @@
     "ast_hash": "934ba881983f62b89ed49b1437df5377",
     "semantic_hash": ""
   },
-  "src/main/resources/assets/trading_cells/models/item/capacity_copper_upgrade.json": {
-    "mtime": 1791108253.864505,
-    "seen": 1792348724.6398284,
-    "ast_hash": "fba83161c9f37c1fb51e41903ba0a8cb",
-    "semantic_hash": ""
-  },
-  "src/main/resources/assets/trading_cells/models/item/capacity_diamond_upgrade.json": {
-    "mtime": 1791108253.8675966,
-    "seen": 1792348724.6398294,
-    "ast_hash": "16172bec8c199dd954a0ce17ef5f8c0b",
-    "semantic_hash": ""
-  },
-  "src/main/resources/assets/trading_cells/models/item/capacity_gold_upgrade.json": {
-    "mtime": 1791108253.8665965,
-    "seen": 1792348724.6398306,
-    "ast_hash": "27c80614fe1746bd23991ef1cc542d26",
-    "semantic_hash": ""
-  },
-  "src/main/resources/assets/trading_cells/models/item/capacity_iron_upgrade.json": {
-    "mtime": 1791108253.8655894,
-    "seen": 1792348724.6398315,
-    "ast_hash": "80a22707b850f833612c331d2773b84d",
-    "semantic_hash": ""
-  },
-  "src/main/resources/assets/trading_cells/models/item/capacity_netherite_upgrade.json": {
-    "mtime": 1791108253.8691027,
-    "seen": 1792348724.6398325,
-    "ast_hash": "7d113b4c7ff80bf0f09f6526e0928f3b",
-    "semantic_hash": ""
-  },
   "src/main/resources/assets/trading_cells/models/item/converter.json": {
     "mtime": 1785159046.0,
     "seen": 1792348724.6398337,
@@ -10331,36 +10271,6 @@
     "ast_hash": "83ea494020ff7f0ab34a89d219d15dc0",
     "semantic_hash": ""
   },
-  "src/main/resources/data/trading_cells/recipe/capacity_copper_upgrade.json": {
-    "mtime": 1791108253.8655894,
-    "seen": 1792348724.6401615,
-    "ast_hash": "4cac3483e546e23b9e3e92e3f4790c82",
-    "semantic_hash": ""
-  },
-  "src/main/resources/data/trading_cells/recipe/capacity_diamond_upgrade.json": {
-    "mtime": 1791108253.8691027,
-    "seen": 1792348724.6401625,
-    "ast_hash": "247085a90ef2b54db7ec0db6c8c1b021",
-    "semantic_hash": ""
-  },
-  "src/main/resources/data/trading_cells/recipe/capacity_gold_upgrade.json": {
-    "mtime": 1791108253.8675966,
-    "seen": 1792348724.640164,
-    "ast_hash": "de7bb1f5a7c530151c15f5c29a59ec04",
-    "semantic_hash": ""
-  },
-  "src/main/resources/data/trading_cells/recipe/capacity_iron_upgrade.json": {
-    "mtime": 1791108253.8665965,
-    "seen": 1792348724.6401649,
-    "ast_hash": "1f08a3ae14163b51cc07def3bd9d300d",
-    "semantic_hash": ""
-  },
-  "src/main/resources/data/trading_cells/recipe/capacity_netherite_upgrade.json": {
-    "mtime": 1791108253.8696086,
-    "seen": 1792348724.6401658,
-    "ast_hash": "925ae415f0f2a51fc6f94035cc5eda3b",
-    "semantic_hash": ""
-  },
   "src/main/resources/data/trading_cells/recipe/converter.json": {
     "mtime": 1785159046.0,
     "seen": 1792348724.640167,
@@ -11310,9 +11220,9 @@
     "semantic_hash": ""
   },
   "tools/generate_family_upgrades.py": {
-    "mtime": 1790876089.8426192,
-    "seen": 1792348724.6403277,
-    "ast_hash": "6e90e0552922140611db2d441575670d",
+    "mtime": 1794777175.0610137,
+    "seen": 1794778238.7126691,
+    "ast_hash": "13e86a1fdb4c7f1fb5f4be4a1aebde81",
     "semantic_hash": ""
   },
   "tools/generate_logistics_resources.py": {
@@ -11334,9 +11244,9 @@
     "semantic_hash": ""
   },
   "tools/generate_mob_simulation_resources.py": {
-    "mtime": 1792264656.650211,
-    "seen": 1792348724.6403317,
-    "ast_hash": "81fb31f3c01350d9156096ec62f8ae9a",
+    "mtime": 1794777176.7229276,
+    "seen": 1794778238.712678,
+    "ast_hash": "c1a187fe04a18e8e4a2df7a576c39280",
     "semantic_hash": ""
   },
   "tools/generate_pipe_textures.py": {
@@ -11568,9 +11478,9 @@
     "semantic_hash": ""
   },
   "tools/release/contracts-1.0.0.json": {
-    "mtime": 1792698717.565367,
-    "seen": 1792698868.9931822,
-    "ast_hash": "021f400384c47b4df50dfdc84a507860",
+    "mtime": 1792849639.6717231,
+    "seen": 1792866539.135777,
+    "ast_hash": "7a1a8a5c0479db8e29c62efbabedc377",
     "semantic_hash": ""
   },
   "tools/release/record_release_evidence.py": {
@@ -11598,15 +11508,15 @@
     "semantic_hash": ""
   },
   "tools/test_logistics_resources.py": {
-    "mtime": 1792264897.7552876,
-    "seen": 1792348724.6403787,
-    "ast_hash": "9866f6ba0151bc4337c7730b9b0a57fc",
+    "mtime": 1794777838.3365285,
+    "seen": 1794778238.7127647,
+    "ast_hash": "58f5181e508707fa9501d8ac0906570e",
     "semantic_hash": ""
   },
   "tools/test_recipe_resources.py": {
-    "mtime": 1791593380.8655012,
-    "seen": 1792348724.6403797,
-    "ast_hash": "adb82bdf2fe6c655d665860bdc41e613",
+    "mtime": 1792852088.3474784,
+    "seen": 1792866539.1357863,
+    "ast_hash": "3af4440435a4604e27cec442d4837b74",
     "semantic_hash": ""
   },
   "tools/validate_project_resources.py": {
@@ -11622,9 +11532,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/build.yml": {
-    "mtime": 1790364882.6160011,
-    "seen": 1792348724.6403828,
-    "ast_hash": "2ae84a424f2983e1482bfedfa8bf8816",
+    "mtime": 1794777674.4458756,
+    "seen": 1794778238.7127736,
+    "ast_hash": "1f057f36ec05e41ee423bc058df4981c",
     "semantic_hash": ""
   },
   "AGENTS.md": {
@@ -11634,9 +11544,9 @@
     "semantic_hash": ""
   },
   "ARCHITECTURE.md": {
-    "mtime": 1792353782.6762772,
-    "seen": 1792353852.1530752,
-    "ast_hash": "c8e620c2068a3ecaa4bafbdd89eb53cc",
+    "mtime": 1794777670.7739973,
+    "seen": 1794778238.7127783,
+    "ast_hash": "325290c4d7d43d9b383a03e82f6067f0",
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
@@ -11646,21 +11556,21 @@
     "semantic_hash": ""
   },
   "PROJECT_CONTEXT.md": {
-    "mtime": 1792385189.096895,
-    "seen": 1792385210.6540172,
-    "ast_hash": "0d66f4463eb21be21869b7cbf2e28c97",
+    "mtime": 1794604153.1560807,
+    "seen": 1794778238.7127826,
+    "ast_hash": "c0b3022f0da25a9374d3b3e88c987da6",
     "semantic_hash": ""
   },
   "PROJECT_INDEX.md": {
-    "mtime": 1792348695.1170697,
-    "seen": 1792348724.6403878,
-    "ast_hash": "a83ef34160de9f65686899f9fac76b67",
+    "mtime": 1794604150.0554824,
+    "seen": 1794778238.712784,
+    "ast_hash": "0c59c25e8c6e50a7b0fa5470bd11abf0",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1792348655.4046738,
-    "seen": 1792348724.640389,
-    "ast_hash": "de4cbf01b2241cce70e0fb8a6519179f",
+    "mtime": 1794777659.8893504,
+    "seen": 1794778238.712786,
+    "ast_hash": "54ed812a404578920f1830ef1f4a04c8",
     "semantic_hash": ""
   },
   "docs/ARCANE_INFUSER.md": {
@@ -11706,9 +11616,9 @@
     "semantic_hash": ""
   },
   "docs/ENTITY_INTERACTION_FARM.md": {
-    "mtime": 1791763883.165979,
-    "seen": 1792348724.6403973,
-    "ast_hash": "673f463a949953443bfbece1af3faefc",
+    "mtime": 1794777679.5993707,
+    "seen": 1794778238.7128031,
+    "ast_hash": "d3bc243bf8e7d5703d0c0aecf07825c0",
     "semantic_hash": ""
   },
   "docs/ENTITY_SIMULATION_REWORK.md": {
@@ -11718,15 +11628,15 @@
     "semantic_hash": ""
   },
   "docs/ESSENCE_AUTOMATION.md": {
-    "mtime": 1792348655.406202,
-    "seen": 1792348724.6403995,
-    "ast_hash": "920d55352ceaa53d461ec7bcb643e905",
+    "mtime": 1792849812.6057465,
+    "seen": 1792866539.135814,
+    "ast_hash": "1a8f79032d5296d624c21fddf943f3e3",
     "semantic_hash": ""
   },
   "docs/FARMER_CROP_DATAPACKS.md": {
-    "mtime": 1791763883.1694643,
-    "seen": 1792348724.6404004,
-    "ast_hash": "365e5b1dd38a85caf79018982b3769ad",
+    "mtime": 1792849804.0148993,
+    "seen": 1792866539.1358154,
+    "ast_hash": "7da9ae2d2559f31dbefde98c8fdabef3",
     "semantic_hash": ""
   },
   "docs/FIXES_20260928.md": {
@@ -11784,15 +11694,15 @@
     "semantic_hash": ""
   },
   "docs/LOGISTICS.md": {
-    "mtime": 1792353886.4887686,
-    "seen": 1792384904.2361295,
-    "ast_hash": "2b7999585a503034c46f93c370cfba0b",
+    "mtime": 1794782398.7468028,
+    "seen": 1794782609.5925965,
+    "ast_hash": "0d8317af4266a475dbd4eafb69e1f76b",
     "semantic_hash": ""
   },
   "docs/MACHINE_INFRASTRUCTURE.md": {
-    "mtime": 1788725153.48292,
-    "seen": 1792348724.6404116,
-    "ast_hash": "710a9e0fa6acf121d2c040b01a0f0e59",
+    "mtime": 1794777483.9286041,
+    "seen": 1794778238.7128253,
+    "ast_hash": "0b8732c3384e66440065ab6546ccfe71",
     "semantic_hash": ""
   },
   "docs/MIGRATION_26_3.md": {
@@ -11808,15 +11718,15 @@
     "semantic_hash": ""
   },
   "docs/MOB_FARM_ROADMAP.md": {
-    "mtime": 1792348695.1170697,
-    "seen": 1792348724.6404147,
-    "ast_hash": "de509a0ed29209f883cab057348ea2e1",
+    "mtime": 1794777663.9531817,
+    "seen": 1794778238.7128296,
+    "ast_hash": "2ac78d4139f7435283836f6dc3f5452a",
     "semantic_hash": ""
   },
   "docs/RELEASE_CHECKLIST.md": {
-    "mtime": 1788194886.2113652,
-    "seen": 1792348724.6404154,
-    "ast_hash": "3690b207d55eed782b90bdcbc8423327",
+    "mtime": 1794778448.868657,
+    "seen": 1794778497.0334175,
+    "ast_hash": "1b24ad10742cc28c98e18aeed90ea348",
     "semantic_hash": ""
   },
   "docs/ROADMAP.md": {
@@ -11850,9 +11760,9 @@
     "semantic_hash": ""
   },
   "tools/README.md": {
-    "mtime": 1791466258.2298403,
-    "seen": 1792348724.6404219,
-    "ast_hash": "859888281536186ac9884797e1fbbff1",
+    "mtime": 1792852294.3308964,
+    "seen": 1792866539.1358428,
+    "ast_hash": "880f86a4cdb81b24953ca6e2026a2417",
     "semantic_hash": ""
   },
   "tools/assets/creature_generator/README.md": {
@@ -13379,36 +13289,6 @@
     "ast_hash": "e741625f7dce6836c295f7dece2e5a80",
     "semantic_hash": ""
   },
-  "src/main/resources/assets/trading_cells/textures/item/upgrades/mob_farm_capacity/copper_upgrade.png": {
-    "mtime": 1790876153.9195917,
-    "seen": 1792348724.6407516,
-    "ast_hash": "ef08b7fb38cf1949005d1e4d742c573c",
-    "semantic_hash": ""
-  },
-  "src/main/resources/assets/trading_cells/textures/item/upgrades/mob_farm_capacity/diamond_upgrade.png": {
-    "mtime": 1790876153.925944,
-    "seen": 1792348724.6407526,
-    "ast_hash": "9f2eef90003e103f33294d1a347f5477",
-    "semantic_hash": ""
-  },
-  "src/main/resources/assets/trading_cells/textures/item/upgrades/mob_farm_capacity/gold_upgrade.png": {
-    "mtime": 1790876153.9246006,
-    "seen": 1792348724.6407537,
-    "ast_hash": "d6134eb44700992dfd92c2c1eeb71309",
-    "semantic_hash": ""
-  },
-  "src/main/resources/assets/trading_cells/textures/item/upgrades/mob_farm_capacity/iron_upgrade.png": {
-    "mtime": 1790876153.9215994,
-    "seen": 1792348724.6407547,
-    "ast_hash": "577ec136102665167a26b194ffd04dca",
-    "semantic_hash": ""
-  },
-  "src/main/resources/assets/trading_cells/textures/item/upgrades/mob_farm_capacity/netherite_upgrade.png": {
-    "mtime": 1790876153.9276137,
-    "seen": 1792348724.6407557,
-    "ast_hash": "6efd32fcd367063bc5ca2bbcaa0d6f3c",
-    "semantic_hash": ""
-  },
   "src/main/resources/assets/trading_cells/textures/item/upgrades/piglin_barter/copper_upgrade.png": {
     "mtime": 1790876153.8862028,
     "seen": 1792348724.640757,
@@ -13866,15 +13746,15 @@
     "semantic_hash": ""
   },
   "src/gameTest/java/com/cosmocraft/trading_cells/gametest/feature/mobfarm/CreatureDisplayPedestalGameTests.java": {
-    "mtime": 1792703187.1850376,
-    "seen": 1792703921.2063596,
-    "ast_hash": "5293bead81397923dcc3af00ee888303",
+    "mtime": 1792842859.5040689,
+    "seen": 1792866539.1334407,
+    "ast_hash": "d89e9c39baebf55cf0b3c6ecefe23d87",
     "semantic_hash": ""
   },
   "src/main/java/com/cosmocraft/trading_cells/feature/mobfarm/adapters/input/CreatureDisplayPedestalBlock.java": {
-    "mtime": 1792700878.399361,
-    "seen": 1792703921.2066915,
-    "ast_hash": "bf2fcddf355a90ada786c31a68d02bb6",
+    "mtime": 1792842808.58204,
+    "seen": 1792866539.1337678,
+    "ast_hash": "6ca4f00ff66826fe7a2d3d205b10e620",
     "semantic_hash": ""
   },
   "src/main/java/com/cosmocraft/trading_cells/feature/mobfarm/adapters/input/CreatureDisplayPedestalBlockEntity.java": {
@@ -13932,9 +13812,9 @@
     "semantic_hash": ""
   },
   "tools/test_creature_display_pedestal_geometry.py": {
-    "mtime": 1792703683.4901972,
-    "seen": 1792703921.20867,
-    "ast_hash": "4e878e8e78c0cd8f24098f1606c1d61e",
+    "mtime": 1792852099.7742908,
+    "seen": 1792866539.135784,
+    "ast_hash": "01de245e9c7ca8b0d15fee7631cba65f",
     "semantic_hash": ""
   },
   "src/main/resources/assets/trading_cells/textures/block/display_pedestal/aged_metal.png": {
@@ -13959,6 +13839,132 @@
     "mtime": 1792703691.5462198,
     "seen": 1792703921.208758,
     "ast_hash": "7041653eb268ee4726a2f1cbe20afb37",
+    "semantic_hash": ""
+  },
+  "src/main/resources/assets/trading_cells/items/quantity_copper_upgrade.json": {
+    "mtime": 1792849534.9595132,
+    "seen": 1792866539.1342757,
+    "ast_hash": "0fdb3ecaea88d05dc9038a7e90c6d1ef",
+    "semantic_hash": ""
+  },
+  "src/main/resources/assets/trading_cells/items/quantity_diamond_upgrade.json": {
+    "mtime": 1792849534.9972012,
+    "seen": 1792866539.134277,
+    "ast_hash": "1ca97a3c1721c87961d51a17ec86c47c",
+    "semantic_hash": ""
+  },
+  "src/main/resources/assets/trading_cells/items/quantity_gold_upgrade.json": {
+    "mtime": 1792849534.9861364,
+    "seen": 1792866539.1342783,
+    "ast_hash": "3e239f7b69f51e12300adb6244f34b32",
+    "semantic_hash": ""
+  },
+  "src/main/resources/assets/trading_cells/items/quantity_iron_upgrade.json": {
+    "mtime": 1792849534.9732764,
+    "seen": 1792866539.13428,
+    "ast_hash": "d6fa1402f16bd100b6fa2d40b827939b",
+    "semantic_hash": ""
+  },
+  "src/main/resources/assets/trading_cells/items/quantity_netherite_upgrade.json": {
+    "mtime": 1792849535.0115993,
+    "seen": 1792866539.134281,
+    "ast_hash": "564572dcca2b60df493aad9e1abc5a67",
+    "semantic_hash": ""
+  },
+  "src/main/resources/assets/trading_cells/models/item/quantity_copper_upgrade.json": {
+    "mtime": 1792849534.9647205,
+    "seen": 1792866539.13535,
+    "ast_hash": "c222e8d9a21e21c178bb7a827812573d",
+    "semantic_hash": ""
+  },
+  "src/main/resources/assets/trading_cells/models/item/quantity_diamond_upgrade.json": {
+    "mtime": 1792849535.0027573,
+    "seen": 1792866539.1353517,
+    "ast_hash": "d1bf5cd927a6327cf5035817652e996d",
+    "semantic_hash": ""
+  },
+  "src/main/resources/assets/trading_cells/models/item/quantity_gold_upgrade.json": {
+    "mtime": 1792849534.9896953,
+    "seen": 1792866539.1353526,
+    "ast_hash": "ccfd5647e379e14694096f118ffb86ae",
+    "semantic_hash": ""
+  },
+  "src/main/resources/assets/trading_cells/models/item/quantity_iron_upgrade.json": {
+    "mtime": 1792849534.977224,
+    "seen": 1792866539.1353538,
+    "ast_hash": "827e2ea4f0cccb9d0694226a4293f346",
+    "semantic_hash": ""
+  },
+  "src/main/resources/assets/trading_cells/models/item/quantity_netherite_upgrade.json": {
+    "mtime": 1792849535.0161898,
+    "seen": 1792866539.1353555,
+    "ast_hash": "bdc19468e8b97912beec00bc980e346b",
+    "semantic_hash": ""
+  },
+  "src/main/resources/data/trading_cells/recipe/quantity_copper_upgrade.json": {
+    "mtime": 1792849534.9677193,
+    "seen": 1792866539.1355672,
+    "ast_hash": "3a41fa2a47896edfeebf120f1e56c832",
+    "semantic_hash": ""
+  },
+  "src/main/resources/data/trading_cells/recipe/quantity_diamond_upgrade.json": {
+    "mtime": 1792849535.0062783,
+    "seen": 1792866539.1355684,
+    "ast_hash": "624e9a90b1fbe9c6c36669da88a73745",
+    "semantic_hash": ""
+  },
+  "src/main/resources/data/trading_cells/recipe/quantity_gold_upgrade.json": {
+    "mtime": 1792849534.9927576,
+    "seen": 1792866539.1355698,
+    "ast_hash": "eed05fdd4649a8ce1fe601b4cbef2b30",
+    "semantic_hash": ""
+  },
+  "src/main/resources/data/trading_cells/recipe/quantity_iron_upgrade.json": {
+    "mtime": 1792849534.980888,
+    "seen": 1792866539.1355712,
+    "ast_hash": "6785811d9ea3b2f0856375a7b5e6c0ad",
+    "semantic_hash": ""
+  },
+  "src/main/resources/data/trading_cells/recipe/quantity_netherite_upgrade.json": {
+    "mtime": 1792849535.0195339,
+    "seen": 1792866539.1355722,
+    "ast_hash": "1e5b9c9f2c99e8f8765fc79bfd10cd91",
+    "semantic_hash": ""
+  },
+  "src/main/resources/assets/trading_cells/textures/item/upgrades/mob_farm_quantity/copper_upgrade.png": {
+    "mtime": 1790876153.9195917,
+    "seen": 1792866539.136255,
+    "ast_hash": "ef08b7fb38cf1949005d1e4d742c573c",
+    "semantic_hash": ""
+  },
+  "src/main/resources/assets/trading_cells/textures/item/upgrades/mob_farm_quantity/diamond_upgrade.png": {
+    "mtime": 1790876153.925944,
+    "seen": 1792866539.1362565,
+    "ast_hash": "9f2eef90003e103f33294d1a347f5477",
+    "semantic_hash": ""
+  },
+  "src/main/resources/assets/trading_cells/textures/item/upgrades/mob_farm_quantity/gold_upgrade.png": {
+    "mtime": 1790876153.9246006,
+    "seen": 1792866539.1362576,
+    "ast_hash": "d6134eb44700992dfd92c2c1eeb71309",
+    "semantic_hash": ""
+  },
+  "src/main/resources/assets/trading_cells/textures/item/upgrades/mob_farm_quantity/iron_upgrade.png": {
+    "mtime": 1790876153.9215994,
+    "seen": 1792866539.1362588,
+    "ast_hash": "577ec136102665167a26b194ffd04dca",
+    "semantic_hash": ""
+  },
+  "src/main/resources/assets/trading_cells/textures/item/upgrades/mob_farm_quantity/netherite_upgrade.png": {
+    "mtime": 1790876153.9276137,
+    "seen": 1792866539.1362598,
+    "ast_hash": "6efd32fcd367063bc5ca2bbcaa0d6f3c",
+    "semantic_hash": ""
+  },
+  "docs/AUDIT_20261115_REMEDIATION.md": {
+    "mtime": 1794778435.4647815,
+    "seen": 1794778497.0333858,
+    "ast_hash": "5b18bbdabc2b07802fda1d7d233f460a",
     "semantic_hash": ""
   }
 }

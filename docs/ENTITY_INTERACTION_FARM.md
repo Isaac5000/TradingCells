@@ -8,7 +8,7 @@ Pertenece a la feature `mobfarm`; no hereda ni ejecuta la simulacion de muerte.
 No modifica loot, XP, armas, desgaste ni multiplicadores de la granja anterior.
 
 - Inventario: trabajador adulto `0`, Creature Model `1`, ITEM `2`, TOOL `3`,
-  velocidad `4`, salidas `5-31` (nueve columnas, tres filas), capacidad `32`.
+  velocidad `4`, salidas `5-31` (nueve columnas, tres filas), cantidad `32`.
 - Trabajador, modelo, herramienta y mejora: una unidad. ITEM: pila normal.
 - Ciclo: `max(20, ceil(1200 / 2^nivel))`, niveles `0-5`:
   `1200/600/300/150/75/38` ticks. Cantidad independiente: `1/2/4/8/16/32`
@@ -115,7 +115,7 @@ Es una excepcion explicita a la interaccion vanilla destructiva de esquilado.
 `CreakingHarvestHandler` obtiene 2-3 `resin_clump` por operacion (cantidad del
 pulso vanilla del corazon), con un hacha o herramienta con `AXE_STRIP`. Aplica
 un punto de desgaste, protegido por Toque de Granjero. No necesita un corazon
-real, no dana la criatura ni programa tics; capacidad y pendientes conservan las
+real, no dana la criatura ni programa tics; cantidad y pendientes conservan las
 mismas reglas atomicas del resto de handlers.
 No se implementa aun un formato de handlers por datapack.
 
@@ -208,3 +208,17 @@ textura estatica, cartel frontal eliminado y menu de 256x228 sin etiquetas
 bajo las entradas. Matriz OpenGL/Vulkan con/sin REI y menu a 854x480 aprobados.
 Suite completa: 139 GameTests, `check releaseCheck`. Evidencia y cierre de todos
 estos hitos: `docs/FIXES_20260929.md`.
+## Registro de handlers externos
+
+Los handlers se registran mediante `InteractionHarvestDispatcher.registerHandler(handler, priority)`
+antes de la primera simulacion. La variante antigua sin prioridad se conserva
+con prioridad cero. Una prioridad mayor se evalua antes; en caso de igualdad
+se conserva el orden de registro. Se rechazan implementaciones de la misma clase
+registradas dos veces y el registro tardio, para evitar sustituciones de
+comportamiento a mitad de una partida. La lista de consulta es inmutable.
+
+El estado global `DEGRADED` indica que un canal sufre `ERROR` u
+`OUTPUT_FULL` mientras el otro puede seguir trabajando. `BLOCKED`
+significa que ninguno de los canales disponibles puede operar. Los estados
+por canal siguen siendo la fuente de detalle y el guardado no serializa el
+enum de diagnostico global.

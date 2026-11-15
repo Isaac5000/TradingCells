@@ -17,7 +17,7 @@ otras familias.
   permiso universal obligatorio para reconstruir cualquier entidad.
 - La granja de interacciones mantiene dos canales, objeto y herramienta,
   aislamiento y resultados pendientes atomicos. No genera XP ni mata al objetivo.
-- Velocidad y capacidad son mejoras compartidas. Los bloques de esencias y
+- Velocidad y cantidad son mejoras compartidas. Los bloques de esencias y
   generacion de huevos tienen sus recetas, registros y contratos propios.
 
 ## Limites

@@ -5,5 +5,7 @@ public enum MachineDiagnosticStatus {
     RUNNING,
     INACTIVE,
     PAUSED,
-    BLOCKED
+    BLOCKED,
+    /** Some independent channels still work while another is blocked. */
+    DEGRADED
 }

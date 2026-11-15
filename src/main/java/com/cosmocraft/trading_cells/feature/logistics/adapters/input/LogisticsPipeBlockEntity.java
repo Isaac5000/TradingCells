@@ -190,7 +190,16 @@ public final class LogisticsPipeBlockEntity extends BlockEntity implements Logis
     }
 
     public void applyFaceConfiguration(Direction direction, PipeFaceConfiguration requested) {
-        face(direction).applyEditableSettings(requested);
+        applyFaceConfiguration(direction, requested, true);
+    }
+
+    /** Menu packets cannot change the physical side mode; only the wrench can. */
+    public void applyFaceConfigurationFromMenu(Direction direction, PipeFaceConfiguration requested) {
+        applyFaceConfiguration(direction, requested, false);
+    }
+
+    private void applyFaceConfiguration(Direction direction, PipeFaceConfiguration requested, boolean allowModeChange) {
+        face(direction).applyEditableSettings(requested, allowModeChange);
         writeInstalledProfile(direction);
         changed(true);
         refreshConnections();

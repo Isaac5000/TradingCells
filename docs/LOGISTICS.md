@@ -27,9 +27,13 @@ en `AUDIT_20261018.md`.
 
 - `item_pipe`, `fluid_pipe`, `gas_pipe`, `energy_pipe`, `universal_pipe`.
 - `network_terminal` y `network_crafting_terminal`: acceso pasivo a capacidades.
-- `pipe_wrench`: clic derecho abre una cara; Mayus + clic derecho alterna su modo
-  o desconecta fisicamente el brazo que apunta a otra tuberia. Solo cuenta la
-  mano usada para la interaccion.
+- `pipe_wrench`: clic derecho abre la configuracion de una cara; Mayus + clic derecho
+  es la unica forma de alternar su modo INSERT/EXTRACT/NONE o desconectar
+  fisicamente el brazo que apunta a otra tuberia. Solo cuenta la mano usada
+  para la interaccion. El menu ya no permite cambiar el modo de conexion:
+  el slot de mejora, el reparto y el tipo de lista se agrupan en la fila superior
+  izquierda. Los payloads de edicion conservan el modo y la marca de modo
+  explicito existentes, aunque el cliente envie valores diferentes.
 - `pipe_target_selector`: clic derecho registra dimension y coordenadas de un
   bloque con capacidad compatible de objetos, fluidos (incluida XP), gases o
   energia, segun los adaptadores de la red. Consulta las seis caras y la capacidad

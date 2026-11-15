@@ -92,7 +92,7 @@ public record PipeConfigurationPayload(
                     .toList(), profile.filterMode(), profile.routingMode()));
         }
         // Physical upgrades are exclusively moved by validated inventory slot transactions.
-        pipe.applyFaceConfiguration(payload.face(), requested);
+        pipe.applyFaceConfigurationFromMenu(payload.face(), requested);
     }
 
     private static void encode(RegistryFriendlyByteBuf buffer, PipeConfigurationPayload payload) {
