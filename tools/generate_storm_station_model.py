@@ -17,6 +17,11 @@ import sys
 from pathlib import Path
 from PIL import Image, ImageDraw
 
+if __package__:
+    from .resource_comparison import resource_matches
+else:
+    from resource_comparison import resource_matches
+
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "src/main/resources/assets/trading_cells"
 MODEL = ASSETS / "models/block/storm_station.json"
@@ -303,10 +308,10 @@ def paint_gui() -> bytes:
 
 def write(path: Path, content: bytes):
     if CHECK:
-        assert path.is_file() and path.read_bytes() == content, f"Missing or stale {path}"
+        assert path.is_file() and resource_matches(path.name, path.read_bytes(), content), f"Missing or stale {path}"
     else:
         path.parent.mkdir(parents=True, exist_ok=True)
-        if not path.exists() or path.read_bytes() != content:
+        if not path.exists() or not resource_matches(path.name, path.read_bytes(), content):
             path.write_bytes(content)
 
 

@@ -8,6 +8,11 @@ import sys
 from pathlib import Path
 from PIL import Image, ImageDraw
 
+if __package__:
+    from .resource_comparison import resource_matches
+else:
+    from resource_comparison import resource_matches
+
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "src/main/resources/assets/trading_cells"
 DATA = ROOT / "src/main/resources/data/trading_cells"
@@ -138,11 +143,11 @@ def elements() -> list[dict]:
 def write(path: Path, content: bytes | dict) -> None:
     payload = (json.dumps(content, ensure_ascii=False, indent=2) + "\n").encode("utf-8") if isinstance(content, dict) else content
     if CHECK:
-        if not path.is_file() or path.read_bytes() != payload:
+        if not path.is_file() or not resource_matches(path.name, path.read_bytes(), payload):
             raise RuntimeError(f"Outdated energy generator asset: {path}")
     else:
         path.parent.mkdir(parents=True, exist_ok=True)
-        if not path.is_file() or path.read_bytes() != payload:
+        if not path.is_file() or not resource_matches(path.name, path.read_bytes(), payload):
             path.write_bytes(payload)
 
 

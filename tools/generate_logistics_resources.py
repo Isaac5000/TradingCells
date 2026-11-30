@@ -4,6 +4,7 @@ import json
 from io import BytesIO
 from pathlib import Path
 from PIL import Image
+from resource_comparison import resource_matches
 from generate_pipe_textures import validate as validate_pipe_textures
 
 ROOT = Path(__file__).resolve().parents[1] / "src/main/resources"
@@ -242,20 +243,6 @@ def resources():
     for tag in ("gases", "not_gases"):
         put(f"{DATA}/tags/fluid/{tag}.json", {"replace": False, "values": []})
     return result
-
-
-def resource_matches(relative: str, actual: bytes, expected: bytes) -> bool:
-    if not relative.endswith(".png"):
-        return actual == expected
-    # PNG compression can vary between platforms without changing any pixels.
-    try:
-        with Image.open(BytesIO(actual)) as committed, Image.open(BytesIO(expected)) as generated:
-            return (committed.format == "PNG"
-                    and committed.size == generated.size
-                    and committed.n_frames == generated.n_frames
-                    and committed.convert("RGBA").tobytes() == generated.convert("RGBA").tobytes())
-    except OSError:
-        return False
 
 
 def main():

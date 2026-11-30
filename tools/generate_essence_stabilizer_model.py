@@ -18,6 +18,11 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+if __package__:
+    from .resource_comparison import resource_matches
+else:
+    from resource_comparison import resource_matches
+
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "src/main/resources/assets/trading_cells"
 MODEL = ASSETS / "models/block/essence_stabilizer.json"
@@ -143,11 +148,11 @@ def texture(name: str, seed: int) -> None:
     image.save(buffer, format="PNG")
     raw = buffer.getvalue()
     if CHECK:
-        assert destination.is_file() and destination.read_bytes() == raw, (
+        assert destination.is_file() and resource_matches(destination.name, destination.read_bytes(), raw), (
             f"Generated texture is missing or stale: {destination}")
     else:
         destination.parent.mkdir(parents=True, exist_ok=True)
-        if not destination.exists() or destination.read_bytes() != raw:
+        if not destination.exists() or not resource_matches(destination.name, destination.read_bytes(), raw):
             destination.write_bytes(raw)
 
 

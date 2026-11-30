@@ -174,13 +174,14 @@ class FuelGeneratorAndFERegression(unittest.TestCase):
         import sys
         sys.path.insert(0,str(ROOT/"tools"))
         from energy_console_gui import PALETTE, paint_energy_console
+        from resource_comparison import resource_matches
         from generate_storm_station_model import P as block_palette
         from generate_fuel_generator_resources import BLOCK_COLORS
         self.assertEqual(PALETTE,block_palette)
         self.assertEqual(PALETTE,{k:BLOCK_COLORS[k] for k in PALETTE})
         for name in ("storm_station","fuel_generator"):
             path=ASSETS/f"textures/gui/container/{name}/background.png"
-            self.assertEqual(path.read_bytes(),paint_energy_console())
+            self.assertTrue(resource_matches(path.name, path.read_bytes(), paint_energy_console()))
             with Image.open(path) as img:
                 self.assertTrue(set(img.get_flattened_data()) <= set(PALETTE.values()))
                 self.assertEqual(img.getpixel((12,9)),PALETTE["black"])
