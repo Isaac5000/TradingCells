@@ -89,5 +89,5 @@ si existe. Consultar GRAPH_REPORT.md solo cuando las consultas no basten.
 Leer la fuente concreta para confirmar el resultado. Si el grafo falta o
 esta obsoleto, usar codigo directo; respetar una peticion de no usar Graphify.
 Tras modificar codigo, ejecutar graphify update . (AST local) y verificar RC.
-graphify-out/ es generado e ignorado; no subirlo. Para /graphify consultar
+Versionar solo graphify-out/graph.json, graph.html y GRAPH_REPORT.md como snapshot; ignorar caches y metadatos locales. Para /graphify consultar
 la skill local. No usar backends externos ni instalar herramientas sin permiso.

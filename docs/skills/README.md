@@ -32,7 +32,7 @@ Las referencias de Java/GRASP están en ../CODING_STANDARDS.md.
 No copiar configuraciones personales, credenciales, caches ni skills
 globales a esta carpeta. Las ubicaciones alternativas .codex/skills/,
 .claude/skills/ y .github/skills/ siguen ignoradas para evitar duplicaciones.
-graphify-out/ sigue siendo un directorio generado no versionado.
+graphify-out/ versiona únicamente graph.json, graph.html y GRAPH_REPORT.md; el resto es generado localmente.
 
 Para comprobar una nueva skill, revisar que su nombre coincide con el
 directorio, que contiene SKILL.md con name y description, que sus referencias
