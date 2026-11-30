@@ -2,7 +2,9 @@ package com.cosmocraft.trading_cells.feature.mobfarm.adapters.output.client;
 
 import com.cosmocraft.trading_cells.platform.neoforge.client.render.PreviewEntityRenderUtil;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.logging.LogUtils;
+import com.cosmocraft.trading_cells.platform.neoforge.diagnostics.BoundedFailureLog;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -16,6 +18,7 @@ import org.jspecify.annotations.Nullable;
 
 /** Detached, stationary previews share the ordinary entity renderer, never a world entity. */
 record SimulationEntityPreview(EntityRenderState state, float scale) {
+    private static final BoundedFailureLog<Identifier> RENDER_FAILURES = new BoundedFailureLog<>(64);
     private static final float HORIZONTAL_VISUAL_MARGIN = 0.50F;
     private static final float VERTICAL_VISUAL_MARGIN = 0.80F;
 
@@ -60,7 +63,8 @@ record SimulationEntityPreview(EntityRenderState state, float scale) {
             return new SimulationEntityPreview(state, scale);
         } catch (RuntimeException | LinkageError unsupportedRenderer) {
             // A missing/incompatible optional renderer leaves the surrounding model intact.
-            LogUtils.getLogger().warn("Cannot prepare simulation preview for {}", entity.getType(), unsupportedRenderer);
+            Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+            RENDER_FAILURES.report(id, "Cannot prepare simulation preview for " + id, unsupportedRenderer);
             return null;
         }
     }

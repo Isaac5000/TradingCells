@@ -7,12 +7,37 @@ public final class PiglinFarmerMenuLayout {
     public static final int WIDTH = 348;
     public static final int HEIGHT = 204;
 
-    public static final int WORKER_SLOT_X = 17;
-    public static final int WORKER_SLOT_Y = 37;
-    public static final int HOE_SLOT_X = 17;
-    public static final int HOE_SLOT_Y = 72;
-    public static final int CROP_SLOT_X = 17;
-    public static final int CROP_SLOT_Y = 107;
+    // Same five centered 26px rows as the quarry; no persistent slot indexes change.
+    public static final int INPUT_ROW_X = 10;
+    public static final int INPUT_ROW_FIRST_Y = 26;
+    public static final int INPUT_ROW_STEP = 28;
+    public static final int INPUT_ROW_WIDTH = 103;
+    public static final int INPUT_ROW_HEIGHT = 26;
+    public static final int INPUT_ICON_COLUMN_WIDTH = 30;
+    public static final int SLOT_FRAME_SIZE = 18;
+    public static final int SLOT_ITEM_INSET = 1;
+
+    public static int inputRowY(int row) {
+        return INPUT_ROW_FIRST_Y + row * INPUT_ROW_STEP;
+    }
+
+    public static int inputSlotY(int row) {
+        return inputRowY(row) + (INPUT_ROW_HEIGHT - SLOT_FRAME_SIZE) / 2 + SLOT_ITEM_INSET;
+    }
+
+    private static final int INPUT_SLOT_X = INPUT_ROW_X
+            + (INPUT_ICON_COLUMN_WIDTH - SLOT_FRAME_SIZE) / 2 + SLOT_ITEM_INSET;
+
+    public static final int WORKER_SLOT_X = INPUT_SLOT_X;
+    public static final int WORKER_SLOT_Y = inputSlotY(0);
+    public static final int HOE_SLOT_X = INPUT_SLOT_X;
+    public static final int HOE_SLOT_Y = inputSlotY(1);
+    public static final int CROP_SLOT_X = INPUT_SLOT_X;
+    public static final int CROP_SLOT_Y = inputSlotY(2);
+    public static final int SPEED_SLOT_X = INPUT_SLOT_X;
+    public static final int SPEED_SLOT_Y = inputSlotY(3);
+    public static final int CAPACITY_SLOT_X = INPUT_SLOT_X;
+    public static final int CAPACITY_SLOT_Y = inputSlotY(4);
 
     public static final int OUTPUT_FIRST_X = 152;
     public static final int OUTPUT_FIRST_Y = 49;

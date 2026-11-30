@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "#trading_cells:electronics/copper_plate",
+    "#trading_cells:electronics/iron_plate",
+    "#trading_cells:electronics/gold_plate",
+    "#trading_cells:electronics/silicon_wafer",
+    "#trading_cells:electronics/conductive_wire",
+    "#trading_cells:electronics/insulating_material"
+  ]
+}

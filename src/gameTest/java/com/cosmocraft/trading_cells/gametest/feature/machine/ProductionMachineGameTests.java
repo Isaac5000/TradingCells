@@ -40,7 +40,7 @@ public final class ProductionMachineGameTests {
 
     private static List<Block> toolMachines() {
         return List.of(FarmerRegistrationAdapter.FARMER_BLOCK.get(), FarmerRegistrationAdapter.PIGLIN_FARMER_BLOCK.get(),
-                QuarryRegistrationAdapter.QUARRY_BLOCK.get(), QuarryRegistrationAdapter.PIGLIN_QUARRY_BLOCK.get());
+                QuarryRegistrationAdapter.QUARRY_BLOCK.get());
     }
 
     private static void speed(GameTestHelper h) {

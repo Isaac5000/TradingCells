@@ -8,6 +8,8 @@ import com.cosmocraft.trading_cells.feature.infusion.adapters.input.ArcaneInfuse
 import com.cosmocraft.trading_cells.platform.neoforge.bootstrap.TradingCells;
 import com.cosmocraft.trading_cells.platform.neoforge.registration.ExperienceFluidRegistration;
 import com.cosmocraft.trading_cells.platform.neoforge.machine.PortableMachineBlockEntity;
+import com.cosmocraft.trading_cells.feature.quarry.adapters.output.QuarryRegistrationAdapter;
+import com.cosmocraft.trading_cells.shared.machines.domain.model.MachineRedstoneMode;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -34,8 +36,42 @@ public final class PortableMachineGameTests {
     public static List<GameTestCase> tests() {
         return List.of(
             new GameTestCase("portable_machine_drop_round_trip", 40,
-                    PortableMachineGameTests::portableMachineDropRoundTrip)
+                    PortableMachineGameTests::portableMachineDropRoundTrip),
+            new GameTestCase("portable_machine_redstone_modes", 40,
+                    PortableMachineGameTests::redstoneModes)
         );
+    }
+
+    private static void redstoneModes(GameTestHelper helper) {
+        var pos = GameTestFixtures.TEST_POS;
+        var signal = pos.east();
+        helper.setBlock(pos, QuarryRegistrationAdapter.QUARRY_BLOCK.get());
+        var machine = helper.getBlockEntity(pos, PortableMachineBlockEntity.class);
+        helper.assertTrue(machine.supportsRedstoneControl(), "Quarry supports the shared pause policy");
+        for (boolean powered : new boolean[] { false, true }) {
+            helper.setBlock(signal, powered ? Blocks.REDSTONE_BLOCK : Blocks.AIR);
+            helper.assertValueEqual(helper.getLevel().hasNeighborSignal(helper.absolutePos(pos)),
+                    powered, "Actual adjacent redstone signal");
+            for (var mode : MachineRedstoneMode.values()) {
+                machine.setRedstoneMode(mode);
+                boolean expected = switch (mode) {
+                    case IGNORE -> false;
+                    case HIGH_SIGNAL_PAUSES -> powered;
+                    case LOW_SIGNAL_PAUSES -> !powered;
+                };
+                helper.assertValueEqual(machine.isPausedByRedstone(), expected,
+                        "Pause state for " + mode + " with signal " + powered);
+            }
+        }
+        machine.setRedstoneMode(MachineRedstoneMode.IGNORE);
+        var saved = machine.saveCustomOnly(helper.getLevel().registryAccess());
+        machine.setRedstoneMode(MachineRedstoneMode.HIGH_SIGNAL_PAUSES);
+        machine.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING,
+                helper.getLevel().registryAccess(), saved));
+        helper.assertValueEqual(machine.redstoneMode(), MachineRedstoneMode.IGNORE,
+                "Reload restores default ignore policy");
+        helper.assertFalse(machine.isPausedByRedstone(), "Ignore remains active with signal after reload");
+        helper.succeed();
     }
 
     private static void portableMachineDropRoundTrip(GameTestHelper helper) {

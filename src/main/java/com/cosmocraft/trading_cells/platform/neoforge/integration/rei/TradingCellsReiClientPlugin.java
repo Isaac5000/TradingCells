@@ -5,6 +5,10 @@ import com.cosmocraft.trading_cells.feature.breeders.adapters.output.client.Bree
 import com.cosmocraft.trading_cells.feature.breeders.domain.model.BreederKind;
 import com.cosmocraft.trading_cells.feature.captures.domain.model.CapturedMobKind;
 import com.cosmocraft.trading_cells.feature.converter.adapters.output.ConverterRegistrationAdapter;
+import com.cosmocraft.trading_cells.feature.electronics.adapters.minecraft.IndustrialRecipes;
+import com.cosmocraft.trading_cells.feature.electronics.adapters.output.ElectronicsRegistrationAdapter;
+import com.cosmocraft.trading_cells.feature.electronics.adapters.output.client.IndustrialMachineScreen;
+import com.cosmocraft.trading_cells.feature.electronics.domain.model.IndustrialMachineKind;
 import com.cosmocraft.trading_cells.feature.converter.adapters.output.client.ConverterScreen;
 import com.cosmocraft.trading_cells.feature.farmer.adapters.output.FarmerRegistrationAdapter;
 import com.cosmocraft.trading_cells.feature.farmer.adapters.output.client.PiglinFarmerScreen;
@@ -16,7 +20,6 @@ import com.cosmocraft.trading_cells.feature.infusion.adapters.output.client.Arca
 import com.cosmocraft.trading_cells.feature.ironfarm.adapters.output.IronFarmRegistrationAdapter;
 import com.cosmocraft.trading_cells.feature.ironfarm.adapters.output.client.IronFarmScreen;
 import com.cosmocraft.trading_cells.feature.quarry.adapters.output.QuarryRegistrationAdapter;
-import com.cosmocraft.trading_cells.feature.quarry.adapters.output.client.PiglinQuarryScreen;
 import com.cosmocraft.trading_cells.feature.quarry.adapters.output.client.VillagerQuarryScreen;
 import com.cosmocraft.trading_cells.feature.trader.adapters.output.TraderRegistrationAdapter;
 import com.cosmocraft.trading_cells.platform.neoforge.bootstrap.TradingCells;
@@ -48,7 +51,6 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.ItemStack;
 
 @REIPluginClient
 public final class TradingCellsReiClientPlugin implements REIClientPlugin {
@@ -76,8 +78,6 @@ public final class TradingCellsReiClientPlugin implements REIClientPlugin {
             category("netherite_piglin_bartering");
     public static final CategoryIdentifier<TradingCellsReiDisplay> QUARRY =
             category("quarry");
-    public static final CategoryIdentifier<TradingCellsReiDisplay> PIGLIN_QUARRY =
-            category("piglin_quarry");
     public static final CategoryIdentifier<TradingCellsReiDisplay> SPAWNER_REDSTONE_CONTROL =
             category("spawner_redstone_control");
     public static final CategoryIdentifier<ArcaneInfusionReiDisplay> ARCANE_INFUSION =
@@ -85,6 +85,16 @@ public final class TradingCellsReiClientPlugin implements REIClientPlugin {
 
     @Override
     public void registerCategories(CategoryRegistry registry) {
+        registry.add(new OilRigReiCategory());
+        registry.configure(OilRigReiDisplay.CATEGORY, configuration -> configuration.setQuickCraftingEnabledByDefault(false));
+        for (IndustrialMachineKind kind : IndustrialMachineKind.values()) {
+            var category = new IndustrialReiCategory(kind);
+            registry.add(category);
+            registry.addWorkstations(category.getCategoryIdentifier(),
+                    EntryStacks.of(ElectronicsRegistrationAdapter.block(kind).get()));
+            registry.configure(category.getCategoryIdentifier(),
+                    configuration -> configuration.setQuickCraftingEnabledByDefault(false));
+        }
         registry.add(List.of(
                 new TradingCellsReiCategory(
                         VILLAGER_BREEDING,
@@ -147,11 +157,6 @@ public final class TradingCellsReiClientPlugin implements REIClientPlugin {
                         QuarryRegistrationAdapter.QUARRY_ITEM.get()
                 ),
                 new TradingCellsReiCategory(
-                        PIGLIN_QUARRY,
-                        "category.trading_cells.piglin_quarry",
-                        QuarryRegistrationAdapter.PIGLIN_QUARRY_ITEM.get()
-                ),
-                new TradingCellsReiCategory(
                         SPAWNER_REDSTONE_CONTROL,
                         "category.trading_cells.spawner_redstone_control",
                         Items.SPAWNER
@@ -203,10 +208,6 @@ public final class TradingCellsReiClientPlugin implements REIClientPlugin {
         );
         registry.addWorkstations(QUARRY, EntryStacks.of(QuarryRegistrationAdapter.QUARRY_ITEM.get()));
         registry.addWorkstations(
-                PIGLIN_QUARRY,
-                EntryStacks.of(QuarryRegistrationAdapter.PIGLIN_QUARRY_ITEM.get())
-        );
-        registry.addWorkstations(
                 SPAWNER_REDSTONE_CONTROL,
                 EntryStacks.of(Items.SPAWNER),
                 EntryStacks.of(Items.TRIAL_SPAWNER)
@@ -246,7 +247,6 @@ public final class TradingCellsReiClientPlugin implements REIClientPlugin {
                 configuration -> configuration.setQuickCraftingEnabledByDefault(false)
         );
         registry.configure(QUARRY, configuration -> configuration.setQuickCraftingEnabledByDefault(false));
-        registry.configure(PIGLIN_QUARRY, configuration -> configuration.setQuickCraftingEnabledByDefault(false));
         registry.configure(
                 SPAWNER_REDSTONE_CONTROL,
                 configuration -> configuration.setQuickCraftingEnabledByDefault(false)
@@ -256,6 +256,12 @@ public final class TradingCellsReiClientPlugin implements REIClientPlugin {
 
     @Override
     public void registerDisplays(DisplayRegistry registry) {
+        registry.add(new OilRigReiDisplay());
+        for (IndustrialMachineKind kind : IndustrialMachineKind.values()) {
+            for (var recipe : IndustrialRecipes.recipes(kind)) {
+                registry.add(new IndustrialReiDisplay(kind, recipe));
+            }
+        }
         for (var tier : com.cosmocraft.trading_cells.feature.mobfarm.domain.model.EssenceTier.values()) {
             registry.add(EssenceReiDisplay.synthesis(tier));
             registry.add(EssenceReiDisplay.generation(tier));
@@ -267,10 +273,14 @@ public final class TradingCellsReiClientPlugin implements REIClientPlugin {
 
     @Override
     public void registerScreens(ScreenRegistry registry) {
+        registerMachineClickArea(registry,
+                new Rectangle(IndustrialMachineScreen.RECIPE_VIEWER_X, IndustrialMachineScreen.RECIPE_VIEWER_Y,
+                        IndustrialMachineScreen.RECIPE_VIEWER_WIDTH, IndustrialMachineScreen.RECIPE_VIEWER_HEIGHT),
+                IndustrialMachineScreen.class, screen -> IndustrialReiDisplay.category(screen.getMenu().kind()));
         registry.registerDecider(new DisplayBoundsProvider<AbstractContainerScreen<?>>() {
             private final Set<Class<?>> screens = Set.of(BreederScreen.class, IncubatorScreen.class,
                     VillagerFarmerScreen.class, PiglinFarmerScreen.class, VillagerQuarryScreen.class,
-                    PiglinQuarryScreen.class, ConverterScreen.class, IronFarmScreen.class,
+                    ConverterScreen.class, IronFarmScreen.class,
                     ArcaneInfuserScreen.class, MobFarmScreen.class, EntityInteractionFarmScreen.class,
                     EssenceWorkbenchScreen.class, com.cosmocraft.trading_cells.feature.mobfarm.adapters.output.client.CreatureGeneratorScreen.class,
                     EssenceStabilizerScreen.class, VillagerTradingCellScreen.class,
@@ -356,16 +366,6 @@ public final class TradingCellsReiClientPlugin implements REIClientPlugin {
                 ),
                 VillagerQuarryScreen.class,
                 QUARRY
-        );
-        registry.registerContainerClickArea(
-                new Rectangle(
-                        PiglinQuarryScreen.RECIPE_VIEWER_X,
-                        PiglinQuarryScreen.RECIPE_VIEWER_Y,
-                        PiglinQuarryScreen.RECIPE_VIEWER_WIDTH,
-                        PiglinQuarryScreen.RECIPE_VIEWER_HEIGHT
-                ),
-                PiglinQuarryScreen.class,
-                PIGLIN_QUARRY
         );
         registry.registerContainerClickArea(
                 new Rectangle(

@@ -18,4 +18,9 @@ public record LogisticsResourceSnapshot<R>(
         icon = icon == null ? ItemStack.EMPTY : icon.copyWithCount(icon.isEmpty() ? 0 : 1);
         amount = Math.max(0L, amount);
     }
+
+    @Override
+    public ItemStack icon() {
+        return icon.copy();
+    }
 }

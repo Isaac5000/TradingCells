@@ -72,7 +72,7 @@ replay_pid*
 *~
 
 ### Skills ###
-.agents/skills/
+# Project-owned skills in .agents/skills/ are versioned.
 .codex/skills/
 .claude/skills/
 .github/skills/

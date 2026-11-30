@@ -30,7 +30,12 @@ import com.cosmocraft.trading_cells.feature.combat.domain.model.DecapitationRule
 import com.cosmocraft.trading_cells.feature.trader.adapters.minecraft.EnhancedPiglinBarterRewards;
 import com.cosmocraft.trading_cells.feature.trader.adapters.minecraft.PiglinBarterCatalog;
 import com.cosmocraft.trading_cells.feature.trader.adapters.output.TraderRegistrationAdapter;
-import com.cosmocraft.trading_cells.platform.neoforge.bootstrap.FeatureComposition;
+import com.cosmocraft.trading_cells.feature.breeders.adapters.bootstrap.BreedersComposition;
+import com.cosmocraft.trading_cells.feature.converter.adapters.bootstrap.ConverterComposition;
+import com.cosmocraft.trading_cells.feature.farmer.adapters.bootstrap.FarmerComposition;
+import com.cosmocraft.trading_cells.feature.incubators.adapters.bootstrap.IncubatorsComposition;
+import com.cosmocraft.trading_cells.feature.ironfarm.adapters.bootstrap.IronfarmComposition;
+import com.cosmocraft.trading_cells.feature.trader.adapters.bootstrap.TraderComposition;
 import com.cosmocraft.trading_cells.platform.neoforge.bootstrap.TradingCells;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -177,10 +182,8 @@ public final class TradingCellsReiDisplays {
                 tooltip("rei.trading_cells.quarry_pickaxe")
         );
         for (QuarryKind kind : QuarryKind.values()) {
-            CapturedMobKind workerKind = kind == QuarryKind.VILLAGER
-                    ? CapturedMobKind.VILLAGER
-                    : CapturedMobKind.PIGLIN;
-            EntryIngredient worker = captured(workerKind, false, true);
+            // A single quarry uses a villager, even when its placed biome is in the Nether.
+            EntryIngredient worker = captured(CapturedMobKind.VILLAGER, false, true);
             for (QuarryMaterialDefinition definition : QuarryMaterialCatalog.definitions(kind)) {
                 List<ItemStack> outputStacks = quarryOutputStacks(definition);
                 if (outputStacks.isEmpty() || definition.weight(QuarryUpgradeTier.NETHERITE) <= 0) {
@@ -192,16 +195,6 @@ public final class TradingCellsReiDisplays {
                 List<EntryIngredient> required = tier == QuarryUpgradeTier.NONE
                         ? List.of(worker, pickaxes)
                         : inputs;
-                int probability = QuarryMaterialCatalog.snapshot(
-                                kind,
-                                tier,
-                                new ItemStack(Items.NETHERITE_PICKAXE),
-                                false
-                        ).entries().stream()
-                        .filter(entry -> entry.definition().id().equals(definition.id()))
-                        .mapToInt(QuarryMaterialCatalog.CatalogEntry::probabilityPartsPerMillion)
-                        .findFirst()
-                        .orElse(0);
                 EntryIngredient output = described(
                         outputStacks,
                         definition.minimumAmount() == definition.maximumAmount()
@@ -211,25 +204,19 @@ public final class TradingCellsReiDisplays {
                                         definition.minimumAmount(),
                                         definition.maximumAmount()
                                 ),
-                        tooltip("rei.trading_cells.quarry_probability", quarryProbability(probability)),
+                        tooltip("rei.trading_cells.quarry_probability_variable"),
                         quarryFortuneTooltip(definition)
                 );
                 String path = definition.id().getNamespace() + "/" + definition.id().getPath();
                 displays.add(barterDisplay(
-                        kind == QuarryKind.VILLAGER
-                                ? TradingCellsReiClientPlugin.QUARRY
-                                : TradingCellsReiClientPlugin.PIGLIN_QUARRY,
-                        kind == QuarryKind.VILLAGER
-                                ? TradingCellsReiLayout.QUARRY
-                                : TradingCellsReiLayout.PIGLIN_QUARRY,
-                        (kind == QuarryKind.VILLAGER ? "quarry/" : "piglin_quarry/") + path,
+                        TradingCellsReiClientPlugin.QUARRY,
+                        TradingCellsReiLayout.QUARRY,
+                        "quarry/" + kind.name().toLowerCase(java.util.Locale.ROOT) + "/" + path,
                         inputs,
                         required,
                         List.of(output),
                         QuarryCycle.BASE_DURATION_TICKS,
-                        List.of(Component.translatable(kind == QuarryKind.VILLAGER
-                                ? "rei.trading_cells.quarry_note"
-                                : "rei.trading_cells.piglin_quarry_note")),
+                        List.of(Component.translatable("rei.trading_cells.quarry_biome_note")),
                         definition.minimumAmount(),
                         definition.maximumAmount()
                 ));
@@ -276,15 +263,11 @@ public final class TradingCellsReiDisplays {
             stacks.add(QuarryRegistrationAdapter.QUARRY_DIAMOND_UPGRADE_ITEM.get().getDefaultInstance());
         }
         stacks.add(QuarryRegistrationAdapter.QUARRY_NETHERITE_UPGRADE_ITEM.get().getDefaultInstance());
-        return described(
-                stacks,
-                tooltip(minimum == QuarryUpgradeTier.NONE
-                        ? "rei.trading_cells.quarry_optional_upgrade"
-                        : "rei.trading_cells.quarry_minimum_upgrade",
-                        Component.translatable("upgrade.trading_cells.quarry."
-                                + minimum.name().toLowerCase(Locale.ROOT))),
-                tooltip("rei.trading_cells.not_consumed")
-        );
+        // Same cycling EntryIngredient as the speed preview. The default REI
+        // tooltip belongs to the currently visible ItemStack, not to all alternatives.
+        return EntryIngredient.of(stacks.stream()
+                .map(stack -> EntryStacks.of(stack.copy()))
+                .toList());
     }
 
     private static String quarryProbability(int partsPerMillion) {
@@ -300,7 +283,7 @@ public final class TradingCellsReiDisplays {
     }
 
     private static void addBreeding(List<TradingCellsReiDisplay> displays) {
-        BreederUseCase breeder = FeatureComposition.breeder();
+        BreederUseCase breeder = BreedersComposition.breeder();
         for (BreederKind kind : BreederKind.values()) {
             CapturedMobKind capturedKind = kind == BreederKind.VILLAGER
                     ? CapturedMobKind.VILLAGER
@@ -338,7 +321,7 @@ public final class TradingCellsReiDisplays {
     }
 
     private static void addIncubation(List<TradingCellsReiDisplay> displays) {
-        var incubator = FeatureComposition.incubator();
+        var incubator = IncubatorsComposition.incubator();
         for (CapturedMobKind kind : CapturedMobKind.values()) {
             List<EntryIngredient> inputs = List.of(captured(kind, true, false));
             displays.add(display(
@@ -359,7 +342,7 @@ public final class TradingCellsReiDisplays {
     }
 
     private static void addFarming(List<TradingCellsReiDisplay> displays) {
-        FarmerUseCase farmer = FeatureComposition.farmer();
+        FarmerUseCase farmer = FarmerComposition.farmer();
         EntryIngredient requiredHoe = described(
                 HoeTierCatalog.itemStacks(),
                 tooltip("rei.trading_cells.required_hoe")
@@ -458,7 +441,7 @@ public final class TradingCellsReiDisplays {
     }
 
     private static void addConversion(List<TradingCellsReiDisplay> displays) {
-        ConverterUseCase converter = FeatureComposition.converter();
+        ConverterUseCase converter = ConverterComposition.converter();
         EntryIngredient adultVillager = captured(CapturedMobKind.VILLAGER, false, true);
         EntryIngredient weakness = described(
                 List.of(
@@ -489,7 +472,7 @@ public final class TradingCellsReiDisplays {
     }
 
     private static void addIronFarm(List<TradingCellsReiDisplay> displays) {
-        IronFarmUseCase ironFarm = FeatureComposition.ironFarm();
+        IronFarmUseCase ironFarm = IronfarmComposition.ironFarm();
         IronFarmCycle cycle = ironFarm.cycle();
         for (int villagers = 1; villagers <= 3; villagers++) {
             List<EntryIngredient> inputs = new ArrayList<>();
@@ -522,7 +505,7 @@ public final class TradingCellsReiDisplays {
 
 
     private static void addPiglinBartering(List<TradingCellsReiDisplay> displays) {
-        int durationTicks = FeatureComposition.piglinBarter().advance(0, true).ticksRemaining();
+        int durationTicks = TraderComposition.piglinBarter().advance(0, true).ticksRemaining();
         EntryIngredient adultPiglin = captured(CapturedMobKind.PIGLIN, false, true);
         EntryIngredient gold = described(Items.GOLD_INGOT, 1);
         EntryIngredient netheriteUpgrade = described(

@@ -1,5 +1,9 @@
 package com.cosmocraft.trading_cells.feature.combat.adapters.minecraft;
 
+import com.cosmocraft.trading_cells.feature.energy.adapters.api.StormChargeData;
+
+import com.cosmocraft.trading_cells.feature.energy.domain.model.StormChargeRules;
+
 import com.cosmocraft.trading_cells.feature.combat.adapters.input.StormLightningEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -12,7 +16,8 @@ public final class ElectricBatonItem extends StormWeaponItem {
     public ElectricBatonItem(Properties properties) { super(properties); }
     @Override public float getAttackDamageBonus(net.minecraft.world.entity.Entity target, float damage,
             net.minecraft.world.damagesource.DamageSource source) {
-        return source.getEntity() instanceof Player player && StormChargeData.charge(battery(player.getMainHandItem())) > 0
+        return source.getEntity() instanceof Player player && StormChargeData.charge(battery(player.getMainHandItem()))
+                >= StormChargeRules.FE_PER_USE
                 ? CHARGED_DAMAGE_BONUS : 0;
     }
     @Override public void hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {

@@ -59,16 +59,32 @@ public final class LogisticsUpgradeGameTests {
 
         // A face in automatic mode must remain automatic after a menu save,
         // even when an obsolete client tries to force a different side mode.
-        pipe.face(Direction.NORTH).setMode(PipeSideMode.NONE, false);
-        var forged = pipe.face(Direction.NORTH).copy();
+        var automaticPipe = pipe(helper, TARGET, PipeKind.ITEM);
+        var automaticPlayer = player(helper, automaticPipe);
+        var automaticMenu = new PipeConfigurationMenu(13, automaticPlayer.getInventory(), automaticPipe,
+                Direction.NORTH, InteractionHand.OFF_HAND);
+        automaticPlayer.containerMenu = automaticMenu;
+        helper.assertFalse(automaticPipe.face(Direction.NORTH).explicitMode(), "Fresh pipe starts in automatic mode");
+        helper.assertValueEqual(automaticPipe.face(Direction.NORTH).mode(), PipeSideMode.NONE,
+                "Fresh pipe without a north endpoint starts in NONE");
+        long unchangedRevision = automaticPipe.revision();
+        var detached = automaticPipe.face(Direction.NORTH);
+        detached.setMode(PipeSideMode.EXTRACT, true);
+        detached.setPriority(99);
+        helper.assertValueEqual(automaticPipe.revision(), unchangedRevision, "Detached face does not alter revision");
+        helper.assertValueEqual(automaticPipe.face(Direction.NORTH).mode(), PipeSideMode.NONE,
+                "External face mutation cannot alter physical mode");
+        helper.assertValueEqual(automaticPipe.face(Direction.NORTH).priority(), 0,
+                "External face mutation cannot alter priority");
+        var forged = automaticPipe.face(Direction.NORTH);
         forged.setMode(PipeSideMode.EXTRACT, true);
         forged.setPriority(43);
-        PipeConfigurationPayload.handleOnServer(payload(pipe, forged, InteractionHand.OFF_HAND), player);
-        helper.assertValueEqual(pipe.face(Direction.NORTH).mode(), PipeSideMode.NONE,
+        PipeConfigurationPayload.handleOnServer(payload(automaticPipe, forged, InteractionHand.OFF_HAND), automaticPlayer);
+        helper.assertValueEqual(automaticPipe.face(Direction.NORTH).mode(), PipeSideMode.NONE,
                 "Automatic NONE remains unchanged when a client sends EXTRACT");
-        helper.assertFalse(pipe.face(Direction.NORTH).explicitMode(),
+        helper.assertFalse(automaticPipe.face(Direction.NORTH).explicitMode(),
                 "Saving settings never turns an automatic mode into an explicit one");
-        helper.assertValueEqual(pipe.face(Direction.NORTH).priority(), 43,
+        helper.assertValueEqual(automaticPipe.face(Direction.NORTH).priority(), 43,
                 "The menu still saves priority with an automatically configured face");
         helper.succeed();
     }

@@ -1,6 +1,7 @@
 package com.cosmocraft.trading_cells.feature.logistics.domain.model;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 public record PipeResourceProfile(boolean enabled, String channel, List<PipeFilterRule> filters, FilterMode filterMode,
                                   PipeRoutingMode routingMode) {
@@ -35,16 +36,35 @@ public record PipeResourceProfile(boolean enabled, String channel, List<PipeFilt
                 tier.allowsRouting() ? routingMode : defaultRouting(type));
     }
 
-    public boolean allows(java.util.function.Predicate<PipeFilterRule> matches) {
-        if (filterMode == FilterMode.OFF) { return true; }
+    public boolean allows(Predicate<PipeFilterRule> matches) {
+        return evaluateFilter(matches).allowed();
+    }
+
+    /**
+     * Evaluates the first matching rule; the caller supplies resource matching.
+     * OFF bypasses matching entirely. Without a match, only WHITELIST rejects.
+     * The enabled flag is checked separately by the caller.
+     */
+    public FilterDecision evaluateFilter(Predicate<PipeFilterRule> matches) {
+        if (filterMode == FilterMode.OFF) {
+            return FilterDecision.ALLOW_DEFAULT;
+        }
         for (PipeFilterRule rule : filters) {
             if (matches.test(rule)) {
-                boolean allow = filterMode == FilterMode.RULES ? rule.action() == PipeFilterRule.Action.ALLOW
+                boolean allow = filterMode == FilterMode.RULES
+                        ? rule.action() == PipeFilterRule.Action.ALLOW
                         : filterMode == FilterMode.WHITELIST;
-                return allow != rule.inverted();
+                return new FilterDecision(allow != rule.inverted(), rule.routeChannel(), rule.target());
             }
         }
-        return filterMode != FilterMode.WHITELIST;
+        return filterMode == FilterMode.WHITELIST
+                ? FilterDecision.DENY_DEFAULT : FilterDecision.ALLOW_DEFAULT;
+    }
+
+    /** The rule's channel and optional target are retained even for a denied match. */
+    public record FilterDecision(boolean allowed, String routeChannel, PipeRuleTarget target) {
+        private static final FilterDecision ALLOW_DEFAULT = new FilterDecision(true, "", null);
+        private static final FilterDecision DENY_DEFAULT = new FilterDecision(false, "", null);
     }
 
     public PipeResourceProfile withChannel(String value) {

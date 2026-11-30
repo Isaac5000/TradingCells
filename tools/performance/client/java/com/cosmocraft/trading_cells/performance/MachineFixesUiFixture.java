@@ -41,7 +41,7 @@ final class MachineFixesUiFixture {
     private static boolean checkingRei;
     private static int recipeIndex;
     private static net.minecraft.resources.Identifier selectedMaterial;
-    private static final List<String> REI_CATEGORIES = List.of("farming", "piglin_farming", "quarry", "piglin_quarry",
+    private static final List<String> REI_CATEGORIES = List.of("farming", "piglin_farming", "quarry",
             "villager_breeding", "piglin_breeding", "villager_incubation", "piglin_incubation", "iron_farm",
             "conversion", "piglin_bartering", "netherite_piglin_bartering", "essence_stabilization");
 
@@ -117,7 +117,7 @@ final class MachineFixesUiFixture {
     static void prepare(ServerPlayer player, BlockPos pos) {
         origin = pos.immutable();
         machines = List.of(FarmerRegistrationAdapter.FARMER_BLOCK.get(), FarmerRegistrationAdapter.PIGLIN_FARMER_BLOCK.get(),
-                QuarryRegistrationAdapter.QUARRY_BLOCK.get(), QuarryRegistrationAdapter.PIGLIN_QUARRY_BLOCK.get(),
+                QuarryRegistrationAdapter.QUARRY_BLOCK.get(),
                 MobFarmRegistrationAdapter.BLOCK.get(), MobFarmRegistrationAdapter.INTERACTION_BLOCK.get(),
                 TraderRegistrationAdapter.NETHERITE_PIGLIN_BARTERING_CELL_BLOCK.get(),
                 MobFarmRegistrationAdapter.ESSENCE_WORKBENCH.get(), MobFarmRegistrationAdapter.STABILIZER.get(),

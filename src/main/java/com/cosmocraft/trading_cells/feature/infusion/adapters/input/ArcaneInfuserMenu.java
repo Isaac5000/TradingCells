@@ -95,7 +95,7 @@ public final class ArcaneInfuserMenu extends AbstractContainerMenu {
     public boolean fillStorage() { return data.get(5) != 0; }
     public int lockState() { return data.get(6); }
     public String lockedRecipeName() { return lockedRecipeName; }
-    public ItemStack lockedRecipeResult() { return lockedRecipeResult; }
+    public ItemStack lockedRecipeResult() { return lockedRecipeResult.copy(); }
     public @Nullable ArcaneInfusionRecipeDisplay automationDisplay() { return automationDisplay; }
     public void setAutomationDisplay(String name, ItemStack result, @Nullable ArcaneInfusionRecipeDisplay display) {
         lockedRecipeName = name;

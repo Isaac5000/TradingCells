@@ -14,8 +14,8 @@
     "feature/skeletonfarm/adapters/input/SkeletonFarmBlockEntity.java",
     "feature/zombiefarm/adapters/input/ZombieFarmBlockEntity.java"
   ],
-  "recipe_catalog_count": 83,
-  "recipe_catalog_sha256": "556BAA66A88136860E0D3C97B6260EAF7B8497A1DD950C83A2C7F8CDA6745B78",
+  "recipe_catalog_count": 82,
+  "recipe_catalog_sha256": "E8E98B050921B6DA45748DB107FBABB05A769C566CA87E7683B1B827B6EA9494",
   "payload_ids": {
     "ArcaneInfuserTransferPayload": "arcane_infuser_transfer",
     "InfuserAutomationPayload": "infuser_automation",

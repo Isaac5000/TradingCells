@@ -86,3 +86,14 @@ de resultados.
 Las comparaciones usan `compare_client_results.py`. El comparador comprueba
 metadatos, media, p95, CPU, asignaciones, memoria, trafico y capturas. No aplica
 tolerancias visuales salvo que se indiquen explicitamente.
+
+## Particulas de rotura
+
+Los bloques registrados por TradingCells usan una extension de cliente de
+NeoForge. La rotura conserva los candidatos vanilla de cada caja de seleccion,
+pero si superan 64 se seleccionan 64 posiciones equidistantes en el indice
+global. Los bloques con 64 candidatos o menos conservan el camino vanilla.
+No se crean particulas descartadas, no se alteran hitboxes, materiales,
+particulas de golpeo ni bloques de otros mods. No hay trabajo por tick ni
+payloads adicionales. Una extension especifica ya registrada tiene prioridad.
+Verificacion: verifyBlockBreakParticles.

@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "trading_cells:oil_pocket",
+    "trading_cells:oil_bedrock"
+  ],
+  "step": "underground_ores"
+}

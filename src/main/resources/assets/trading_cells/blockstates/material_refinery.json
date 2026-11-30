@@ -1,0 +1,56 @@
+{
+  "variants": {
+    "facing=north": {
+      "type": "neoforge:composite",
+      "models": [
+        {
+          "model": "trading_cells:block/electronics/material_refinery",
+          "y": 0
+        },
+        {
+          "model": "trading_cells:block/electronics/material_refinery_glass",
+          "y": 0
+        }
+      ]
+    },
+    "facing=east": {
+      "type": "neoforge:composite",
+      "models": [
+        {
+          "model": "trading_cells:block/electronics/material_refinery",
+          "y": 90
+        },
+        {
+          "model": "trading_cells:block/electronics/material_refinery_glass",
+          "y": 90
+        }
+      ]
+    },
+    "facing=south": {
+      "type": "neoforge:composite",
+      "models": [
+        {
+          "model": "trading_cells:block/electronics/material_refinery",
+          "y": 180
+        },
+        {
+          "model": "trading_cells:block/electronics/material_refinery_glass",
+          "y": 180
+        }
+      ]
+    },
+    "facing=west": {
+      "type": "neoforge:composite",
+      "models": [
+        {
+          "model": "trading_cells:block/electronics/material_refinery",
+          "y": 270
+        },
+        {
+          "model": "trading_cells:block/electronics/material_refinery_glass",
+          "y": 270
+        }
+      ]
+    }
+  }
+}

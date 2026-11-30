@@ -16,6 +16,16 @@ public final class MachineBlockProperties {
         return configure(BlockBehaviour.Properties.of(), id, SoundType.METAL);
     }
 
+    /**
+     * Non-full-block copper machinery with a real per-shape light-occlusion
+     * outline. Unlike generic noOcclusion() machines, this enables
+     * BlockState.getOcclusionShape() for shadowing the actual solid frame.
+     */
+    public static BlockBehaviour.Properties villagerShadowed(String id) {
+        return configure(BlockBehaviour.Properties.of(), id, SoundType.METAL,
+                1.5F, 6.0F, true);
+    }
+
     public static BlockBehaviour.Properties piglin(String id) {
         return configure(BlockBehaviour.Properties.of(), id, SoundType.STONE);
     }
@@ -53,16 +63,29 @@ public final class MachineBlockProperties {
             float destroyTime,
             float explosionResistance
     ) {
-        return properties
+        return configure(properties, id, soundType, destroyTime, explosionResistance, false);
+    }
+
+    private static BlockBehaviour.Properties configure(
+            BlockBehaviour.Properties properties,
+            String id,
+            SoundType soundType,
+            float destroyTime,
+            float explosionResistance,
+            boolean useDetailedOcclusion
+    ) {
+        var configured = properties
                 .setId(ResourceKey.create(
                         Registries.BLOCK,
                         Identifier.fromNamespaceAndPath(TradingCells.MOD_ID, id)
                 ))
                 .strength(destroyTime, explosionResistance)
                 .sound(soundType)
-                .noOcclusion()
                 .isRedstoneConductor((state, getter, pos) -> false)
                 .isSuffocating((state, getter, pos) -> false)
                 .isViewBlocking((state, getter, pos, bounds) -> false);
+        // The detailed charger supplies its own selective occlusion shape.
+        // Keep all other machines unchanged: light travels through their cages.
+        return useDetailedOcclusion ? configured : configured.noOcclusion();
     }
 }

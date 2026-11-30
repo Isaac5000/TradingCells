@@ -1,0 +1,1156 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": true,
+  "textures": {
+    "panel_base_press_graphite_16x2": "trading_cells:block/electronics/material/panel_base_press_graphite_16x2",
+    "panel_header_press_graphite_16x2": "trading_cells:block/electronics/material/panel_header_press_graphite_16x2",
+    "panel_metal_press_iron_6x6": "trading_cells:block/electronics/material/panel_metal_press_iron_6x6",
+    "panel_press_bolt_press_steel_3x1": "trading_cells:block/electronics/material/panel_press_bolt_press_steel_3x1",
+    "panel_press_head_press_graphite_8x2": "trading_cells:block/electronics/material/panel_press_head_press_graphite_8x2",
+    "panel_press_motor_press_steel_6x2": "trading_cells:block/electronics/material/panel_press_motor_press_steel_6x2",
+    "panel_press_post_press_graphite_3x11": "trading_cells:block/electronics/material/panel_press_post_press_graphite_3x11",
+    "panel_press_side_press_graphite_12x11": "trading_cells:block/electronics/material/panel_press_side_press_graphite_12x11",
+    "panel_press_top_press_steel_12x10": "trading_cells:block/electronics/material/panel_press_top_press_steel_12x10",
+    "panel_vent_press_graphite_10x11": "trading_cells:block/electronics/material/panel_vent_press_graphite_10x11",
+    "press_chrome": "trading_cells:block/electronics/material/press_chrome",
+    "press_graphite": "trading_cells:block/electronics/material/press_graphite",
+    "press_iron": "trading_cells:block/electronics/material/press_iron",
+    "press_steel": "trading_cells:block/electronics/material/press_steel",
+    "particle": "trading_cells:block/electronics/material/chassis"
+  },
+  "elements": [
+    {
+      "name": "load-bearing plinth",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        2,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_base_press_graphite_16x2",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#press_graphite",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ],
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#press_graphite",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ],
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#press_graphite",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ],
+          "cullface": "east"
+        },
+        "up": {
+          "texture": "#press_graphite",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#press_graphite",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "left column",
+      "from": [
+        0,
+        2,
+        2
+      ],
+      "to": [
+        3,
+        13,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_press_post_press_graphite_3x11",
+          "uv": [
+            0,
+            0,
+            3,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#press_graphite",
+          "uv": [
+            0,
+            3,
+            3,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#panel_press_side_press_graphite_12x11",
+          "uv": [
+            0,
+            0,
+            12,
+            11
+          ],
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#press_graphite",
+          "uv": [
+            2,
+            3,
+            14,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "name": "right column",
+      "from": [
+        13,
+        2,
+        2
+      ],
+      "to": [
+        16,
+        13,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_press_post_press_graphite_3x11",
+          "uv": [
+            0,
+            0,
+            3,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#press_graphite",
+          "uv": [
+            13,
+            3,
+            16,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#press_graphite",
+          "uv": [
+            2,
+            3,
+            14,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#panel_press_side_press_graphite_12x11",
+          "uv": [
+            0,
+            0,
+            12,
+            11
+          ],
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "name": "rear drive",
+      "from": [
+        3,
+        2,
+        13
+      ],
+      "to": [
+        13,
+        13,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#press_graphite",
+          "uv": [
+            3,
+            3,
+            13,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#panel_vent_press_graphite_10x11",
+          "uv": [
+            0,
+            0,
+            10,
+            11
+          ],
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#press_graphite",
+          "uv": [
+            13,
+            3,
+            16,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#press_graphite",
+          "uv": [
+            0,
+            3,
+            3,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#press_graphite",
+          "uv": [
+            3,
+            13,
+            13,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "name": "crown",
+      "from": [
+        0,
+        13,
+        1
+      ],
+      "to": [
+        16,
+        15,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_header_press_graphite_16x2",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#press_graphite",
+          "uv": [
+            0,
+            1,
+            16,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#press_graphite",
+          "uv": [
+            1,
+            1,
+            15,
+            3
+          ],
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#press_graphite",
+          "uv": [
+            1,
+            1,
+            15,
+            3
+          ],
+          "cullface": "east"
+        },
+        "up": {
+          "texture": "#press_graphite",
+          "uv": [
+            0,
+            1,
+            16,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#press_graphite",
+          "uv": [
+            0,
+            1,
+            16,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "name": "top cover",
+      "from": [
+        2,
+        15,
+        3
+      ],
+      "to": [
+        14,
+        16,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#press_steel",
+          "uv": [
+            2,
+            0,
+            14,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#press_steel",
+          "uv": [
+            2,
+            0,
+            14,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#press_steel",
+          "uv": [
+            3,
+            0,
+            13,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#press_steel",
+          "uv": [
+            3,
+            0,
+            13,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#panel_press_top_press_steel_12x10",
+          "uv": [
+            0,
+            0,
+            12,
+            10
+          ],
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "name": "left guide foot",
+      "from": [
+        3,
+        2,
+        3
+      ],
+      "to": [
+        4,
+        4,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#press_steel",
+          "uv": [
+            12,
+            12,
+            13,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#press_steel",
+          "uv": [
+            3,
+            12,
+            4,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#press_steel",
+          "uv": [
+            10,
+            12,
+            13,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#press_steel",
+          "uv": [
+            3,
+            3,
+            4,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "name": "right guide foot",
+      "from": [
+        12,
+        2,
+        3
+      ],
+      "to": [
+        13,
+        4,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#press_steel",
+          "uv": [
+            3,
+            12,
+            4,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#press_steel",
+          "uv": [
+            12,
+            12,
+            13,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#press_steel",
+          "uv": [
+            3,
+            12,
+            6,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#press_steel",
+          "uv": [
+            12,
+            3,
+            13,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "name": "left guide",
+      "from": [
+        3,
+        4,
+        4
+      ],
+      "to": [
+        4,
+        12,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#press_chrome",
+          "uv": [
+            12,
+            4,
+            13,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#press_chrome",
+          "uv": [
+            3,
+            4,
+            4,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#press_chrome",
+          "uv": [
+            11,
+            4,
+            12,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "name": "right guide",
+      "from": [
+        12,
+        4,
+        4
+      ],
+      "to": [
+        13,
+        12,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#press_chrome",
+          "uv": [
+            3,
+            4,
+            4,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#press_chrome",
+          "uv": [
+            12,
+            4,
+            13,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#press_chrome",
+          "uv": [
+            4,
+            4,
+            5,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "name": "left guide cap",
+      "from": [
+        3,
+        12,
+        3
+      ],
+      "to": [
+        4,
+        13,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#press_steel",
+          "uv": [
+            12,
+            3,
+            13,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#press_steel",
+          "uv": [
+            3,
+            3,
+            4,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#press_steel",
+          "uv": [
+            10,
+            3,
+            13,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#press_steel",
+          "uv": [
+            3,
+            10,
+            4,
+            13
+          ]
+        }
+      }
+    },
+    {
+      "name": "right guide cap",
+      "from": [
+        12,
+        12,
+        3
+      ],
+      "to": [
+        13,
+        13,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#press_steel",
+          "uv": [
+            3,
+            3,
+            4,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#press_steel",
+          "uv": [
+            12,
+            3,
+            13,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#press_steel",
+          "uv": [
+            3,
+            3,
+            6,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#press_steel",
+          "uv": [
+            12,
+            10,
+            13,
+            13
+          ]
+        }
+      }
+    },
+    {
+      "name": "hydraulic cylinder",
+      "from": [
+        5,
+        11,
+        5
+      ],
+      "to": [
+        11,
+        13,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_press_motor_press_steel_6x2",
+          "uv": [
+            0,
+            0,
+            6,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#press_steel",
+          "uv": [
+            5,
+            3,
+            11,
+            5
+          ]
+        },
+        "west": {
+          "texture": "#press_steel",
+          "uv": [
+            5,
+            3,
+            11,
+            5
+          ]
+        },
+        "east": {
+          "texture": "#press_steel",
+          "uv": [
+            5,
+            3,
+            11,
+            5
+          ]
+        },
+        "down": {
+          "texture": "#press_steel",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
+        }
+      }
+    },
+    {
+      "name": "fixed sleeve",
+      "from": [
+        6,
+        10,
+        6
+      ],
+      "to": [
+        10,
+        11,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#press_chrome",
+          "uv": [
+            6,
+            5,
+            10,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#press_chrome",
+          "uv": [
+            6,
+            5,
+            10,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#press_chrome",
+          "uv": [
+            6,
+            5,
+            10,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#press_chrome",
+          "uv": [
+            6,
+            5,
+            10,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "name": "anvil",
+      "from": [
+        4,
+        2,
+        3
+      ],
+      "to": [
+        12,
+        3,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#press_steel",
+          "uv": [
+            4,
+            13,
+            12,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#press_steel",
+          "uv": [
+            4,
+            13,
+            12,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#press_steel",
+          "uv": [
+            3,
+            13,
+            11,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#press_steel",
+          "uv": [
+            5,
+            13,
+            13,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#press_steel",
+          "uv": [
+            4,
+            3,
+            12,
+            11
+          ]
+        }
+      }
+    },
+    {
+      "name": "workpiece",
+      "from": [
+        5,
+        3,
+        4
+      ],
+      "to": [
+        11,
+        4,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#press_iron",
+          "uv": [
+            5,
+            12,
+            11,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#press_iron",
+          "uv": [
+            5,
+            12,
+            11,
+            13
+          ]
+        },
+        "west": {
+          "texture": "#press_iron",
+          "uv": [
+            4,
+            12,
+            10,
+            13
+          ]
+        },
+        "east": {
+          "texture": "#press_iron",
+          "uv": [
+            6,
+            12,
+            12,
+            13
+          ]
+        },
+        "up": {
+          "texture": "#panel_metal_press_iron_6x6",
+          "uv": [
+            0,
+            0,
+            6,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "name": "left fastener",
+      "from": [
+        0,
+        12,
+        1
+      ],
+      "to": [
+        3,
+        13,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_press_bolt_press_steel_3x1",
+          "uv": [
+            0,
+            0,
+            3,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#press_steel",
+          "uv": [
+            1,
+            3,
+            2,
+            4
+          ],
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#press_steel",
+          "uv": [
+            14,
+            3,
+            15,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#press_steel",
+          "uv": [
+            0,
+            14,
+            3,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "name": "right fastener",
+      "from": [
+        13,
+        12,
+        1
+      ],
+      "to": [
+        16,
+        13,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_press_bolt_press_steel_3x1",
+          "uv": [
+            0,
+            0,
+            3,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#press_steel",
+          "uv": [
+            1,
+            3,
+            2,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#press_steel",
+          "uv": [
+            14,
+            3,
+            15,
+            4
+          ],
+          "cullface": "east"
+        },
+        "down": {
+          "texture": "#press_steel",
+          "uv": [
+            13,
+            14,
+            16,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "name": "pressing die",
+      "from": [
+        4,
+        7,
+        3
+      ],
+      "to": [
+        12,
+        9,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_press_head_press_graphite_8x2",
+          "uv": [
+            0,
+            0,
+            8,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#panel_press_head_press_graphite_8x2",
+          "uv": [
+            0,
+            0,
+            8,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#press_graphite",
+          "uv": [
+            3,
+            7,
+            11,
+            9
+          ]
+        },
+        "east": {
+          "texture": "#press_graphite",
+          "uv": [
+            5,
+            7,
+            13,
+            9
+          ]
+        },
+        "up": {
+          "texture": "#press_graphite",
+          "uv": [
+            4,
+            3,
+            12,
+            11
+          ]
+        },
+        "down": {
+          "texture": "#press_graphite",
+          "uv": [
+            4,
+            5,
+            12,
+            13
+          ]
+        }
+      }
+    },
+    {
+      "name": "moving collar",
+      "from": [
+        6,
+        9,
+        6
+      ],
+      "to": [
+        10,
+        10,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#press_chrome",
+          "uv": [
+            6,
+            6,
+            10,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#press_chrome",
+          "uv": [
+            6,
+            6,
+            10,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#press_chrome",
+          "uv": [
+            6,
+            6,
+            10,
+            7
+          ]
+        },
+        "east": {
+          "texture": "#press_chrome",
+          "uv": [
+            6,
+            6,
+            10,
+            7
+          ]
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    }
+  }
+}

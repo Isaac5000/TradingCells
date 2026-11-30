@@ -168,17 +168,19 @@ public final class NetworkTerminalScreen extends MachineContainerScreen<NetworkT
             }
         }
         if (menu.crafting() && menu.selectedType() == LogisticsResourceType.ITEM) {
+            var grid = menu.craftingGrid();
+            var result = menu.craftingResult();
             for (int index = 0; index < 9; index++) {
                 int x = leftPos + 23 + index % 3 * 18, y = topPos + 52 + index / 3 * 18;
                 slot(graphics, x, y, 18, 0xFF727D82);
-                graphics.fakeItem(menu.craftingGrid().get(index), x + 1, y + 1);
+                graphics.fakeItem(grid.get(index), x + 1, y + 1);
             }
             drawArrow(graphics, leftPos + 95, topPos + 73, false, WHITE);
             slot(graphics, leftPos + 132, topPos + 69, 22, 0xFF96907D);
-            graphics.fakeItem(menu.craftingResult(), leftPos + 135, topPos + 72);
-            graphics.itemDecorations(font, menu.craftingResult(), leftPos + 135, topPos + 72);
-            if (!menu.craftingResult().isEmpty() && inside(mouseX, mouseY, leftPos + 132, topPos + 69, 22, 22)) {
-                graphics.setComponentTooltipForNextFrame(font, getTooltipFromItem(minecraft, menu.craftingResult()), mouseX, mouseY, menu.craftingResult());
+            graphics.fakeItem(result, leftPos + 135, topPos + 72);
+            graphics.itemDecorations(font, result, leftPos + 135, topPos + 72);
+            if (!result.isEmpty() && inside(mouseX, mouseY, leftPos + 132, topPos + 69, 22, 22)) {
+                graphics.setComponentTooltipForNextFrame(font, getTooltipFromItem(minecraft, result), mouseX, mouseY, result);
             }
         }
     }

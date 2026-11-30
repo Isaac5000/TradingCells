@@ -7,7 +7,7 @@ import com.cosmocraft.trading_cells.feature.farmer.domain.model.FarmerKind;
 import com.cosmocraft.trading_cells.feature.farmer.domain.model.FarmerYield;
 import com.cosmocraft.trading_cells.feature.captures.adapters.api.CapturedMobStackAdapter;
 import com.cosmocraft.trading_cells.feature.captures.domain.model.CapturedMobKind;
-import com.cosmocraft.trading_cells.platform.neoforge.bootstrap.FeatureComposition;
+import com.cosmocraft.trading_cells.feature.farmer.adapters.bootstrap.FarmerComposition;
 import com.cosmocraft.trading_cells.platform.neoforge.machine.OrderedOutputInserter;
 import com.cosmocraft.trading_cells.platform.neoforge.machine.PortableMachineBlockEntity;
 import com.cosmocraft.trading_cells.platform.neoforge.machine.MachineInventoryDiagnostics;
@@ -59,7 +59,7 @@ public abstract class FarmerBlockEntity extends PortableMachineBlockEntity imple
     private static final int[] NO_SLOTS = new int[0];
     private final FarmerKind kind;
     private final NonNullList<ItemStack> items = NonNullList.withSize(CONTAINER_SIZE, ItemStack.EMPTY);
-    private final FarmerUseCase farmerService = FeatureComposition.farmer();
+    private final FarmerUseCase farmerService = FarmerComposition.farmer();
     private final MachineActivityController activity = new MachineActivityController();
     private int growthTicks;
     private int growthDurationTicks = farmerService.baseGrowthTicks();
@@ -438,12 +438,12 @@ public abstract class FarmerBlockEntity extends PortableMachineBlockEntity imple
     @Override
     public int @NonNull [] getSlotsForFace(@NonNull Direction direction) {
         if (direction == Direction.UP) {
-            return TOP_SLOTS;
+            return TOP_SLOTS.clone();
         }
         if (direction == Direction.DOWN) {
-            return BOTTOM_SLOTS;
+            return BOTTOM_SLOTS.clone();
         }
-        return direction.getAxis().isHorizontal() ? SIDE_SLOTS : NO_SLOTS;
+        return (direction.getAxis().isHorizontal() ? SIDE_SLOTS : NO_SLOTS).clone();
     }
 
     @Override

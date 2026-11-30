@@ -39,7 +39,7 @@ public final class PipeConfigurationMenu extends AbstractContainerMenu {
 
     public PipeConfigurationMenu(int id, Inventory inventory, LogisticsPipeBlockEntity pipe,
             Direction face, InteractionHand hand) {
-        this(id, inventory, pipe, pipe.getBlockPos(), face, hand, pipe.kind(), pipe.face(face).copy(), pipe.revision());
+        this(id, inventory, pipe, pipe.getBlockPos(), face, hand, pipe.kind(), pipe.faceForNetwork(face).copy(), pipe.revision());
     }
 
     private PipeConfigurationMenu(int id, Inventory inventory, LogisticsPipeBlockEntity pipe,
@@ -87,7 +87,7 @@ public final class PipeConfigurationMenu extends AbstractContainerMenu {
     public void queryChannels(com.cosmocraft.trading_cells.feature.logistics.domain.model.LogisticsResourceType type, String prefix, boolean active) {
         if (pipe == null || !(owner.level() instanceof net.minecraft.server.level.ServerLevel level)) { return; }
         if (!active) { closeChannelSearch(); return; }
-        if (!stillValid(owner) || !kind.supports(type) || !pipe.face(face).upgradeTier().allowsChannels()
+        if (!stillValid(owner) || !kind.supports(type) || !pipe.faceForNetwork(face).upgradeTier().allowsChannels()
                 || level.getGameTime() - lastQueryTick < 4 || prefix.length() > 256) { return; }
         lastQueryTick = level.getGameTime();
         closeChannelSearch();
@@ -136,7 +136,7 @@ public final class PipeConfigurationMenu extends AbstractContainerMenu {
         }
         if (syncedRevision != pipe.revision()) {
             syncedRevision = pipe.revision();
-            latest = pipe.face(face).copy();
+            latest = pipe.faceForNetwork(face).copy();
             net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
                     new com.cosmocraft.trading_cells.platform.neoforge.network.PipeMenuSyncPayload(containerId, syncedRevision, upgradeGeneration, latest.save()));
         }
@@ -156,7 +156,7 @@ public final class PipeConfigurationMenu extends AbstractContainerMenu {
         Slot slot = slots.get(index);
         ItemStack stack = slot.getItem();
         if (stack.isEmpty()) { return ItemStack.EMPTY; }
-        if (index == 0 && pipe != null) { PipeUpgradeItem.withProfiles(stack, pipe.face(face).saveActiveProfiles()); }
+        if (index == 0 && pipe != null) { PipeUpgradeItem.withProfiles(stack, pipe.faceForNetwork(face).saveActiveProfiles()); }
         ItemStack copy = stack.copy();
         boolean moved = index == 0 || index >= 37 ? moveItemStackTo(stack, 1, 37, true)
                 : stack.getItem() instanceof PipeUpgradeItem ? moveItemStackTo(stack, 0, 1, false)

@@ -74,6 +74,7 @@ public final class VillagerPoiAdapter {
         return OPTIONS.get();
     }
 
+    /** An acquired career is locked once the villager has XP or a level above one. */
     public static boolean hasPersistentProfession(CompoundTag villagerData) {
         if (villagerData.getInt(XP_TAG).orElse(0) > 0) {
             return true;
@@ -84,16 +85,37 @@ public final class VillagerPoiAdapter {
                 .orElse(false);
     }
 
+    public static boolean isBaby(CompoundTag villagerData) {
+        return villagerData.getInt(AGE_TAG).orElse(0) < 0;
+    }
+
+    /** Matches the trading cell's existing definition of an employed adult. */
+    public static boolean hasEmployedAdult(CompoundTag villagerData) {
+        if (isBaby(villagerData)) {
+            return false;
+        }
+        String profession = villagerData.getCompound(VILLAGER_DATA_TAG)
+                .flatMap(data -> data.getString(PROFESSION_TAG))
+                .orElse(NONE_PROFESSION);
+        return !profession.isBlank() && !NONE_PROFESSION.equals(profession);
+    }
+
+    /**
+     * Updates a transient career in the supplied NBT. A changed profession removes
+     * serialized offers; locked careers are never modified.
+     * The return value reports a career or XP change, not every possible NBT write.
+     */
     public static boolean refreshProfession(CompoundTag villagerData, @Nullable String professionId) {
         if (hasPersistentProfession(villagerData)) {
             return false;
         }
-        if (villagerData.getInt(AGE_TAG).orElse(0) < 0 || professionId == null) {
+        if (isBaby(villagerData) || professionId == null) {
             return clearTransientProfession(villagerData);
         }
         return setProfession(villagerData, professionId);
     }
 
+    /** Clears only an unlocked career, preserving unrelated entity data. */
     public static boolean clearTransientProfession(CompoundTag villagerData) {
         if (!hasPersistentProfession(villagerData)) {
             boolean changed = setProfession(villagerData, NONE_PROFESSION);

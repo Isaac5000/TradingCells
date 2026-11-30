@@ -130,6 +130,27 @@ def block_entities(chunk: dict) -> list[dict]:
     return []
 
 
+def read_overworld_entities(world: Path, positions: set[tuple[int, int, int]]) -> dict:
+    region_directory = world / "dimensions/minecraft/overworld/region"
+    if not region_directory.is_dir():
+        region_directory = world / "region"
+    regions = {(x // 512, z // 512) for x, _, z in positions}
+    result = {}
+    for rx, rz in sorted(regions):
+        path = region_directory / f"r.{rx}.{rz}.mca"
+        for chunk in region_chunks(path):
+            for entity in block_entities(chunk):
+                position = (entity.get("x"), entity.get("y"), entity.get("z"))
+                if position in positions:
+                    if position in result:
+                        raise ValueError(f"Duplicate block entity at {position}")
+                    result[position] = entity
+    missing = positions - result.keys()
+    if missing:
+        raise ValueError(f"{len(missing)} expected block entities missing in {world}: {sorted(missing)[:3]}")
+    return result
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("world", type=Path)

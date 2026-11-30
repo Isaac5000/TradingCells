@@ -3,7 +3,7 @@ package com.cosmocraft.trading_cells.feature.incubators.adapters.input;
 import com.cosmocraft.trading_cells.feature.captures.adapters.api.CapturedMobStackAdapter;
 import com.cosmocraft.trading_cells.feature.incubators.application.port.input.IncubatorUseCase;
 import com.cosmocraft.trading_cells.feature.captures.domain.model.CapturedMobKind;
-import com.cosmocraft.trading_cells.platform.neoforge.bootstrap.FeatureComposition;
+import com.cosmocraft.trading_cells.feature.incubators.adapters.bootstrap.IncubatorsComposition;
 import com.cosmocraft.trading_cells.shared.machines.domain.model.TimedProcess;
 import com.cosmocraft.trading_cells.shared.machines.domain.model.MachineActivityController;
 import com.cosmocraft.trading_cells.shared.machines.domain.model.MachineDiagnosticSnapshot;
@@ -51,7 +51,7 @@ public abstract class IncubatorBlockEntity extends BlockEntity
     private static final int[] OUTPUT_SLOTS = new int[]{OUTPUT_SLOT};
 
     private final CapturedMobKind kind;
-    private final IncubatorUseCase incubatorService = FeatureComposition.incubator();
+    private final IncubatorUseCase incubatorService = IncubatorsComposition.incubator();
     private final NonNullList<ItemStack> items = NonNullList.withSize(CONTAINER_SIZE, ItemStack.EMPTY);
     private final MachineActivityController activity = new MachineActivityController();
     private int incubationTicks;
@@ -342,7 +342,7 @@ public abstract class IncubatorBlockEntity extends BlockEntity
 
     @Override
     public int @NonNull [] getSlotsForFace(@NonNull Direction direction) {
-        return direction == Direction.DOWN ? OUTPUT_SLOTS : INPUT_SLOTS;
+        return (direction == Direction.DOWN ? OUTPUT_SLOTS : INPUT_SLOTS).clone();
     }
 
     @Override

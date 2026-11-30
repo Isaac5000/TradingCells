@@ -34,10 +34,12 @@ public final class LogisticsContractGameTests {
     public static List<GameTestCase> tests() {
         return List.of(
                 new GameTestCase("logistics_profiles_persistence_and_upgrades", 20, LogisticsContractGameTests::profiles),
+                new GameTestCase("logistics_pipe_save_profile_equivalence", 20, LogisticsContractGameTests::saveProfileEquivalence),
                 new GameTestCase("logistics_reject_invalid_configuration", 20, LogisticsContractGameTests::invalidConfiguration),
                 new GameTestCase("logistics_structured_component_filters", 20, LogisticsContractGameTests::components),
                 new GameTestCase("logistics_external_failure_rollback", 20, LogisticsContractGameTests::rollback),
                 new GameTestCase("logistics_fluid_gas_separation", 20, LogisticsContractGameTests::gases),
+                new GameTestCase("logistics_contents_cardinality", 20, LogisticsContractGameTests::contentsCardinality),
                 new GameTestCase("logistics_energy_long_bounds", 20, LogisticsContractGameTests::energy),
                 new GameTestCase("logistics_crafting_atomic_batch", 60, LogisticsContractGameTests::crafting),
                 new GameTestCase("logistics_crafting_remainders_atomic", 60, LogisticsContractGameTests::remainders));
@@ -63,6 +65,58 @@ public final class LogisticsContractGameTests {
         helper.assertValueEqual(pipe.face(Direction.NORTH).profile(LogisticsResourceType.ITEM).channel(), "base", "Bare profile restored");
         pipe.replaceUpgrade(Direction.NORTH, PipeUpgradeTier.BASIC, returned);
         helper.assertValueEqual(pipe.face(Direction.NORTH).profile(LogisticsResourceType.ITEM).channel(), "upgrade", "Upgrade retains own profile");
+        helper.succeed();
+    }
+
+    private static void saveProfileEquivalence(GameTestHelper helper) {
+        var pipe = pipe(helper, ORIGIN, PipeKind.UNIVERSAL);
+        var registries = helper.getLevel().registryAccess();
+        var ops = registries.createSerializationContext(NbtOps.INSTANCE);
+        for (Direction direction : Direction.values()) {
+            var bare = pipe.face(direction);
+            bare.setPriority(direction.ordinal() - 3);
+            bare.setProfile(LogisticsResourceType.ITEM, new PipeResourceProfile(true,
+                    "bare_" + direction.getSerializedName(), List.of()));
+            pipe.applyFaceConfiguration(direction, bare);
+        }
+        pipe.setUpgradeTier(Direction.NORTH, PipeUpgradeTier.ULTIMATE);
+        var upgraded = pipe.face(Direction.NORTH);
+        var filter = new PipeFilterRule(PipeFilterRule.Action.ALLOW, PipeFilterRule.MatchKind.ID,
+                "minecraft:diamond", PipeFilterRule.ComponentMatch.EXACT, "{test:1}", "route");
+        upgraded.setProfile(LogisticsResourceType.ITEM, new PipeResourceProfile(true, "owned",
+                List.of(filter), PipeResourceProfile.FilterMode.WHITELIST, PipeRoutingMode.FARTHEST));
+        pipe.applyFaceConfiguration(Direction.NORTH, upgraded);
+        var saved = pipe.saveWithFullMetadata(registries);
+        for (Direction direction : Direction.values()) {
+            String face = direction.getSerializedName();
+            helper.assertValueEqual(saved.get("LogisticsFace" + face), pipe.face(direction).save(),
+                    "Both profile banks persist on " + face);
+            var stack = ItemStack.OPTIONAL_CODEC.parse(ops, saved.get("Upgrade" + face + "0")).getOrThrow();
+            if (direction == Direction.NORTH) {
+                helper.assertValueEqual(PipeUpgradeItem.storedProfiles(stack), upgraded.saveActiveProfiles(),
+                        "Installed upgrade contains its active filters and routing");
+                helper.assertTrue(stack.is(LogisticsRegistrationAdapter.upgradeItem(PipeUpgradeTier.ULTIMATE).get()),
+                        "Installed upgrade item preserved");
+            } else {
+                helper.assertTrue(stack.isEmpty(), "Bare face retains empty upgrade slot on " + face);
+            }
+        }
+        // Legacy surplus uses a separate persisted slot and must not be lost.
+        var legacy = saved.copy();
+        var legacyStack = ItemStack.OPTIONAL_CODEC.encodeStart(ops,
+                LogisticsRegistrationAdapter.upgradeItem(PipeUpgradeTier.BASIC).get().getDefaultInstance()).getOrThrow();
+        legacy.put("LegacyUpgradenorth0", legacyStack);
+        var restored = (LogisticsPipeBlockEntity) BlockEntity.loadStatic(
+                pipe.getBlockPos(), pipe.getBlockState(), legacy, registries);
+        helper.assertTrue(restored != null, "Detached pipe loads with legacy surplus");
+        var roundTrip = restored.saveWithFullMetadata(registries);
+        helper.assertValueEqual(roundTrip, legacy, "Exact full persisted NBT after detached reload");
+        roundTrip.getCompound("LogisticsFacenorth").orElseThrow().putInt("Priority", 999);
+        roundTrip.remove("LegacyUpgradenorth0");
+        helper.assertValueEqual(restored.saveWithFullMetadata(registries), legacy,
+                "Returned NBT is independent from live faces and legacy inventory");
+        helper.assertValueEqual(pipe.saveWithFullMetadata(registries), saved,
+                "Detached migration does not mutate original pipe");
         helper.succeed();
     }
 
@@ -124,9 +178,30 @@ public final class LogisticsContractGameTests {
             source.insert(diamond, 32, transaction);
             transaction.commit();
         }
-        helper.assertValueEqual(new ItemLogisticsAdapter().transfer(source, destination, diamond, 12), 0L, "Broken operation rejected");
+        var adapter = new ItemLogisticsAdapter();
+        for (int attempt = 0; attempt < 3; attempt++) {
+            helper.assertValueEqual(adapter.transfer(source, destination, diamond, 12), 0L, "Broken operation rejected");
+        }
         helper.assertValueEqual(source.getAmountAsLong(0), 32L, "Source rolled back");
         helper.assertValueEqual(destination.getAmountAsLong(0), 0L, "Destination rolled back");
+        var failCommit = new ItemStacksResourceHandler(1) {
+            private int calls;
+            @Override
+            public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
+                int inserted = super.insert(index, resource, amount, transaction);
+                if (++calls == 2) {
+                    throw new IllegalStateException("Deliberately broken committed transfer");
+                }
+                return inserted;
+            }
+        };
+        helper.assertValueEqual(adapter.transfer(source, failCommit, diamond, 12), 0L, "Commit-stage failure rejected");
+        helper.assertValueEqual(source.getAmountAsLong(0), 32L, "Commit-stage source rolled back");
+        helper.assertValueEqual(failCommit.getAmountAsLong(0), 0L, "Commit-stage destination rolled back");
+        var healthy = new ItemStacksResourceHandler(1);
+        helper.assertValueEqual(adapter.transfer(source, healthy, diamond, 12), 12L, "Healthy provider still transfers");
+        helper.assertValueEqual(source.getAmountAsLong(0), 20L, "Healthy transfer consumes exact amount");
+        helper.assertValueEqual(healthy.getAmountAsLong(0), 12L, "Healthy transfer preserves exact amount");
         helper.succeed();
     }
 
@@ -148,6 +223,57 @@ public final class LogisticsContractGameTests {
         helper.assertValueEqual(gas.transfer(source, destination, water, 100), 0L, "Gas route rejects liquids");
         helper.assertValueEqual(gas.transfer(source, destination, taggedGas, 100), 100L, "Gas transfer");
         helper.assertValueEqual(fluid.transfer(source, destination, water, 100), 100L, "Fluid transfer");
+        helper.succeed();
+    }
+
+    private static void contentsCardinality(GameTestHelper helper) {
+        var adapter = new ItemLogisticsAdapter();
+        var single = new ItemStacksResourceHandler(1);
+        var multiple = new ItemStacksResourceHandler(3);
+        var stack = new ItemStack(Items.DIAMOND);
+        var tag = new CompoundTag();
+        tag.putString("fixture", "component-sensitive");
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        var diamond = ItemResource.of(stack);
+        var iron = ItemResource.of(Items.IRON_INGOT);
+
+        helper.assertTrue(adapter.contents(single).isEmpty(), "Empty slot produces no resource");
+        try (var transaction = Transaction.openRoot()) {
+            single.insert(0, diamond, 7, transaction);
+            multiple.insert(0, diamond, 3, transaction);
+            multiple.insert(1, iron, 2, transaction);
+            multiple.insert(2, diamond, 4, transaction);
+            transaction.commit();
+        }
+        var one = adapter.contents(single);
+        var many = adapter.contents(multiple);
+        helper.assertValueEqual(one.size(), 1, "Single resource cardinality");
+        helper.assertValueEqual(many.size(), 2, "Repeated identities aggregate");
+        helper.assertValueEqual(one.getFirst().resource(), diamond, "Exact component-bearing identity");
+        helper.assertValueEqual(one.getFirst().amount(), 7L, "Exact single-slot amount");
+        helper.assertValueEqual(many.getFirst().resource(), diamond, "First-occurrence order preserved");
+        helper.assertValueEqual(many.getFirst().amount(), 7L, "Repeated slot amounts summed");
+        helper.assertValueEqual(many.get(1).resource(), iron, "Second identity remains separate");
+        helper.assertValueEqual(many.get(1).amount(), 2L, "Second amount retained");
+        helper.assertValueEqual(one.getFirst().componentFingerprint(), many.getFirst().componentFingerprint(),
+                "Component identity independent of slot count");
+        one.getFirst().icon().setCount(0);
+        helper.assertTrue(!one.getFirst().icon().isEmpty(), "Presentation icon cannot mutate snapshot");
+        try (var transaction = Transaction.openRoot()) {
+            single.extract(0, diamond, 7, transaction);
+            helper.assertTrue(adapter.contents(single).isEmpty(), "Read observes transaction-local removal");
+        }
+        helper.assertValueEqual(adapter.contents(single).getFirst().amount(), 7L, "Rollback observed immediately");
+
+        var tank = new FluidStacksResourceHandler(1, 1000);
+        var liquid = new FluidLogisticsAdapter(LogisticsResourceType.FLUID);
+        var gas = new FluidLogisticsAdapter(LogisticsResourceType.GAS);
+        try (var transaction = Transaction.openRoot()) {
+            tank.insert(FluidResource.of(Fluids.WATER), 400, transaction);
+            transaction.commit();
+        }
+        helper.assertValueEqual(liquid.contents(tank).getFirst().amount(), 400L, "Single liquid tank amount");
+        helper.assertTrue(gas.contents(tank).isEmpty(), "Gas adapter does not enumerate liquid");
         helper.succeed();
     }
 

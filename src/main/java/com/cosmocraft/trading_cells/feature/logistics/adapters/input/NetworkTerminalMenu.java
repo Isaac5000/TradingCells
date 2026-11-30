@@ -5,7 +5,6 @@ import com.cosmocraft.trading_cells.feature.logistics.adapters.api.LogisticsReso
 import com.cosmocraft.trading_cells.feature.logistics.adapters.output.LogisticsRegistrationAdapter;
 import com.cosmocraft.trading_cells.feature.logistics.domain.model.LogisticsResourceType;
 import com.cosmocraft.trading_cells.platform.neoforge.bootstrap.Config;
-import com.cosmocraft.trading_cells.platform.neoforge.menu.MachineMenuLayout;
 import com.cosmocraft.trading_cells.platform.neoforge.network.NetworkTerminalActionPayload;
 import com.cosmocraft.trading_cells.platform.neoforge.network.NetworkTerminalSyncPayload;
 import com.cosmocraft.trading_cells.platform.neoforge.network.NetworkCraftingSyncPayload;
@@ -126,12 +125,13 @@ public final class NetworkTerminalMenu extends AbstractContainerMenu {
         return crafting;
     }
 
+    /** Ghost ingredients are snapshots; changes must use validated menu actions. */
     public List<ItemStack> craftingGrid() {
-        return craftingGrid;
+        return craftingGrid.stream().map(ItemStack::copy).toList();
     }
 
     public ItemStack craftingResult() {
-        return craftingResult;
+        return craftingResult.copy();
     }
 
     public void applyCraftingState(NetworkCraftingSyncPayload payload) {

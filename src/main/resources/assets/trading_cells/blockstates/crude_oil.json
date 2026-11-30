@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "trading_cells:block/crude_oil"
+    }
+  }
+}

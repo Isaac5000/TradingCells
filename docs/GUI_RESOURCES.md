@@ -37,7 +37,6 @@ Todas las rutas siguientes parten de `gui/container/`:
 | Cultivo de aldeanos | `farmer/` |
 | Cultivo de piglins | `piglin_farmer/` |
 | Cantera de aldeanos | `quarry/` |
-| Cantera de piglins | `piglin_quarry/` |
 | Criaderos | `villager_breeder/`, `piglin_breeder/` |
 | Incubadoras | `villager_incubator/`, `piglin_incubator/` |
 | Comercio manual | `villager_trading_cell/` |

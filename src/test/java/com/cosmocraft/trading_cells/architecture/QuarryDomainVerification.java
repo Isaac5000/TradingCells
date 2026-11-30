@@ -3,6 +3,7 @@ package com.cosmocraft.trading_cells.architecture;
 import com.cosmocraft.trading_cells.feature.quarry.adapters.input.QuarryBlockEntity;
 import com.cosmocraft.trading_cells.feature.quarry.domain.model.QuarryCycle;
 import com.cosmocraft.trading_cells.feature.quarry.domain.model.QuarryFortune;
+import com.cosmocraft.trading_cells.feature.quarry.domain.model.QuarryRockWeights;
 import com.cosmocraft.trading_cells.feature.quarry.domain.model.QuarryUpgradeTier;
 import com.cosmocraft.trading_cells.feature.quarry.domain.model.VanillaPickaxeTier;
 import com.cosmocraft.trading_cells.shared.machines.domain.model.TimedProcess;
@@ -13,11 +14,17 @@ final class QuarryDomainVerification {
 
     static void verify() {
         verifyQuarryRules();
+        require(QuarryRockWeights.split(100).equals(new QuarryRockWeights(80, 20)), "Preserve deep-rock ratio");
+        require(QuarryRockWeights.split(7).equals(new QuarryRockWeights(5, 2)), "Preserve remainder");
+        require(QuarryRockWeights.split(Integer.MAX_VALUE).equals(new QuarryRockWeights(1_717_986_917, 429_496_730)),
+                "Large legal rock weights must not overflow");
+        require(QuarryRockWeights.split(Long.MAX_VALUE).equals(new QuarryRockWeights(Integer.MAX_VALUE, 536_870_912)),
+                "Unrepresentable totals saturate while preserving the ratio");
     }
 
     private static void verifyQuarryRules() {
         require(QuarryBlockEntity.OUTPUT_SLOT_COUNT == 27,
-                "Both quarry variants must always expose twenty-seven output slots");
+                "The unified quarry must always expose twenty-seven output slots");
         require(QuarryFortune.boostSelectionWeight(100, 0) == 100,
                 "A quarry without Fortune must keep the base material weight");
         require(QuarryFortune.boostSelectionWeight(100, 3) == 220,

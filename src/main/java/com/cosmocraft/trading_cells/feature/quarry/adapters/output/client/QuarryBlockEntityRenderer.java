@@ -3,7 +3,6 @@ package com.cosmocraft.trading_cells.feature.quarry.adapters.output.client;
 import com.cosmocraft.trading_cells.feature.captures.adapters.api.CapturedMobStackAdapter;
 import com.cosmocraft.trading_cells.feature.captures.domain.model.CapturedMobKind;
 import com.cosmocraft.trading_cells.feature.quarry.adapters.input.QuarryBlockEntity;
-import com.cosmocraft.trading_cells.feature.quarry.domain.model.QuarryKind;
 import com.cosmocraft.trading_cells.platform.neoforge.client.render.PreviewEntityRenderUtil;
 import com.cosmocraft.trading_cells.platform.neoforge.machine.AbstractPortableMachineBlock;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -188,7 +187,6 @@ public final class QuarryBlockEntityRenderer
     private static final class EntityCache {
         private ItemStack cachedWorkerStack = ItemStack.EMPTY;
         private @Nullable Entity cachedWorker;
-        private QuarryKind cachedKind = QuarryKind.VILLAGER;
 
         private @Nullable Entity getOrCreateWorker(QuarryBlockEntity blockEntity, Level level) {
             ItemStack workerStack = blockEntity.getItem(QuarryBlockEntity.WORKER_SLOT);
@@ -198,19 +196,14 @@ public final class QuarryBlockEntityRenderer
                 return null;
             }
             if (cachedWorker == null
-                    || cachedKind != blockEntity.kind()
                     || !ItemStack.isSameItemSameComponents(cachedWorkerStack, workerStack)) {
-                CapturedMobKind capturedKind = blockEntity.kind() == QuarryKind.VILLAGER
-                        ? CapturedMobKind.VILLAGER
-                        : CapturedMobKind.PIGLIN;
                 cachedWorker = CapturedMobStackAdapter.createEntity(
-                        capturedKind,
+                        CapturedMobKind.VILLAGER,
                         level,
                         workerStack,
                         BlockPos.ZERO
                 );
                 cachedWorkerStack = workerStack.copy();
-                cachedKind = blockEntity.kind();
             }
             return cachedWorker;
         }

@@ -1,0 +1,1710 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": true,
+  "textures": {
+    "panel_refinery_base_refinery_graphite_16x2": "trading_cells:block/electronics/material/panel_refinery_base_refinery_graphite_16x2",
+    "panel_refinery_cap_refinery_steel_4x4": "trading_cells:block/electronics/material/panel_refinery_cap_refinery_steel_4x4",
+    "panel_refinery_crucible_refinery_refractory_6x1": "trading_cells:block/electronics/material/panel_refinery_crucible_refinery_refractory_6x1",
+    "panel_refinery_header_refinery_steel_10x2": "trading_cells:block/electronics/material/panel_refinery_header_refinery_steel_10x2",
+    "panel_refinery_pump_refinery_graphite_3x5": "trading_cells:block/electronics/material/panel_refinery_pump_refinery_graphite_3x5",
+    "panel_refinery_rail_refinery_chrome_1x8": "trading_cells:block/electronics/material/panel_refinery_rail_refinery_chrome_1x8",
+    "panel_refinery_screen_refinery_graphite_6x2": "trading_cells:block/electronics/material/panel_refinery_screen_refinery_graphite_6x2",
+    "panel_vent_refinery_graphite_13x5": "trading_cells:block/electronics/material/panel_vent_refinery_graphite_13x5",
+    "panel_vent_refinery_graphite_6x8": "trading_cells:block/electronics/material/panel_vent_refinery_graphite_6x8",
+    "refinery_chrome": "trading_cells:block/electronics/material/refinery_chrome",
+    "refinery_cyan": "trading_cells:block/electronics/material/refinery_cyan",
+    "refinery_graphite": "trading_cells:block/electronics/material/refinery_graphite",
+    "refinery_lining": "trading_cells:block/electronics/material/refinery_lining",
+    "refinery_refractory": "trading_cells:block/electronics/material/refinery_refractory",
+    "refinery_steel": "trading_cells:block/electronics/material/refinery_steel",
+    "particle": "trading_cells:block/electronics/material/chassis"
+  },
+  "elements": [
+    {
+      "name": "refinery plinth",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        2,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_refinery_base_refinery_graphite_16x2",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#refinery_graphite",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ],
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#refinery_graphite",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ],
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#refinery_graphite",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ],
+          "cullface": "east"
+        },
+        "up": {
+          "texture": "#refinery_graphite",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#refinery_graphite",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "left pump housing",
+      "from": [
+        0,
+        2,
+        1
+      ],
+      "to": [
+        3,
+        7,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_refinery_pump_refinery_graphite_3x5",
+          "uv": [
+            0,
+            0,
+            3,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#refinery_graphite",
+          "uv": [
+            0,
+            9,
+            3,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#panel_vent_refinery_graphite_13x5",
+          "uv": [
+            0,
+            0,
+            13,
+            5
+          ],
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#refinery_graphite",
+          "uv": [
+            2,
+            9,
+            15,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#refinery_graphite",
+          "uv": [
+            0,
+            1,
+            3,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "name": "right pump housing",
+      "from": [
+        13,
+        2,
+        1
+      ],
+      "to": [
+        16,
+        7,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_refinery_pump_refinery_graphite_3x5",
+          "uv": [
+            0,
+            0,
+            3,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#refinery_graphite",
+          "uv": [
+            13,
+            9,
+            16,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#refinery_graphite",
+          "uv": [
+            1,
+            9,
+            14,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#panel_vent_refinery_graphite_13x5",
+          "uv": [
+            0,
+            0,
+            13,
+            5
+          ],
+          "cullface": "east"
+        },
+        "up": {
+          "texture": "#refinery_graphite",
+          "uv": [
+            13,
+            1,
+            16,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "name": "vessel floor",
+      "from": [
+        3,
+        2,
+        2
+      ],
+      "to": [
+        13,
+        4,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#refinery_steel",
+          "uv": [
+            3,
+            12,
+            13,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#refinery_steel",
+          "uv": [
+            3,
+            2,
+            13,
+            13
+          ]
+        }
+      }
+    },
+    {
+      "name": "left vessel wall",
+      "from": [
+        3,
+        4,
+        2
+      ],
+      "to": [
+        4,
+        12,
+        13
+      ],
+      "faces": {
+        "west": {
+          "texture": "#refinery_graphite",
+          "uv": [
+            2,
+            4,
+            13,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#refinery_graphite",
+          "uv": [
+            3,
+            4,
+            14,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "name": "right vessel wall",
+      "from": [
+        12,
+        4,
+        2
+      ],
+      "to": [
+        13,
+        12,
+        13
+      ],
+      "faces": {
+        "west": {
+          "texture": "#refinery_graphite",
+          "uv": [
+            2,
+            4,
+            13,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#refinery_graphite",
+          "uv": [
+            3,
+            4,
+            14,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "name": "vessel back",
+      "from": [
+        4,
+        4,
+        12
+      ],
+      "to": [
+        12,
+        12,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#refinery_lining",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "name": "rear machinery",
+      "from": [
+        3,
+        2,
+        13
+      ],
+      "to": [
+        13,
+        14,
+        15
+      ],
+      "faces": {
+        "south": {
+          "texture": "#refinery_graphite",
+          "uv": [
+            3,
+            2,
+            13,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#refinery_graphite",
+          "uv": [
+            13,
+            2,
+            15,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#refinery_graphite",
+          "uv": [
+            1,
+            2,
+            3,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#refinery_graphite",
+          "uv": [
+            3,
+            13,
+            13,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "name": "vessel crown",
+      "from": [
+        3,
+        12,
+        2
+      ],
+      "to": [
+        13,
+        14,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_refinery_header_refinery_steel_10x2",
+          "uv": [
+            0,
+            0,
+            10,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#refinery_steel",
+          "uv": [
+            2,
+            2,
+            13,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#refinery_steel",
+          "uv": [
+            3,
+            2,
+            14,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#refinery_steel",
+          "uv": [
+            3,
+            2,
+            13,
+            13
+          ]
+        },
+        "down": {
+          "texture": "#refinery_steel",
+          "uv": [
+            3,
+            3,
+            13,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "name": "motor collar",
+      "from": [
+        5,
+        14,
+        5
+      ],
+      "to": [
+        11,
+        15,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#refinery_cyan",
+          "uv": [
+            5,
+            1,
+            11,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#refinery_cyan",
+          "uv": [
+            5,
+            1,
+            11,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#refinery_cyan",
+          "uv": [
+            5,
+            1,
+            11,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#refinery_cyan",
+          "uv": [
+            5,
+            1,
+            11,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#refinery_cyan",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
+        }
+      }
+    },
+    {
+      "name": "motor cap",
+      "from": [
+        6,
+        15,
+        6
+      ],
+      "to": [
+        10,
+        16,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#refinery_steel",
+          "uv": [
+            6,
+            0,
+            10,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#refinery_steel",
+          "uv": [
+            6,
+            0,
+            10,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#refinery_steel",
+          "uv": [
+            6,
+            0,
+            10,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#refinery_steel",
+          "uv": [
+            6,
+            0,
+            10,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#panel_refinery_cap_refinery_steel_4x4",
+          "uv": [
+            0,
+            0,
+            4,
+            4
+          ],
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "name": "left pipe foot",
+      "from": [
+        1,
+        7,
+        5
+      ],
+      "to": [
+        3,
+        8,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#refinery_chrome",
+          "uv": [
+            13,
+            8,
+            15,
+            9
+          ]
+        },
+        "south": {
+          "texture": "#refinery_chrome",
+          "uv": [
+            1,
+            8,
+            3,
+            9
+          ]
+        },
+        "west": {
+          "texture": "#refinery_chrome",
+          "uv": [
+            5,
+            8,
+            7,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "name": "left pipe coupling",
+      "from": [
+        0,
+        8,
+        4
+      ],
+      "to": [
+        3,
+        10,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#refinery_cyan",
+          "uv": [
+            13,
+            6,
+            16,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#refinery_cyan",
+          "uv": [
+            0,
+            6,
+            3,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#refinery_cyan",
+          "uv": [
+            4,
+            6,
+            8,
+            8
+          ],
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#refinery_cyan",
+          "uv": [
+            0,
+            4,
+            3,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#refinery_cyan",
+          "uv": [
+            0,
+            8,
+            3,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "name": "left pipe riser",
+      "from": [
+        1,
+        10,
+        5
+      ],
+      "to": [
+        3,
+        12,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#refinery_chrome",
+          "uv": [
+            13,
+            4,
+            15,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#refinery_chrome",
+          "uv": [
+            1,
+            4,
+            3,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#refinery_chrome",
+          "uv": [
+            5,
+            4,
+            7,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "name": "left pipe elbow",
+      "from": [
+        1,
+        12,
+        5
+      ],
+      "to": [
+        3,
+        14,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#refinery_steel",
+          "uv": [
+            13,
+            2,
+            15,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#refinery_steel",
+          "uv": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#refinery_steel",
+          "uv": [
+            5,
+            2,
+            8,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#refinery_steel",
+          "uv": [
+            1,
+            5,
+            3,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#refinery_steel",
+          "uv": [
+            1,
+            8,
+            3,
+            11
+          ]
+        }
+      }
+    },
+    {
+      "name": "right pipe foot",
+      "from": [
+        13,
+        7,
+        5
+      ],
+      "to": [
+        15,
+        8,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#refinery_chrome",
+          "uv": [
+            1,
+            8,
+            3,
+            9
+          ]
+        },
+        "south": {
+          "texture": "#refinery_chrome",
+          "uv": [
+            13,
+            8,
+            15,
+            9
+          ]
+        },
+        "east": {
+          "texture": "#refinery_chrome",
+          "uv": [
+            9,
+            8,
+            11,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "name": "right pipe coupling",
+      "from": [
+        13,
+        8,
+        4
+      ],
+      "to": [
+        16,
+        10,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#refinery_cyan",
+          "uv": [
+            0,
+            6,
+            3,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#refinery_cyan",
+          "uv": [
+            13,
+            6,
+            16,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#refinery_cyan",
+          "uv": [
+            8,
+            6,
+            12,
+            8
+          ],
+          "cullface": "east"
+        },
+        "up": {
+          "texture": "#refinery_cyan",
+          "uv": [
+            13,
+            4,
+            16,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#refinery_cyan",
+          "uv": [
+            13,
+            8,
+            16,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "name": "right pipe riser",
+      "from": [
+        13,
+        10,
+        5
+      ],
+      "to": [
+        15,
+        12,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#refinery_chrome",
+          "uv": [
+            1,
+            4,
+            3,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#refinery_chrome",
+          "uv": [
+            13,
+            4,
+            15,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#refinery_chrome",
+          "uv": [
+            9,
+            4,
+            11,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "name": "right pipe elbow",
+      "from": [
+        13,
+        12,
+        5
+      ],
+      "to": [
+        15,
+        14,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#refinery_steel",
+          "uv": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#refinery_steel",
+          "uv": [
+            13,
+            2,
+            15,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#refinery_steel",
+          "uv": [
+            8,
+            2,
+            11,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#refinery_steel",
+          "uv": [
+            13,
+            5,
+            15,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#refinery_steel",
+          "uv": [
+            13,
+            8,
+            15,
+            11
+          ]
+        }
+      }
+    },
+    {
+      "name": "window sill",
+      "from": [
+        4,
+        3,
+        1
+      ],
+      "to": [
+        12,
+        4,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#refinery_steel",
+          "uv": [
+            4,
+            12,
+            12,
+            13
+          ]
+        },
+        "west": {
+          "texture": "#refinery_steel",
+          "uv": [
+            1,
+            12,
+            2,
+            13
+          ]
+        },
+        "east": {
+          "texture": "#refinery_steel",
+          "uv": [
+            14,
+            12,
+            15,
+            13
+          ]
+        },
+        "up": {
+          "texture": "#refinery_steel",
+          "uv": [
+            4,
+            1,
+            12,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#refinery_steel",
+          "uv": [
+            4,
+            14,
+            12,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "name": "window lintel",
+      "from": [
+        4,
+        12,
+        1
+      ],
+      "to": [
+        12,
+        13,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#refinery_steel",
+          "uv": [
+            4,
+            3,
+            12,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#refinery_steel",
+          "uv": [
+            1,
+            3,
+            2,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#refinery_steel",
+          "uv": [
+            14,
+            3,
+            15,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#refinery_steel",
+          "uv": [
+            4,
+            1,
+            12,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#refinery_steel",
+          "uv": [
+            4,
+            14,
+            12,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "name": "left window rail",
+      "from": [
+        3,
+        4,
+        1
+      ],
+      "to": [
+        4,
+        12,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_refinery_rail_refinery_chrome_1x8",
+          "uv": [
+            0,
+            0,
+            1,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#refinery_chrome",
+          "uv": [
+            1,
+            4,
+            2,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#refinery_chrome",
+          "uv": [
+            14,
+            4,
+            15,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#refinery_chrome",
+          "uv": [
+            3,
+            1,
+            4,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#refinery_chrome",
+          "uv": [
+            3,
+            14,
+            4,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "name": "right window rail",
+      "from": [
+        12,
+        4,
+        1
+      ],
+      "to": [
+        13,
+        12,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_refinery_rail_refinery_chrome_1x8",
+          "uv": [
+            0,
+            0,
+            1,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#refinery_chrome",
+          "uv": [
+            1,
+            4,
+            2,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#refinery_chrome",
+          "uv": [
+            14,
+            4,
+            15,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#refinery_chrome",
+          "uv": [
+            12,
+            1,
+            13,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#refinery_chrome",
+          "uv": [
+            12,
+            14,
+            13,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "name": "temperature gauge",
+      "from": [
+        5,
+        13,
+        1
+      ],
+      "to": [
+        11,
+        15,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_refinery_screen_refinery_graphite_6x2",
+          "uv": [
+            0,
+            0,
+            6,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#refinery_graphite",
+          "uv": [
+            5,
+            1,
+            11,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#refinery_graphite",
+          "uv": [
+            1,
+            1,
+            2,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#refinery_graphite",
+          "uv": [
+            14,
+            1,
+            15,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#refinery_graphite",
+          "uv": [
+            5,
+            1,
+            11,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "name": "status bezel",
+      "from": [
+        5,
+        2,
+        1
+      ],
+      "to": [
+        11,
+        3,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#refinery_graphite",
+          "uv": [
+            5,
+            13,
+            11,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#refinery_graphite",
+          "uv": [
+            1,
+            13,
+            2,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#refinery_graphite",
+          "uv": [
+            14,
+            13,
+            15,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "name": "rear radiator",
+      "from": [
+        5,
+        4,
+        15
+      ],
+      "to": [
+        11,
+        12,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#panel_vent_refinery_graphite_6x8",
+          "uv": [
+            0,
+            0,
+            6,
+            8
+          ],
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#refinery_graphite",
+          "uv": [
+            15,
+            4,
+            16,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#refinery_graphite",
+          "uv": [
+            0,
+            4,
+            1,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#refinery_graphite",
+          "uv": [
+            5,
+            15,
+            11,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#refinery_graphite",
+          "uv": [
+            5,
+            0,
+            11,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "name": "crucible left",
+      "from": [
+        4,
+        4,
+        5
+      ],
+      "to": [
+        5,
+        6,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#refinery_refractory",
+          "uv": [
+            11,
+            10,
+            12,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#refinery_refractory",
+          "uv": [
+            4,
+            10,
+            5,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#refinery_refractory",
+          "uv": [
+            5,
+            10,
+            11,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#refinery_refractory",
+          "uv": [
+            4,
+            5,
+            5,
+            11
+          ]
+        }
+      }
+    },
+    {
+      "name": "crucible right",
+      "from": [
+        11,
+        4,
+        5
+      ],
+      "to": [
+        12,
+        6,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#refinery_refractory",
+          "uv": [
+            4,
+            10,
+            5,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#refinery_refractory",
+          "uv": [
+            11,
+            10,
+            12,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#refinery_refractory",
+          "uv": [
+            5,
+            10,
+            11,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#refinery_refractory",
+          "uv": [
+            11,
+            5,
+            12,
+            11
+          ]
+        }
+      }
+    },
+    {
+      "name": "crucible rear",
+      "from": [
+        5,
+        4,
+        10
+      ],
+      "to": [
+        11,
+        6,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#refinery_refractory",
+          "uv": [
+            5,
+            10,
+            11,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#refinery_refractory",
+          "uv": [
+            5,
+            10,
+            11,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#refinery_refractory",
+          "uv": [
+            5,
+            10,
+            11,
+            11
+          ]
+        }
+      }
+    },
+    {
+      "name": "crucible lip",
+      "from": [
+        5,
+        4,
+        5
+      ],
+      "to": [
+        11,
+        5,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_refinery_crucible_refinery_refractory_6x1",
+          "uv": [
+            0,
+            0,
+            6,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#refinery_refractory",
+          "uv": [
+            5,
+            5,
+            11,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "name": "crucible lining",
+      "from": [
+        5,
+        4,
+        6
+      ],
+      "to": [
+        11,
+        5,
+        10
+      ],
+      "faces": {
+        "up": {
+          "texture": "#refinery_refractory",
+          "uv": [
+            5,
+            6,
+            11,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "name": "left heater mount",
+      "from": [
+        4,
+        6,
+        6
+      ],
+      "to": [
+        5,
+        10,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#refinery_steel",
+          "uv": [
+            11,
+            6,
+            12,
+            10
+          ]
+        },
+        "south": {
+          "texture": "#refinery_steel",
+          "uv": [
+            4,
+            6,
+            5,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#refinery_steel",
+          "uv": [
+            9,
+            6,
+            10,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#refinery_steel",
+          "uv": [
+            4,
+            6,
+            5,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "name": "right heater mount",
+      "from": [
+        11,
+        6,
+        6
+      ],
+      "to": [
+        12,
+        10,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#refinery_steel",
+          "uv": [
+            4,
+            6,
+            5,
+            10
+          ]
+        },
+        "south": {
+          "texture": "#refinery_steel",
+          "uv": [
+            11,
+            6,
+            12,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#refinery_steel",
+          "uv": [
+            6,
+            6,
+            7,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#refinery_steel",
+          "uv": [
+            11,
+            6,
+            12,
+            7
+          ]
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    }
+  }
+}

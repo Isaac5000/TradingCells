@@ -20,6 +20,12 @@ def manually_maintained_sprites() -> dict[Path, tuple[int, int]]:
     sprites = ROOT / "sprites"
     return {
         ROOT / "container/storm_station/background.png": (216, 180),
+        # Fuel-to-FE generator owns a separate reproducible 216x180 GUI,
+        # baked by generate_fuel_generator_resources.py and checked there.
+        ROOT / "container/fuel_generator/background.png": (216, 180),
+        # Shared electronics console is generated and checked by its owner.
+        ROOT / "container/electronics/background.png": (216, 190),
+        ROOT / "container/electronics/background_compact.png": (216, 190),
         **{sprites / "shared/slots" / f"{name}.png": (16, 16) for name in (
             "empty_villager_head", "empty_piglin_head", "empty_capturer", "empty_hoe", "empty_potion")},
         **{sprites / "shared/slots/equipment" / f"{name}.png": (16, 16) for name in (

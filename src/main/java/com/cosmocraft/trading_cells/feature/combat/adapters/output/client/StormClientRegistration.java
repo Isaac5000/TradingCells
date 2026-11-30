@@ -1,8 +1,7 @@
 package com.cosmocraft.trading_cells.feature.combat.adapters.output.client;
 
-import com.cosmocraft.trading_cells.feature.combat.adapters.minecraft.StormChargeData;
+import com.cosmocraft.trading_cells.feature.energy.adapters.api.StormChargeData;
 import com.cosmocraft.trading_cells.feature.combat.adapters.minecraft.StormWeaponItem;
-import com.cosmocraft.trading_cells.feature.combat.adapters.minecraft.VoltaicCapacitorItem;
 import com.cosmocraft.trading_cells.feature.combat.adapters.output.CombatRegistrationAdapter;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -10,7 +9,6 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
@@ -47,28 +45,19 @@ public final class StormClientRegistration {
     @SubscribeEvent public static void models(net.neoforged.neoforge.client.event.RegisterItemModelsEvent event) {
         event.register(Identifier.fromNamespaceAndPath("trading_cells", "storm_beam"), StormBeamItemModel.Unbaked.CODEC);
     }
-    @SubscribeEvent public static void screens(RegisterMenuScreensEvent event) {
-        event.register(CombatRegistrationAdapter.STATION_MENU.get(), StormStationScreen::new);
-    }
     @SubscribeEvent public static void properties(RegisterRangeSelectItemModelPropertyEvent event) {
         event.register(Identifier.fromNamespaceAndPath("trading_cells", "storm_weapon"), StormWeaponProperty.CODEC);
     }
     @SubscribeEvent public static void tooltip(ItemTooltipEvent event) {
         var stack = event.getItemStack();
-        boolean weapon = stack.getItem() instanceof StormWeaponItem;
-        if (!weapon && !(stack.getItem() instanceof VoltaicCapacitorItem)) { return; }
-        if (weapon) {
-            var battery = StormWeaponItem.battery(stack);
-            event.getToolTip().add((battery.isEmpty()
-                    ? Component.translatable("tooltip.trading_cells.storm.unloaded")
-                    : Component.translatable("tooltip.trading_cells.storm.charge", StormChargeData.charge(battery), StormChargeData.capacity(battery)))
-                    .withStyle(ChatFormatting.AQUA));
-            event.getToolTip().add(Component.translatable(stack.is(CombatRegistrationAdapter.WELDER.get())
-                    ? "tooltip.trading_cells.storm.welder" : "tooltip.trading_cells.storm.baton").withStyle(ChatFormatting.GRAY));
-            event.getToolTip().add(Component.translatable("tooltip.trading_cells.storm.reload", StormReloadKey.RELOAD.getTranslatedKeyMessage()).withStyle(ChatFormatting.GRAY));
-        } else {
-            event.getToolTip().add(Component.translatable("tooltip.trading_cells.storm.charge", StormChargeData.charge(stack),
-                    StormChargeData.capacity(stack)).withStyle(ChatFormatting.AQUA));
-        }
+        if (!(stack.getItem() instanceof StormWeaponItem)) { return; }
+        var battery = StormWeaponItem.battery(stack);
+        event.getToolTip().add((battery.isEmpty()
+                ? Component.translatable("tooltip.trading_cells.storm.unloaded")
+                : Component.translatable("tooltip.trading_cells.storm.charge", StormChargeData.charge(battery), StormChargeData.capacity(battery)))
+                .withStyle(ChatFormatting.AQUA));
+        event.getToolTip().add(Component.translatable(stack.is(CombatRegistrationAdapter.WELDER.get())
+                ? "tooltip.trading_cells.storm.welder" : "tooltip.trading_cells.storm.baton").withStyle(ChatFormatting.GRAY));
+        event.getToolTip().add(Component.translatable("tooltip.trading_cells.storm.reload", StormReloadKey.RELOAD.getTranslatedKeyMessage()).withStyle(ChatFormatting.GRAY));
     }
 }

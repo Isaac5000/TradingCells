@@ -2,8 +2,6 @@ package com.cosmocraft.trading_cells.platform.neoforge.network;
 
 import com.cosmocraft.trading_cells.feature.logistics.adapters.input.LogisticsPipeBlockEntity;
 import com.cosmocraft.trading_cells.feature.logistics.adapters.input.PipeFaceConfiguration;
-import com.cosmocraft.trading_cells.feature.logistics.adapters.input.PipeUpgradeItem;
-import com.cosmocraft.trading_cells.feature.logistics.domain.model.PipeUpgradeTier;
 import com.cosmocraft.trading_cells.platform.neoforge.bootstrap.TradingCells;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,7 +13,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -39,6 +36,11 @@ public record PipeConfigurationPayload(
         }
         pipePos = pipePos.immutable();
         configuration = configuration.copy();
+    }
+
+    @Override
+    public CompoundTag configuration() {
+        return configuration.copy();
     }
 
     @Override
@@ -79,10 +81,10 @@ public record PipeConfigurationPayload(
         }
 
         if ((!editing && pipe.revision() != payload.expectedRevision())
-                || !PipeFaceConfiguration.isValidNetworkConfiguration(payload.configuration())) {
+                || !PipeFaceConfiguration.isValidNetworkConfiguration(payload.configuration)) {
             return;
         }
-        PipeFaceConfiguration requested = PipeFaceConfiguration.load(payload.configuration());
+        PipeFaceConfiguration requested = PipeFaceConfiguration.load(payload.configuration);
         if (requested.upgradeTier() != pipe.face(payload.face()).upgradeTier()) { return; }
         for (var type : com.cosmocraft.trading_cells.feature.logistics.domain.model.LogisticsResourceType.values()) {
             var profile = requested.profile(type);
@@ -100,7 +102,7 @@ public record PipeConfigurationPayload(
         buffer.writeByte(payload.face().ordinal());
         buffer.writeByte(payload.hand().ordinal());
         buffer.writeVarLong(payload.expectedRevision());
-        buffer.writeNbt(payload.configuration());
+        buffer.writeNbt(payload.configuration);
     }
 
     private static PipeConfigurationPayload decode(RegistryFriendlyByteBuf buffer) {

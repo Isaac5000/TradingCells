@@ -1,5 +1,6 @@
 package com.cosmocraft.trading_cells.platform.neoforge.integration.jade;
 
+import com.cosmocraft.trading_cells.feature.energy.adapters.minecraft.OilDrillBlockEntity;
 import com.cosmocraft.trading_cells.feature.experience.adapters.input.ExperienceStorageBlockEntity;
 import com.cosmocraft.trading_cells.feature.infusion.adapters.input.ArcaneInfuserBlockEntity;
 import com.cosmocraft.trading_cells.feature.trader.adapters.input.AutotraderBlockEntity;
@@ -20,6 +21,11 @@ public final class PortableMachineJadeDataProvider implements IServerDataProvide
             "machine_status"
     );
     static final String EXPERIENCE = "TradingCellsExperience";
+    static final String RIG_FE = "TradingCellsRigFE";
+    static final String RIG_FE_CAPACITY = "TradingCellsRigFECapacity";
+    static final String RIG_DEPTH = "TradingCellsRigDepth";
+    static final String OIL_AMOUNT = "TradingCellsOilAmount";
+    static final String OIL_CAPACITY = "TradingCellsOilCapacity";
     static final String PROGRESS = "TradingCellsProgress";
     static final String PROGRESS_MAXIMUM = "TradingCellsProgressMaximum";
     static final String INTERACTION_ITEM = "TradingCellsInteractionItem", INTERACTION_TOOL = "TradingCellsInteractionTool";
@@ -39,6 +45,15 @@ public final class PortableMachineJadeDataProvider implements IServerDataProvide
         int experience = storedExperience(target);
         if (experience >= 0) {
             data.putInt(EXPERIENCE, experience);
+        }
+
+        if (target instanceof OilDrillBlockEntity drill) {
+            MachineDiagnosticSnapshot snapshot = drill.machineDiagnosticSnapshot();
+            data.putInt(RIG_FE, drill.storedFE());
+            data.putInt(RIG_FE_CAPACITY, OilDrillBlockEntity.ENERGY_CAPACITY);
+            data.putInt(RIG_DEPTH, drill.structureValid() ? drill.depth() : -1);
+            data.putInt(OIL_AMOUNT, snapshot.outputUsed());
+            data.putInt(OIL_CAPACITY, snapshot.outputCapacity());
         }
 
         Progress progress = progress(target);

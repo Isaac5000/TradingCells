@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "trading_cells:crude_oil",
+    "trading_cells:flowing_crude_oil"
+  ]
+}

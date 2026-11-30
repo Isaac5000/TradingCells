@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
-/** Decorative detached preview with a strict maximum one-block display height above the plinth. */
+/** Static detached preview above a two-block-tall pedestal, oriented to its facing. */
 public final class CreatureDisplayPedestalRenderer implements
         BlockEntityRenderer<CreatureDisplayPedestalBlockEntity, CreatureDisplayPedestalRenderer.State> {
     private final EntityRenderDispatcher dispatcher;
@@ -49,8 +49,7 @@ public final class CreatureDisplayPedestalRenderer implements
         state.preview = cache.preview;
         Direction front = pedestal.getBlockState().getValue(CreatureDisplayPedestalBlock.FACING);
         // PoseStack uses the opposite yaw sign to Direction on the east/west axis.
-        state.rotation = CreatureDisplayOrientation.modelYaw(front, cache.dragon) + (pedestal.rotating()
-                ? ((pedestal.getLevel().getGameTime() + partialTick) * 0.8F) % 360.0F : 0.0F);
+        state.rotation = CreatureDisplayOrientation.modelYaw(front, cache.dragon);
         state.lightCoords = PreviewEntityRenderUtil.sampleCageLightCoords(
                 pedestal.getLevel(), pedestal.getBlockPos());
     }
@@ -81,8 +80,8 @@ public final class CreatureDisplayPedestalRenderer implements
         private boolean dragon;
 
         void update(CreatureDisplayPedestalBlockEntity pedestal) {
-            if (!ItemStack.isSameItemSameComponents(model, pedestal.model())) {
-                model = pedestal.model().copy();
+            if (!pedestal.matchesModel(model)) {
+                model = pedestal.model();
                 dragon = net.minecraft.resources.Identifier.withDefaultNamespace("ender_dragon")
                         .equals(EntityEssenceData.entityTypeId(model));
                 // Width/height bound the actual entity model; use modest extra margins for

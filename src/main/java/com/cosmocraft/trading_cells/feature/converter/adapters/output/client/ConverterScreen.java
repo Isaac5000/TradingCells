@@ -92,7 +92,7 @@ public final class ConverterScreen extends MachineContainerScreen<ConverterMenu>
                 THEME.titleText()
         );
         if (stage.isProcessing()) {
-            int progress = Math.min(PROGRESS_WIDTH, menu.stageTicks() * PROGRESS_WIDTH / menu.maxStageTicks());
+            int progress = MachineScreenUtil.scaledProgress(menu.stageTicks(), menu.maxStageTicks(), PROGRESS_WIDTH);
             if (progress > 0) {
                 graphics.fill(
                         x + PROGRESS_X,

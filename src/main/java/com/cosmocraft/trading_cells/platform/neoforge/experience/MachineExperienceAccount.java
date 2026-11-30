@@ -1,8 +1,9 @@
 package com.cosmocraft.trading_cells.platform.neoforge.experience;
 
-import com.cosmocraft.trading_cells.platform.neoforge.bootstrap.FeatureComposition;
+import com.cosmocraft.trading_cells.shared.machines.domain.model.ExperienceTransferRules;
 import com.cosmocraft.trading_cells.platform.neoforge.fluid.ExperienceFluidHandler;
 import com.cosmocraft.trading_cells.platform.neoforge.registration.ExperienceFluidRegistration;
+import java.util.Objects;
 import java.util.function.IntSupplier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.storage.ValueInput;
@@ -16,13 +17,25 @@ public final class MachineExperienceAccount {
     private boolean fillStorage;
     private final Runnable changed;
 
-    public MachineExperienceAccount(Runnable changed) { this.changed = changed; }
-    public int amount() { return amount; }
-    public void setRaw(int value) { amount = Math.max(0, value); }
-    public boolean fillStorage() { return fillStorage; }
-    public void toggleMode() { fillStorage = !fillStorage; changed.run(); }
+    public MachineExperienceAccount(Runnable changed) {
+        this.changed = Objects.requireNonNull(changed, "Change notification");
+    }
+    public int amount() {
+        return amount;
+    }
+    /** Restores a persisted or transactional balance without a separate notification. */
+    public void setRaw(int value) {
+        amount = Math.max(0, value);
+    }
+    public boolean fillStorage() {
+        return fillStorage;
+    }
+    public void toggleMode() {
+        fillStorage = !fillStorage;
+        changed.run();
+    }
     public int inputBudget(int recipeCost) {
-        return fillStorage ? CAPACITY - amount : Math.max(0, recipeCost - amount);
+        return fillStorage ? CAPACITY - amount : Math.max(0, Math.max(0, recipeCost) - amount);
     }
     public boolean spend(int points) {
         if (points < 0 || points > amount) { return false; }
@@ -43,15 +56,17 @@ public final class MachineExperienceAccount {
         output.putInt("StoredExperience", amount);
         output.putBoolean("FillExperienceStorage", fillStorage);
     }
-    public void clear() { amount = 0; fillStorage = false; }
+    public void clear() {
+        amount = 0;
+        fillStorage = false;
+    }
     public void transfer(ServerPlayer player, int action, int levels) {
         if (action < 0 || action > 3) { return; }
-        var service = FeatureComposition.arcaneInfusion();
         int points = switch (action) {
-            case 0 -> service.depositLevels(player.experienceLevel, player.experienceProgress, amount, CAPACITY, levels);
-            case 1 -> service.depositAll(player.experienceLevel, player.experienceProgress, amount, CAPACITY);
-            case 2 -> service.withdrawLevels(player.experienceLevel, player.experienceProgress, amount, levels);
-            default -> service.withdrawAll(player.experienceLevel, player.experienceProgress, amount);
+            case 0 -> ExperienceTransferRules.depositLevels(player.experienceLevel, player.experienceProgress, amount, CAPACITY, levels);
+            case 1 -> ExperienceTransferRules.depositAll(player.experienceLevel, player.experienceProgress, amount, CAPACITY);
+            case 2 -> ExperienceTransferRules.withdrawLevels(player.experienceLevel, player.experienceProgress, amount, levels);
+            default -> ExperienceTransferRules.withdrawAll(player.experienceLevel, player.experienceProgress, amount);
         };
         if (points <= 0) { return; }
         int moved = action >= 2 ? PlayerExperienceTransfer.addPoints(player, points)

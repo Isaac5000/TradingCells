@@ -7,8 +7,10 @@ import argparse
 import csv
 import datetime as dt
 import json
+import math
 import os
 from pathlib import Path
+from collections.abc import Callable
 import platform
 import queue
 import re
@@ -43,6 +45,8 @@ PROFILE_PATTERN = re.compile(
 )
 COMMAND_ERRORS = (
     "Unknown or incomplete command",
+    "Incorrect argument for command",
+    "Unknown game rule",
     "An unexpected error occurred trying to execute that command",
     "That position is not loaded",
     "No blocks were cloned",
@@ -175,6 +179,7 @@ def write_server_files(game_directory: Path, rcon_port: int) -> None:
         "pause-when-empty-seconds": "0",
         "rcon.password": RCON_PASSWORD,
         "rcon.port": str(rcon_port),
+        "server-ip": "127.0.0.1",
         "server-port": "0",
         "simulation-distance": "4",
         "spawn-protection": "0",
@@ -266,6 +271,7 @@ def prepare_template(
     commands: list[str],
     output: Path,
     rcon_port: int,
+    verify: Callable[[int], None] | None = None,
 ) -> None:
     write_server_files(template, rcon_port)
     server = ServerProcess(root, template, output / "template-server.log")
@@ -277,6 +283,8 @@ def prepare_template(
             if any(error in response for error in COMMAND_ERRORS):
                 raise RuntimeError(f"Minecraft rechazó {command!r}: {response}")
             time.sleep(0.05)
+        if verify is not None:
+            verify(rcon_port)
         rcon_command(rcon_port, "save-all flush")
         wait_seconds(5)
         errors = [line for line in server.lines if any(error in line for error in COMMAND_ERRORS)]
@@ -317,7 +325,7 @@ def parse_profile(lines: tuple[str, ...]) -> tuple[float, int]:
 def percentile(values: list[float], fraction: float) -> float:
     ordered = sorted(values)
     if not ordered:
-        return 0.0
+        raise RuntimeError("No tick samples available for percentile")
     position = (len(ordered) - 1) * fraction
     lower = int(position)
     upper = min(lower + 1, len(ordered) - 1)
@@ -328,7 +336,7 @@ def percentile(values: list[float], fraction: float) -> float:
 def jfr_tick_p95(recording: Path) -> float:
     jfr_tool = find_jdk_tool("jfr", required=False)
     if jfr_tool is None:
-        return 0.0
+        raise RuntimeError("JDK jfr tool is required for tick measurements")
     output = subprocess.check_output(
         [str(jfr_tool), "print", "--json", "--events", "minecraft.ServerTickTime", str(recording)],
         text=True,
@@ -338,10 +346,21 @@ def jfr_tick_p95(recording: Path) -> float:
     durations = []
     for event in document.get("recording", {}).get("events", []):
         duration = event.get("values", {}).get("averageTickDuration", "")
-        match = re.fullmatch(r"PT([0-9.]+)S", duration)
-        if match:
-            durations.append(float(match.group(1)) * 1000.0)
+        match = re.fullmatch(r"PT([0-9]+(?:\.[0-9]+)?)S", duration) if isinstance(duration, str) else None
+        if match is None:
+            raise RuntimeError(f"Invalid JFR tick duration: {duration!r}")
+        milliseconds = float(match.group(1)) * 1000.0
+        if not math.isfinite(milliseconds) or milliseconds <= 0:
+            raise RuntimeError(f"Invalid JFR tick duration: {duration!r}")
+        durations.append(milliseconds)
     return percentile(durations, 0.95)
+
+
+def required_number(section: dict, field: str, *, positive: bool = False) -> float:
+    value = section.get(field)
+    if type(value) not in (int, float) or not math.isfinite(value) or value < 0 or (positive and value == 0):
+        raise RuntimeError(f"Missing or invalid JFR metric {field}: {value!r}")
+    return float(value)
 
 
 def report_metrics(game_directory: Path, recording: Path) -> dict[str, float | int | str]:
@@ -360,11 +379,11 @@ def report_metrics(game_directory: Path, recording: Path) -> dict[str, float | i
     writes = file_io.get("write", {})
     return {
         "jfr_report": str(report),
-        "mean_mspt": round(float(server_tick.get("averageMs", 0.0)), 6),
+        "mean_mspt": round(required_number(server_tick, "averageMs", positive=True), 6),
         "p95_mspt": round(jfr_tick_p95(recording), 6),
-        "p99_mspt": round(float(server_tick.get("p99", 0.0)), 6),
-        "jvm_cpu_percent": round(float(cpu.get("average", 0.0)) * 100.0, 6),
-        "allocation_bytes_per_second": round(float(heap.get("allocationRateBytesPerSecond", 0.0)), 3),
+        "p99_mspt": round(required_number(server_tick, "p99", positive=True), 6),
+        "jvm_cpu_percent": round(required_number(cpu, "average") * 100.0, 6),
+        "allocation_bytes_per_second": round(required_number(heap, "allocationRateBytesPerSecond"), 3),
         "packets_sent": int(sent.get("count", 0)),
         "packet_bytes_sent": int(sent.get("totalBytes", 0)),
         "packets_received": int(received.get("count", 0)),

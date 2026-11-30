@@ -1,5 +1,13 @@
 package com.cosmocraft.trading_cells.feature.quarry.adapters.input;
 
+import static com.cosmocraft.trading_cells.feature.quarry.adapters.input.QuarryMaterialDefinition.WOOD_SPEED;
+import static com.cosmocraft.trading_cells.feature.quarry.adapters.input.QuarryMaterialDefinition.STONE_SPEED;
+import static com.cosmocraft.trading_cells.feature.quarry.adapters.input.QuarryMaterialDefinition.IRON_SPEED;
+import static com.cosmocraft.trading_cells.feature.quarry.adapters.input.QuarryMaterialDefinition.DIAMOND_SPEED;
+import static com.cosmocraft.trading_cells.feature.quarry.adapters.input.QuarryMaterialDefinition.weightsFrom;
+
+import com.cosmocraft.trading_cells.feature.quarry.domain.model.QuarryRockWeights;
+
 import com.cosmocraft.trading_cells.feature.quarry.domain.model.QuarryFortune;
 import com.cosmocraft.trading_cells.feature.quarry.domain.model.QuarryKind;
 import com.cosmocraft.trading_cells.feature.quarry.domain.model.QuarryUpgradeTier;
@@ -7,7 +15,6 @@ import com.cosmocraft.trading_cells.platform.neoforge.bootstrap.TradingCells;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -24,7 +31,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
 
 /** Cached vanilla and datapack-aware result tables for both quarry variants. */
@@ -37,10 +43,6 @@ public final class QuarryMaterialCatalog {
             TradingCells.MOD_ID,
             "ancient_debris"
     );
-    private static final double WOOD_SPEED = 2.0D;
-    private static final double STONE_SPEED = 4.0D;
-    private static final double IRON_SPEED = 6.0D;
-    private static final double DIAMOND_SPEED = 8.0D;
     private static final int DYNAMIC_ORE_PERCENT = 20;
     private static final Comparator<QuarryMaterialDefinition> DEFINITION_ORDER = Comparator
             .comparing((QuarryMaterialDefinition definition) -> definition.kind().ordinal())
@@ -49,47 +51,12 @@ public final class QuarryMaterialCatalog {
     private static final TagKey<Block> EXCLUDED = ownTag("quarry/excluded");
     private static final Map<QuarryKind, Map<QuarryUpgradeTier, TagKey<Block>>> TIER_TAGS = tierTags();
     private static final Map<QuarryKind, TagKey<Block>> ROCK_TAGS = Map.of(
-            QuarryKind.VILLAGER, ownTag("quarry/overworld/rocks"),
-            QuarryKind.PIGLIN, ownTag("quarry/nether/rocks")
+            QuarryKind.OVERWORLD, ownTag("quarry/overworld/rocks"),
+            QuarryKind.NETHER, ownTag("quarry/nether/rocks")
     );
-    private static final List<QuarryMaterialDefinition> VANILLA = vanillaDefinitions();
+    private static final List<QuarryMaterialDefinition> VANILLA = QuarryVanillaMaterials.create().stream()
+            .sorted(DEFINITION_ORDER).toList();
     private static final Set<Identifier> VANILLA_IDS = vanillaIds();
-    private static final QuarryMaterialDefinition DEEP_DEEPSLATE = definition(
-            "deep_deepslate",
-            QuarryKind.VILLAGER,
-            QuarryUpgradeTier.DIAMOND,
-            WOOD_SPEED,
-            weights(0, 0, 0, 0, 0, 0),
-            1,
-            4,
-            "minecraft:cobbled_deepslate",
-            "minecraft:deepslate",
-            null,
-            false,
-            true,
-            false,
-            false,
-            MINECRAFT,
-            QuarryMaterialDefinition.Pool.NORMAL
-    );
-    private static final QuarryMaterialDefinition DEEP_TUFF = definition(
-            "deep_tuff",
-            QuarryKind.VILLAGER,
-            QuarryUpgradeTier.DIAMOND,
-            WOOD_SPEED,
-            weights(0, 0, 0, 0, 0, 0),
-            1,
-            4,
-            "minecraft:tuff",
-            "minecraft:tuff",
-            null,
-            false,
-            true,
-            false,
-            false,
-            MINECRAFT,
-            QuarryMaterialDefinition.Pool.NORMAL
-    );
     private static final AtomicReference<List<QuarryMaterialDefinition>> DATAPACK =
             new AtomicReference<>(List.of());
     private static final AtomicReference<Set<String>> DATAPACK_EXCLUSIONS =
@@ -102,7 +69,7 @@ public final class QuarryMaterialCatalog {
     }
 
     public static int revision() {
-        return REVISION.get();
+        return REVISION.get() + QuarryBiomeProfiles.revision();
     }
 
     public static List<QuarryMaterialDefinition> definitions(QuarryKind kind) {
@@ -161,11 +128,36 @@ public final class QuarryMaterialCatalog {
             boolean deepMining,
             int fortuneLevel
     ) {
-        boolean deepActive = kind == QuarryKind.VILLAGER
+        return snapshot(kind, upgrade, pickaxe, deepMining, fortuneLevel, null, null);
+    }
+
+    /** Dimension/biome context comes from the placed block, not the player or a client packet. */
+    public static CatalogSnapshot snapshot(
+            QuarryKind kind,
+            QuarryUpgradeTier upgrade,
+            ItemStack pickaxe,
+            boolean deepMining,
+            int fortuneLevel,
+            @org.jspecify.annotations.Nullable Identifier dimension,
+            @org.jspecify.annotations.Nullable Identifier biome
+    ) {
+        QuarryKind materialKind = dimension == null || biome == null
+                ? kind : QuarryBiomeProfiles.sourceKind(dimension, biome);
+        if (materialKind == null) {
+            return new CatalogSnapshot(List.of(), false, revision());
+        }
+        boolean deepActive = materialKind == QuarryKind.OVERWORLD
                 && deepMining
-                && upgrade.supportsDeepMining();
-        List<WeightedMaterial> weighted = buildWeightedMaterials(kind, upgrade, deepActive);
+                && upgrade.supportsDeepMining()
+                && (dimension == null || dimension.equals(Identifier.withDefaultNamespace("overworld")));
+        List<WeightedMaterial> weighted = buildWeightedMaterials(materialKind, upgrade, deepActive);
         applyDynamicOreLimit(weighted);
+        if (dimension != null && biome != null) {
+            for (WeightedMaterial material : weighted) {
+                material.setWeight(QuarryBiomeProfiles.weight(
+                        material.definition(), dimension, biome, material.weight()));
+            }
+        }
         if (fortuneLevel > 0) {
             applyFortuneWeightBoost(weighted, fortuneLevel);
         }
@@ -224,7 +216,7 @@ public final class QuarryMaterialCatalog {
                     entry.blockedReason()
             ));
         }
-        return new CatalogSnapshot(List.copyOf(withProbabilities), deepActive, REVISION.get());
+        return new CatalogSnapshot(List.copyOf(withProbabilities), deepActive, revision());
     }
 
     private static void applyFortuneWeightBoost(
@@ -250,7 +242,7 @@ public final class QuarryMaterialCatalog {
             boolean deepActive
     ) {
         List<WeightedMaterial> result = new ArrayList<>();
-        int rockWeight = 0;
+        long rockWeight = 0L;
         for (QuarryMaterialDefinition definition : definitions(kind)) {
             int weight = definition.weight(upgrade);
             if (deepActive && definition.rock()) {
@@ -260,9 +252,9 @@ public final class QuarryMaterialCatalog {
             result.add(new WeightedMaterial(definition, weight));
         }
         if (deepActive && rockWeight > 0) {
-            int deepslateWeight = rockWeight * 80 / 100;
-            result.add(new WeightedMaterial(DEEP_DEEPSLATE, deepslateWeight));
-            result.add(new WeightedMaterial(DEEP_TUFF, rockWeight - deepslateWeight));
+            var split = QuarryRockWeights.split(rockWeight);
+            result.add(new WeightedMaterial(QuarryVanillaMaterials.DEEP_DEEPSLATE, split.deepslate()));
+            result.add(new WeightedMaterial(QuarryVanillaMaterials.DEEP_TUFF, split.tuff()));
         }
         result.sort(Comparator.comparing(material -> material.definition().id().toString()));
         return result;
@@ -350,7 +342,7 @@ public final class QuarryMaterialCatalog {
     }
 
     private static boolean isAncientDebris(QuarryMaterialDefinition definition) {
-        return definition.kind() == QuarryKind.PIGLIN
+        return definition.kind() == QuarryKind.NETHER
                 && definition.pool() == QuarryMaterialDefinition.Pool.PROTECTED_RARE
                 && definition.id().equals(ANCIENT_DEBRIS_ID);
     }
@@ -391,8 +383,8 @@ public final class QuarryMaterialCatalog {
     private static Optional<QuarryMaterialDefinition> automaticDefinition(Block block, Identifier id) {
         QuarryKind kind = explicitKind(block).orElseGet(() ->
                 block.defaultBlockState().is(Tags.BlockItems.ORES_IN_GROUND_NETHERRACK.block())
-                        ? QuarryKind.PIGLIN
-                        : QuarryKind.VILLAGER
+                        ? QuarryKind.NETHER
+                        : QuarryKind.OVERWORLD
         );
         boolean rock = block.defaultBlockState().is(ROCK_TAGS.get(kind));
         boolean ore = block.defaultBlockState().is(Tags.BlockItems.ORES.block());
@@ -402,7 +394,7 @@ public final class QuarryMaterialCatalog {
         QuarryUpgradeTier tier = explicitTier(block, kind).orElseGet(() -> automaticTier(block));
         double minimumSpeed = minimumPickaxeSpeed(block);
         int maximumAmount = rock ? 4 : block.defaultBlockState().is(Tags.BlockItems.ORE_RATES_DENSE.block()) ? 3 : 1;
-        Identifier deepVariant = kind == QuarryKind.VILLAGER ? findDeepVariant(id) : null;
+        Identifier deepVariant = kind == QuarryKind.OVERWORLD ? findDeepVariant(id) : null;
         return Optional.of(new QuarryMaterialDefinition(
                 id,
                 kind,
@@ -426,13 +418,13 @@ public final class QuarryMaterialCatalog {
     }
 
     private static Optional<QuarryKind> explicitKind(Block block) {
-        if (TIER_TAGS.get(QuarryKind.PIGLIN).values().stream().anyMatch(block.defaultBlockState()::is)
-                || block.defaultBlockState().is(ROCK_TAGS.get(QuarryKind.PIGLIN))) {
-            return Optional.of(QuarryKind.PIGLIN);
+        if (TIER_TAGS.get(QuarryKind.NETHER).values().stream().anyMatch(block.defaultBlockState()::is)
+                || block.defaultBlockState().is(ROCK_TAGS.get(QuarryKind.NETHER))) {
+            return Optional.of(QuarryKind.NETHER);
         }
-        if (TIER_TAGS.get(QuarryKind.VILLAGER).values().stream().anyMatch(block.defaultBlockState()::is)
-                || block.defaultBlockState().is(ROCK_TAGS.get(QuarryKind.VILLAGER))) {
-            return Optional.of(QuarryKind.VILLAGER);
+        if (TIER_TAGS.get(QuarryKind.OVERWORLD).values().stream().anyMatch(block.defaultBlockState()::is)
+                || block.defaultBlockState().is(ROCK_TAGS.get(QuarryKind.OVERWORLD))) {
+            return Optional.of(QuarryKind.OVERWORLD);
         }
         return Optional.empty();
     }
@@ -485,193 +477,6 @@ public final class QuarryMaterialCatalog {
         return BuiltInRegistries.BLOCK.containsKey(deepId) ? deepId : null;
     }
 
-    private static List<QuarryMaterialDefinition> vanillaDefinitions() {
-        List<QuarryMaterialDefinition> definitions = new ArrayList<>();
-        definitions.add(vanilla("stone", QuarryKind.VILLAGER, QuarryUpgradeTier.NONE, WOOD_SPEED,
-                weights(4800, 3800, 3400, 3100, 3100, 2000), 1, 4,
-                "minecraft:cobblestone", "minecraft:stone", null, false, true));
-        definitions.add(vanilla("granite", QuarryKind.VILLAGER, QuarryUpgradeTier.NONE, WOOD_SPEED,
-                weights(1400, 1000, 900, 800, 800, 400), 1, 4,
-                "minecraft:granite", "minecraft:granite", null, false, true));
-        definitions.add(vanilla("diorite", QuarryKind.VILLAGER, QuarryUpgradeTier.NONE, WOOD_SPEED,
-                weights(1400, 1000, 900, 800, 800, 400), 1, 4,
-                "minecraft:diorite", "minecraft:diorite", null, false, true));
-        definitions.add(vanilla("andesite", QuarryKind.VILLAGER, QuarryUpgradeTier.NONE, WOOD_SPEED,
-                weights(1400, 1000, 900, 800, 800, 400), 1, 4,
-                "minecraft:andesite", "minecraft:andesite", null, false, true));
-        definitions.add(vanilla("tuff", QuarryKind.VILLAGER, QuarryUpgradeTier.NONE, WOOD_SPEED,
-                weights(500, 500, 500, 500, 500, 400), 1, 4,
-                "minecraft:tuff", "minecraft:tuff", null, false, true));
-        definitions.add(vanilla("calcite", QuarryKind.VILLAGER, QuarryUpgradeTier.NONE, WOOD_SPEED,
-                weights(300, 200, 200, 200, 200, 200), 1, 3,
-                "minecraft:calcite", "minecraft:calcite", null, false, true));
-        definitions.add(vanilla("dripstone_block", QuarryKind.VILLAGER, QuarryUpgradeTier.NONE, WOOD_SPEED,
-                weights(200, 100, 100, 100, 100, 200), 1, 3,
-                "minecraft:dripstone_block", "minecraft:dripstone_block", null, false, true));
-        definitions.add(vanillaOre("coal", QuarryUpgradeTier.COPPER, WOOD_SPEED,
-                weights(0, 1200, 1000, 900, 800, 1200), 1, 3,
-                "minecraft:coal", "minecraft:coal_ore", "minecraft:deepslate_coal_ore"));
-        definitions.add(vanillaOre("copper", QuarryUpgradeTier.COPPER, STONE_SPEED,
-                weights(0, 1200, 1000, 900, 800, 1200), 2, 5,
-                "minecraft:raw_copper", "minecraft:copper_ore", "minecraft:deepslate_copper_ore"));
-        definitions.add(vanillaOre("iron", QuarryUpgradeTier.IRON, STONE_SPEED,
-                weights(0, 0, 1100, 1000, 900, 1400), 1, 3,
-                "minecraft:raw_iron", "minecraft:iron_ore", "minecraft:deepslate_iron_ore"));
-        definitions.add(vanillaOre("gold", QuarryUpgradeTier.GOLD, IRON_SPEED,
-                weights(0, 0, 0, 300, 300, 600), 1, 2,
-                "minecraft:raw_gold", "minecraft:gold_ore", "minecraft:deepslate_gold_ore"));
-        definitions.add(vanillaOre("lapis", QuarryUpgradeTier.GOLD, STONE_SPEED,
-                weights(0, 0, 0, 300, 300, 500), 4, 9,
-                "minecraft:lapis_lazuli", "minecraft:lapis_ore", "minecraft:deepslate_lapis_ore"));
-        definitions.add(vanillaOre("redstone", QuarryUpgradeTier.GOLD, IRON_SPEED,
-                weights(0, 0, 0, 300, 400, 700), 4, 8,
-                "minecraft:redstone", "minecraft:redstone_ore", "minecraft:deepslate_redstone_ore"));
-        definitions.add(vanillaOre("diamond", QuarryUpgradeTier.DIAMOND, IRON_SPEED,
-                weights(0, 0, 0, 0, 150, 300), 1, 1,
-                "minecraft:diamond", "minecraft:diamond_ore", "minecraft:deepslate_diamond_ore"));
-        definitions.add(vanillaOre("emerald", QuarryUpgradeTier.NETHERITE, IRON_SPEED,
-                weights(0, 0, 0, 0, 0, 100), 1, 1,
-                "minecraft:emerald", "minecraft:emerald_ore", "minecraft:deepslate_emerald_ore"));
-
-        definitions.add(vanilla("netherrack", QuarryKind.PIGLIN, QuarryUpgradeTier.NONE, WOOD_SPEED,
-                weights(10000, 8500, 6800, 6000, 4800, 4795), 1, 4,
-                "minecraft:netherrack", "minecraft:netherrack", null, false, true));
-        definitions.add(vanilla("nether_quartz", QuarryKind.PIGLIN, QuarryUpgradeTier.COPPER, WOOD_SPEED,
-                weights(0, 1500, 1200, 1200, 2000, 2000), 1, 4,
-                "minecraft:quartz", "minecraft:nether_quartz_ore", null, true, false));
-        definitions.add(vanilla("basalt", QuarryKind.PIGLIN, QuarryUpgradeTier.IRON, WOOD_SPEED,
-                weights(0, 0, 700, 700, 600, 600), 1, 3,
-                "minecraft:basalt", "minecraft:basalt", null, false, true));
-        definitions.add(vanilla("blackstone", QuarryKind.PIGLIN, QuarryUpgradeTier.IRON, WOOD_SPEED,
-                weights(0, 0, 700, 700, 600, 600), 1, 3,
-                "minecraft:blackstone", "minecraft:blackstone", null, false, true));
-        definitions.add(vanilla("magma_block", QuarryKind.PIGLIN, QuarryUpgradeTier.IRON, WOOD_SPEED,
-                weights(0, 0, 600, 600, 700, 700), 1, 1,
-                "minecraft:magma_block", "minecraft:magma_block", null, false, true));
-        definitions.add(vanilla("nether_gold", QuarryKind.PIGLIN, QuarryUpgradeTier.GOLD, WOOD_SPEED,
-                weights(0, 0, 0, 800, 1300, 1300), 2, 6,
-                "minecraft:gold_nugget", "minecraft:nether_gold_ore", null, true, false));
-        definitions.add(definition(
-                "ancient_debris",
-                QuarryKind.PIGLIN,
-                QuarryUpgradeTier.NETHERITE,
-                DIAMOND_SPEED,
-                weights(0, 0, 0, 0, 0, 5),
-                1,
-                1,
-                "minecraft:ancient_debris",
-                "minecraft:ancient_debris",
-                null,
-                false,
-                false,
-                false,
-                false,
-                MINECRAFT,
-                QuarryMaterialDefinition.Pool.PROTECTED_RARE
-        ));
-        definitions.sort(DEFINITION_ORDER);
-        return List.copyOf(definitions);
-    }
-
-    private static QuarryMaterialDefinition vanillaOre(
-            String id,
-            QuarryUpgradeTier tier,
-            double speed,
-            List<Integer> weights,
-            int minimum,
-            int maximum,
-            String normal,
-            String silk,
-            String deep
-    ) {
-        return vanilla(id, QuarryKind.VILLAGER, tier, speed, weights, minimum, maximum,
-                normal, silk, deep, true, false);
-    }
-
-    private static QuarryMaterialDefinition vanilla(
-            String id,
-            QuarryKind kind,
-            QuarryUpgradeTier tier,
-            double speed,
-            List<Integer> weights,
-            int minimum,
-            int maximum,
-            String normal,
-            String silk,
-            String deep,
-            boolean fortune,
-            boolean rock
-    ) {
-        return definition(
-                id,
-                kind,
-                tier,
-                speed,
-                weights,
-                minimum,
-                maximum,
-                normal,
-                silk,
-                deep,
-                fortune,
-                rock,
-                false,
-                false,
-                MINECRAFT,
-                QuarryMaterialDefinition.Pool.NORMAL
-        );
-    }
-
-    private static QuarryMaterialDefinition definition(
-            String id,
-            QuarryKind kind,
-            QuarryUpgradeTier tier,
-            double speed,
-            List<Integer> weights,
-            int minimum,
-            int maximum,
-            String normal,
-            String silk,
-            String deep,
-            boolean fortune,
-            boolean rock,
-            boolean dynamic,
-            boolean blockLoot,
-            String sourceMod,
-            QuarryMaterialDefinition.Pool pool
-    ) {
-        return new QuarryMaterialDefinition(
-                Identifier.fromNamespaceAndPath(TradingCells.MOD_ID, id),
-                kind,
-                tier,
-                speed,
-                weights,
-                minimum,
-                maximum,
-                Identifier.parse(normal),
-                Identifier.parse(silk),
-                deep == null ? null : Identifier.parse(deep),
-                fortune,
-                rock,
-                dynamic,
-                blockLoot,
-                sourceMod,
-                pool
-        );
-    }
-
-    private static List<Integer> weights(int none, int copper, int iron, int gold, int diamond, int netherite) {
-        return List.of(none, copper, iron, gold, diamond, netherite);
-    }
-
-    private static List<Integer> weightsFrom(QuarryUpgradeTier tier, int weight) {
-        List<Integer> result = new ArrayList<>(QuarryMaterialDefinition.TIER_COUNT);
-        for (QuarryUpgradeTier candidate : QuarryUpgradeTier.values()) {
-            result.add(candidate.unlocks(tier) ? weight : 0);
-        }
-        return List.copyOf(result);
-    }
-
     private static Set<Identifier> vanillaIds() {
         Set<Identifier> ids = new HashSet<>();
         for (QuarryMaterialDefinition definition : VANILLA) {
@@ -686,7 +491,7 @@ public final class QuarryMaterialCatalog {
     private static Map<QuarryKind, Map<QuarryUpgradeTier, TagKey<Block>>> tierTags() {
         Map<QuarryKind, Map<QuarryUpgradeTier, TagKey<Block>>> tags = new EnumMap<>(QuarryKind.class);
         for (QuarryKind kind : QuarryKind.values()) {
-            String dimension = kind == QuarryKind.VILLAGER ? "overworld" : "nether";
+            String dimension = kind == QuarryKind.OVERWORLD ? "overworld" : "nether";
             Map<QuarryUpgradeTier, TagKey<Block>> tiers = new EnumMap<>(QuarryUpgradeTier.class);
             for (QuarryUpgradeTier tier : QuarryUpgradeTier.values()) {
                 if (tier == QuarryUpgradeTier.NONE) {

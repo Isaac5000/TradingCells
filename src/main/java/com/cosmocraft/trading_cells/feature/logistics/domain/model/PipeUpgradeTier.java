@@ -1,6 +1,5 @@
 package com.cosmocraft.trading_cells.feature.logistics.domain.model;
 
-import java.util.Locale;
 
 public enum PipeUpgradeTier {
     BARE(0, 4L, 20, 50L, 256L),

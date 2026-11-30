@@ -6,6 +6,7 @@ public final class DomainRulesVerification {
     }
 
     public static void main(String[] args) { // NOSONAR - Required JVM entry point.
+        PluginKernelVerification.verify();
         TraderDomainVerification.verify();
         MachineDomainVerification.verify();
         BreederDomainVerification.verify();

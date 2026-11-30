@@ -491,7 +491,7 @@ tasks.register('checkArchitecture') {
         def violations = []
         def featurePrefix = 'com.cosmocraft.trading_cells.feature.'
         def sharedPrefix = 'com.cosmocraft.trading_cells.shared.'
-        def sharedFeatures = ['captures', 'combat'] as Set
+        def sharedFeatures = ['captures', 'combat', 'energy'] as Set
         fileTree(sourceRoot).matching { include '**/*.java' }.each { source ->
             def relativePath = sourceRoot.toPath()
                     .relativize(source.toPath())
@@ -546,11 +546,14 @@ tasks.register('checkArchitecture') {
             }
 
             def sourceText = lines.join('\n')
-            if (relativePath.contains('/adapters/')
+            def localComposition = ownerFeature != null &&
+                    relativePath == "com/cosmocraft/trading_cells/feature/${ownerFeature}/adapters/bootstrap/${ownerFeature.capitalize()}Composition.java"
+
+            if (relativePath.contains('/adapters/') && !localComposition
                     && sourceText.contains('.application.service.')) {
                 violations << "${relativePath}: adapter imports a concrete application service"
             }
-            if (relativePath.contains('/adapters/')
+            if (relativePath.contains('/adapters/') && !localComposition
                     && sourceText.contains('FeatureSettingsProvider')) {
                 violations << "${relativePath}: adapter accesses configuration instead of an input port"
             }
@@ -559,8 +562,8 @@ tasks.register('checkArchitecture') {
                 violations << "${relativePath}: application service does not implement an input port"
             }
             if (sourceText =~ /new\s+\w+Service\s*\(/) {
-                if (relativePath != 'com/cosmocraft/trading_cells/platform/neoforge/bootstrap/FeatureComposition.java') {
-                    violations << "${relativePath}: concrete services may only be created in FeatureComposition"
+                if (!localComposition) {
+                    violations << "${relativePath}: concrete services may only be created in their owning feature composition root"
                 }
             }
 
@@ -594,6 +597,11 @@ tasks.register('checkArchitecture') {
                             && !imported.text.contains('.combat.domain.')
                             && !imported.text.contains('.combat.adapters.api.')) {
                         violations << "${relativePath}:${imported.line}: use the public Combat API"
+                    }
+                    if (target == 'energy'
+                            && !imported.text.contains('.energy.domain.')
+                            && !imported.text.contains('.energy.adapters.api.')) {
+                        violations << "${relativePath}:${imported.line}: use the public Energy API"
                     }
                 }
             }
@@ -673,6 +681,14 @@ tasks.register('verifyDomainRules', JavaExec) {
     mainClass = 'com.cosmocraft.trading_cells.architecture.DomainRulesVerification'
 }
 
+tasks.register('verifyBlockBreakParticles', JavaExec) {
+    group = 'verification'
+    description = 'Checks the bounded block break particle sampler with voxel shapes.'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.cosmocraft.trading_cells.platform.neoforge.client.particle.BlockBreakParticleVerification'
+}
+
 tasks.named('test', Test).configure {
     failOnNoDiscoveredTests = false
 }
@@ -680,6 +696,36 @@ tasks.named('test', Test).configure {
 def pythonExecutable = System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('windows')
         ? 'python'
         : 'python3'
+
+tasks.register('checkPluginBoundaries', Exec) {
+    group = 'verification'
+    description = 'Verifies the bundled plugin graph, all direct references and public API boundaries.'
+    commandLine pythonExecutable, '-B', '-m', 'unittest', 'discover', '-s', 'tools',
+            '-p', 'test_plugin_architecture.py'
+    inputs.file('tools/test_plugin_architecture.py')
+    inputs.dir('src/main/java/com/cosmocraft/trading_cells')
+}
+tasks.named('checkArchitecture').configure {
+    dependsOn tasks.named('checkPluginBoundaries')
+}
+
+tasks.register('checkJavaImportHygiene', Exec) {
+    group = 'verification'
+    description = 'Detects duplicate and clearly unused explicit production Java imports.'
+    commandLine pythonExecutable, 'tools/check_java_imports.py'
+    inputs.file('tools/check_java_imports.py')
+    inputs.dir('src/main/java')
+}
+tasks.register('testJavaImportHygiene', Exec) {
+    group = 'verification'
+    commandLine pythonExecutable, '-B', '-m', 'unittest', 'discover', '-s', 'tools',
+            '-p', 'test_java_imports.py'
+    inputs.files('tools/check_java_imports.py', 'tools/test_java_imports.py')
+}
+tasks.named('checkArchitecture').configure {
+    dependsOn tasks.named('checkJavaImportHygiene')
+    dependsOn tasks.named('testJavaImportHygiene')
+}
 
 tasks.register('checkMachineGuiTextures', Exec) {
     group = 'verification'
@@ -735,6 +781,45 @@ tasks.register('checkMobSimulationResources', Exec) {
     inputs.dir('src/main/resources')
 }
 
+tasks.register('testElectronicsArt', Exec) {
+    group = 'verification'
+    description = 'Checks native texel density, visual hierarchy and geometry of electronics machines.'
+    commandLine pythonExecutable, 'tools/test_electronics_art.py'
+    inputs.file('tools/test_electronics_art.py')
+    inputs.dir('src/main/resources/assets/trading_cells/models/block/electronics')
+    inputs.dir('src/main/resources/assets/trading_cells/textures/block/electronics')
+    inputs.dir('src/main/resources/assets/trading_cells/textures/item/electronics')
+    inputs.dir('src/main/resources/assets/trading_cells/models/item/electronics')
+    inputs.dir('src/main/resources/assets/trading_cells/items')
+    inputs.dir('src/main/resources/assets/trading_cells/lang')
+    inputs.dir('src/main/resources/data/trading_cells/tags/item/electronics')
+}
+
+tasks.register('checkElectronicsAssets', Exec) {
+    group = 'verification'
+    description = 'Checks deterministic electronics textures and machine console.'
+    commandLine pythonExecutable, 'tools/generate_electronics_resources.py', '--check'
+    inputs.file('tools/generate_electronics_resources.py')
+    inputs.file('tools/electronics_machine_geometry.py')
+    inputs.dir('src/main/resources/assets/trading_cells/models/block/electronics')
+    inputs.file('src/main/java/com/cosmocraft/trading_cells/feature/electronics/adapters/minecraft/IndustrialMachineGeometry.java')
+    inputs.file('src/main/java/com/cosmocraft/trading_cells/feature/electronics/adapters/output/client/PressMovingGeometry.java')
+    inputs.file('src/main/java/com/cosmocraft/trading_cells/feature/electronics/adapters/output/client/RefineryMovingGeometry.java')
+    inputs.file('src/main/java/com/cosmocraft/trading_cells/feature/electronics/adapters/output/client/LithographyMovingGeometry.java')
+    inputs.file('src/main/java/com/cosmocraft/trading_cells/feature/electronics/adapters/output/client/AssemblerMovingGeometry.java')
+    inputs.file('src/main/java/com/cosmocraft/trading_cells/feature/electronics/adapters/output/client/SynthesizerMovingGeometry.java')
+    inputs.file('src/main/resources/assets/trading_cells/items/quantum_synthesizer.json')
+    inputs.file('src/main/resources/assets/trading_cells/blockstates/electronics_assembler.json')
+    inputs.file('src/main/resources/assets/trading_cells/items/electronics_assembler.json')
+    inputs.file('src/main/resources/assets/trading_cells/blockstates/lithography_machine.json')
+    inputs.file('src/main/resources/assets/trading_cells/items/lithography_machine.json')
+    inputs.file('src/main/resources/assets/trading_cells/blockstates/material_refinery.json')
+    inputs.file('src/main/resources/assets/trading_cells/items/material_refinery.json')
+    inputs.dir('src/main/resources/assets/trading_cells/textures/item/electronics')
+    inputs.dir('src/main/resources/assets/trading_cells/textures/block/electronics')
+    inputs.dir('src/main/resources/assets/trading_cells/textures/gui/container/electronics')
+}
+
 tasks.register('checkProjectResources', Exec) {
     group = 'verification'
     description = 'Validates JSON, translations, models, textures and recipe references.'
@@ -757,13 +842,108 @@ tasks.register('testRecipeResources', Exec) {
 
 tasks.register('testCreatureDisplayPedestalGeometry', Exec) {
     group = 'verification'
-    description = 'Checks pedestal geometry, shading and dropped-block dimensions.'
+    description = 'Checks pedestal geometry, dropped-item transforms and upper-half fallback.'
     commandLine pythonExecutable, '-B', '-m', 'unittest', 'discover', '-s', 'tools',
             '-p', 'test_creature_display_pedestal_geometry.py'
     inputs.files('tools/test_creature_display_pedestal_geometry.py',
             'tools/generate_creature_display_pedestal_textures.py')
-    inputs.file('src/main/resources/assets/trading_cells/models/block/creature_display_pedestal.json')
+    inputs.files('src/main/resources/assets/trading_cells/models/block/creature_display_pedestal.json',
+            'src/main/resources/assets/trading_cells/blockstates/creature_display_pedestal.json',
+            'src/main/resources/assets/trading_cells/items/creature_display_pedestal.json',
+            'src/main/resources/assets/trading_cells/models/item/arcane_infuser.json')
     inputs.dir('src/main/resources/assets/trading_cells/textures/block/display_pedestal')
+}
+
+tasks.register('testFuelGeneratorFE', Exec) {
+    group = 'verification'
+    description = 'Verifies the full-cube fuel generator assets and transactional FE contracts.'
+    commandLine pythonExecutable, '-B', '-m', 'unittest', 'discover', '-s', 'tools',
+            '-p', 'test_fuel_generator_fe.py'
+    inputs.files('tools/test_fuel_generator_fe.py', 'tools/generate_fuel_generator_resources.py',
+            'tools/generate_storm_resources.py')
+    inputs.file('src/main/resources/assets/trading_cells/models/block/fuel_generator.json')
+    inputs.file('src/main/resources/assets/trading_cells/blockstates/fuel_generator.json')
+    inputs.file('src/main/resources/assets/trading_cells/items/fuel_generator.json')
+    inputs.dir('src/main/resources/assets/trading_cells/textures/block/energy')
+    inputs.file('src/main/resources/assets/trading_cells/textures/gui/container/fuel_generator/background.png')
+    inputs.files('src/main/java/com/cosmocraft/trading_cells/feature/energy/adapters/minecraft/FuelGeneratorBlockEntity.java',
+            'src/main/java/com/cosmocraft/trading_cells/feature/energy/adapters/minecraft/VoltaicEnergyHandler.java',
+            'src/main/java/com/cosmocraft/trading_cells/feature/energy/adapters/api/StormChargeData.java',
+            'src/main/java/com/cosmocraft/trading_cells/feature/combat/adapters/minecraft/StormWeaponItem.java')
+    inputs.file('tools/energy_console_gui.py')
+    inputs.dir('src/main/java/com/cosmocraft/trading_cells/feature/energy')
+    inputs.file('src/main/java/com/cosmocraft/trading_cells/platform/neoforge/client/screen/MachineScreenUtil.java')
+}
+
+tasks.register('checkFuelGeneratorFEAssets', Exec) {
+    group = 'verification'
+    description = 'Checks fuel-generator model, PNG, GUI, recipe and localization regeneration.'
+    dependsOn tasks.named('testFuelGeneratorFE')
+    commandLine pythonExecutable, 'tools/generate_fuel_generator_resources.py', '--check'
+    inputs.file('tools/generate_fuel_generator_resources.py')
+    inputs.file('src/main/resources/assets/trading_cells/models/block/fuel_generator.json')
+    inputs.file('src/main/resources/assets/trading_cells/blockstates/fuel_generator.json')
+    inputs.file('src/main/resources/assets/trading_cells/items/fuel_generator.json')
+    inputs.dir('src/main/resources/assets/trading_cells/textures/block/energy')
+    inputs.file('src/main/resources/assets/trading_cells/textures/gui/container/fuel_generator/background.png')
+    inputs.file('src/main/resources/data/trading_cells/recipe/fuel_generator.json')
+    inputs.file('tools/energy_console_gui.py')
+}
+
+tasks.register('testStormStation3DModel', Exec) {
+    group = 'verification'
+    description = 'Checks the FE battery charger, its single live socket and lightweight two-box hitbox.'
+    commandLine pythonExecutable, '-B', '-m', 'unittest', 'discover', '-s', 'tools',
+            '-p', 'test_storm_station_model.py'
+    inputs.files('tools/test_storm_station_model.py', 'tools/generate_storm_station_model.py',
+            'tools/generate_storm_resources.py')
+    inputs.file('src/main/resources/assets/trading_cells/models/block/storm_station.json')
+    inputs.file('src/main/resources/assets/trading_cells/blockstates/storm_station.json')
+    inputs.file('src/main/resources/assets/trading_cells/items/storm_station.json')
+    inputs.dir('src/main/resources/assets/trading_cells/textures/block/storm')
+    inputs.file('src/main/resources/assets/trading_cells/textures/gui/container/storm_station/background.png')
+    inputs.files('src/main/java/com/cosmocraft/trading_cells/feature/energy/adapters/minecraft/StormStationBlock.java',
+            'src/main/java/com/cosmocraft/trading_cells/feature/energy/adapters/output/client/StormStationBlockEntityRenderer.java',
+            'src/main/java/com/cosmocraft/trading_cells/feature/energy/adapters/output/client/EnergyClientRegistration.java')
+    inputs.file('tools/energy_console_gui.py')
+    inputs.dir('src/main/java/com/cosmocraft/trading_cells/feature/energy')
+    inputs.file('src/main/java/com/cosmocraft/trading_cells/platform/neoforge/client/screen/MachineScreenUtil.java')
+}
+
+tasks.register('checkStormStation3DAssets', Exec) {
+    group = 'verification'
+    description = 'Checks the existing battery station 3D model and PNGs exactly match their generator.'
+    dependsOn tasks.named('testStormStation3DModel')
+    commandLine pythonExecutable, 'tools/generate_storm_station_model.py', '--check'
+    inputs.file('tools/generate_storm_station_model.py')
+    inputs.file('src/main/resources/assets/trading_cells/models/block/storm_station.json')
+    inputs.dir('src/main/resources/assets/trading_cells/textures/block/storm')
+    inputs.file('src/main/resources/assets/trading_cells/textures/gui/container/storm_station/background.png')
+    inputs.file('tools/energy_console_gui.py')
+}
+
+tasks.register('testEssenceStabilizer3DModel', Exec) {
+    group = 'verification'
+    description = 'Verifies the three-chamber model, transparent textures and live ingredient preview geometry.'
+    commandLine pythonExecutable, '-B', '-m', 'unittest', 'discover', '-s', 'tools',
+            '-p', 'test_essence_stabilizer_model.py'
+    inputs.file('tools/test_essence_stabilizer_model.py')
+    inputs.file('src/main/resources/assets/trading_cells/models/block/essence_stabilizer.json')
+    inputs.file('src/main/resources/assets/trading_cells/blockstates/essence_stabilizer.json')
+    inputs.file('src/main/resources/assets/trading_cells/items/essence_stabilizer.json')
+    inputs.files('src/main/java/com/cosmocraft/trading_cells/feature/mobfarm/adapters/output/client/EssenceStabilizerBlockEntityRenderer.java',
+            'src/main/java/com/cosmocraft/trading_cells/feature/mobfarm/adapters/output/client/MobFarmClientRegistrationAdapter.java')
+    inputs.dir('src/main/resources/assets/trading_cells/textures/block')
+}
+
+tasks.register('checkEssenceStabilizer3DAssets', Exec) {
+    group = 'verification'
+    description = 'Checks all generated 3D stabilizer geometry and pixel art are reproducible.'
+    dependsOn tasks.named('testEssenceStabilizer3DModel')
+    commandLine pythonExecutable, 'tools/generate_essence_stabilizer_model.py', '--check'
+    inputs.file('tools/generate_essence_stabilizer_model.py')
+    inputs.file('src/main/resources/assets/trading_cells/models/block/essence_stabilizer.json')
+    inputs.dir('src/main/resources/assets/trading_cells/textures/block')
 }
 
 tasks.register('checkReleaseContracts', Exec) {
@@ -774,7 +954,7 @@ tasks.register('checkReleaseContracts', Exec) {
     inputs.file('tools/release/contracts-1.0.0.json')
     inputs.file('tools/release/verify_release_contracts.py')
     inputs.dir('src/main/java/com/cosmocraft/trading_cells/platform/neoforge/network')
-    inputs.dir('src/main/java/com/cosmocraft/trading_cells/platform/neoforge/mobfarm')
+    inputs.dir('src/main/java/com/cosmocraft/trading_cells/feature/mobfarm/adapters/minecraft')
     inputs.dir('src/main/resources/data/trading_cells/recipe')
     inputs.files(fileTree('src/main/java/com/cosmocraft/trading_cells/feature') {
         include '**/*BlockEntity.java'
@@ -868,16 +1048,56 @@ tasks.register('checkSinglePublishedArtifact') {
     }
 }
 
+tasks.register('testOilResources', Exec) {
+    group = 'verification'
+    description = 'Verifies oil sprites, seamless animation and Spanish localization.'
+    commandLine pythonExecutable, '-B', 'tools/test_oil_resources.py'
+    inputs.files('tools/test_oil_resources.py', 'tools/generate_oil_resources.py',
+            'src/main/resources/assets/trading_cells/lang/es_es.json',
+            'src/main/resources/assets/trading_cells/textures/item/crude_oil_bucket.png',
+            'src/main/resources/assets/trading_cells/items/oil_bedrock.json',
+            'src/main/resources/assets/trading_cells/models/block/oil_bedrock.json',
+            'src/main/resources/assets/trading_cells/models/block/oil_drill.json',
+            'src/main/resources/assets/trading_cells/blockstates/oil_drill.json',
+            'src/main/resources/assets/trading_cells/items/oil_drill.json',
+            'src/main/resources/assets/trading_cells/lang/en_us.json',
+            'src/main/java/com/cosmocraft/trading_cells/feature/energy/adapters/minecraft/OilDrillGeometry.java',
+            'tools/generate_oil_drill.py',
+            'src/main/resources/assets/trading_cells/models/block/oil_rig_frame.json',
+            'src/main/resources/assets/trading_cells/models/block/oil_rig_frame_post.json',
+            'src/main/resources/assets/trading_cells/models/block/oil_rig_frame_cap.json',
+            'src/main/resources/assets/trading_cells/models/block/oil_rig_frame_arm.json',
+            'src/main/resources/assets/trading_cells/items/oil_rig_frame.json',
+            'src/main/resources/assets/trading_cells/blockstates/oil_rig_frame.json',
+            'src/main/resources/assets/trading_cells/models/block/oil_rig_motor.json',
+            'src/main/resources/assets/trading_cells/items/oil_rig_motor.json',
+            'src/main/resources/assets/trading_cells/blockstates/oil_rig_motor.json',
+            'src/main/resources/assets/trading_cells/models/block/oil_rig_energy_port.json',
+            'src/main/resources/assets/trading_cells/items/oil_rig_energy_port.json',
+            'src/main/resources/assets/trading_cells/blockstates/oil_rig_energy_port.json',
+            'src/main/resources/assets/trading_cells/models/block/oil_rig_output_port.json',
+            'src/main/resources/assets/trading_cells/items/oil_rig_output_port.json',
+            'src/main/resources/assets/trading_cells/blockstates/oil_rig_output_port.json')
+    inputs.dir('src/main/resources/assets/trading_cells/textures/block/oil')
+}
+
 tasks.named('check').configure {
+    dependsOn tasks.named('testOilResources')
     dependsOn tasks.named('checkArchitecture')
     dependsOn tasks.named('checkGraphicsBackendIndependence')
     dependsOn tasks.named('verifyDomainRules')
+    dependsOn tasks.named('verifyBlockBreakParticles')
     dependsOn tasks.named('checkProjectResources')
+    dependsOn tasks.named('checkElectronicsAssets')
+    dependsOn tasks.named('testElectronicsArt')
     dependsOn tasks.named('testRecipeResources')
     dependsOn tasks.named('checkUpgradeFamilyTextures')
     dependsOn tasks.named('checkMobSimulationResources')
     dependsOn tasks.named('testLogisticsResourceValidation')
     dependsOn tasks.named('testCreatureDisplayPedestalGeometry')
+    dependsOn tasks.named('checkEssenceStabilizer3DAssets')
+    dependsOn tasks.named('checkStormStation3DAssets')
+    dependsOn tasks.named('checkFuelGeneratorFEAssets')
     dependsOn tasks.named('checkReleaseContracts')
     dependsOn tasks.named('checkPortability')
     dependsOn tasks.named('checkPublishedJarContents')

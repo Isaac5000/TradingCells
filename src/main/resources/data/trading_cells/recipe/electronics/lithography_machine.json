@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "GSG",
+    "CQC",
+    "IRI"
+  ],
+  "key": {
+    "G": "trading_cells:gold_plate",
+    "S": "minecraft:spyglass",
+    "C": "trading_cells:copper_plate",
+    "Q": "trading_cells:silicon_wafer",
+    "I": "trading_cells:iron_plate",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "trading_cells:lithography_machine",
+    "count": 1
+  },
+  "show_notification": false
+}

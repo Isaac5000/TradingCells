@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "#trading_cells:electronics/tier_0",
+    "#trading_cells:electronics/tier_1",
+    "#trading_cells:electronics/tier_2",
+    "#trading_cells:electronics/tier_3"
+  ]
+}

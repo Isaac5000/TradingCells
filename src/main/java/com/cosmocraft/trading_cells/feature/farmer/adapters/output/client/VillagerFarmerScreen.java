@@ -29,10 +29,16 @@ public final class VillagerFarmerScreen extends MachineContainerScreen<FarmerMen
             0xFF343D41,
             0xFF869397
     );
-    private static final int[] INPUT_ROW_Y = {29, 64, 99, 134};
-    private static final int INPUT_ROW_X = 10;
-    private static final int INPUT_ROW_WIDTH = 103;
-    private static final int INPUT_ROW_HEIGHT = 32;
+    private static final int[] INPUT_ROW_Y = {
+            VillagerFarmerMenuLayout.inputRowY(0),
+            VillagerFarmerMenuLayout.inputRowY(1),
+            VillagerFarmerMenuLayout.inputRowY(2),
+            VillagerFarmerMenuLayout.inputRowY(3),
+            VillagerFarmerMenuLayout.inputRowY(4)
+    };
+    private static final int INPUT_ROW_X = VillagerFarmerMenuLayout.INPUT_ROW_X;
+    private static final int INPUT_ROW_WIDTH = VillagerFarmerMenuLayout.INPUT_ROW_WIDTH;
+    private static final int INPUT_ROW_HEIGHT = VillagerFarmerMenuLayout.INPUT_ROW_HEIGHT;
     private static final int OUTPUT_HEADER_X = 151;
     private static final int OUTPUT_HEADER_Y = 36;
     private static final int OUTPUT_HEADER_WIDTH = 162;
@@ -59,6 +65,7 @@ public final class VillagerFarmerScreen extends MachineContainerScreen<FarmerMen
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
         drawBackground(graphics);
+        drawCompactInputRows(graphics);
         drawInventorySlots(graphics);
         drawMachineSlots(graphics);
         drawProgress(graphics);
@@ -72,6 +79,20 @@ public final class VillagerFarmerScreen extends MachineContainerScreen<FarmerMen
     private void drawBackground(GuiGraphicsExtractor graphics) {
         com.cosmocraft.trading_cells.platform.neoforge.client.screen.MachineGuiSkin.FARMER.draw(
                 graphics, leftPos, topPos, imageWidth, imageHeight);
+    }
+
+    /** The row panels, menu hitboxes and labels use the same geometry. */
+    private void drawCompactInputRows(GuiGraphicsExtractor graphics) {
+        int x = leftPos + INPUT_ROW_X;
+        graphics.fill(x - 1, topPos + INPUT_ROW_Y[0] - 1,
+                x + INPUT_ROW_WIDTH + 1,
+                topPos + INPUT_ROW_Y[4] + INPUT_ROW_HEIGHT + 1, 0xFF343D41);
+        for (int rowY : INPUT_ROW_Y) {
+            int top = topPos + rowY;
+            graphics.fill(x, top, x + INPUT_ROW_WIDTH, top + INPUT_ROW_HEIGHT, 0xFF566166);
+            graphics.fill(x + 1, top + 1, x + INPUT_ROW_WIDTH - 1,
+                    top + INPUT_ROW_HEIGHT - 1, 0xFF343D41);
+        }
     }
 
     private void drawInventorySlots(GuiGraphicsExtractor graphics) {
@@ -93,10 +114,10 @@ public final class VillagerFarmerScreen extends MachineContainerScreen<FarmerMen
     }
 
     private void drawMachineSlots(GuiGraphicsExtractor graphics) {
-        drawSlot(graphics, 17, 177);
+        drawSlot(graphics, VillagerFarmerMenuLayout.CAPACITY_SLOT_X, VillagerFarmerMenuLayout.CAPACITY_SLOT_Y);
         com.cosmocraft.trading_cells.platform.neoforge.client.screen.MachineSlotGhosts.upgrade(
                 graphics, menu.getSlot(FarmerBlockEntity.CAPACITY_SLOT), leftPos, topPos, true);
-        drawSlot(graphics, 17, 142);
+        drawSlot(graphics, VillagerFarmerMenuLayout.SPEED_SLOT_X, VillagerFarmerMenuLayout.SPEED_SLOT_Y);
         com.cosmocraft.trading_cells.platform.neoforge.client.screen.MachineSlotGhosts.upgrade(
                 graphics, menu.getSlot(FarmerBlockEntity.SPEED_SLOT), leftPos, topPos, false);
         drawSlot(graphics, VillagerFarmerMenuLayout.WORKER_SLOT_X, VillagerFarmerMenuLayout.WORKER_SLOT_Y);
@@ -157,7 +178,7 @@ public final class VillagerFarmerScreen extends MachineContainerScreen<FarmerMen
         drawInputLabel(graphics, "gui.trading_cells.input.hoe", INPUT_ROW_Y[1]);
         drawInputLabel(graphics, "gui.trading_cells.input.crop", INPUT_ROW_Y[2]);
         drawInputLabel(graphics, "gui.trading_cells.interaction.speed", INPUT_ROW_Y[3]);
-        drawInputLabel(graphics, "gui.trading_cells.interaction.quantity", 169);
+        drawInputLabel(graphics, "gui.trading_cells.interaction.quantity", INPUT_ROW_Y[4]);
     }
 
     private void drawInputLabel(GuiGraphicsExtractor graphics, String key, int rowY) {

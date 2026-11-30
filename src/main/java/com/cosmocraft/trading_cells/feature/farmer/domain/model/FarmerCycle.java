@@ -132,6 +132,15 @@ public final class FarmerCycle {
                 ToolMachineSpeed.baseTicks(tierPosition, VanillaHoeTier.NETHERITE.timingPosition())), speedTier);
     }
 
+    /** Discrete age, inclusive of the final stage, with floor rounding and bounded inputs. */
+    public static int growthStage(int ticks, int maxTicks, int maxStage) {
+        if (maxTicks <= 0 || maxStage <= 0) {
+            return 0;
+        }
+        long stage = (long) Math.clamp(ticks, 0, maxTicks) * (maxStage + 1L) / maxTicks;
+        return (int) Math.min(maxStage, stage);
+    }
+
     public static int rescaleProgress(int ticks, int previousMaximum, int newMaximum) {
         if (ticks <= 0) {
             return 0;

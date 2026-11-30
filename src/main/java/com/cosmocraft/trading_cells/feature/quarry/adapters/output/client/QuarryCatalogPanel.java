@@ -29,6 +29,10 @@ final class QuarryCatalogPanel {
     static final int Y = 63;
     static final int WIDTH = 220;
     private static final int HEADER_HEIGHT = 20;
+    private static final int FILTER_BUTTON_X = 3;
+    // Align the 18-pixel toggle with the header inset, not its outer border.
+    private static final int FILTER_BUTTON_Y = 2;
+    private static final int FILTER_BUTTON_SIZE = 18;
     private static final int STATUS_HEIGHT = 12;
     private static final int ROW_HEIGHT = 17;
     private static final int VISIBLE_ROWS = 6;
@@ -102,7 +106,8 @@ final class QuarryCatalogPanel {
     boolean mouseClicked(double x, double y, int button, int left, int top, QuarryMenu menu) {
         if (!open || !contains(x, y, left, top)) { return false; }
         if (button != InputConstants.MOUSE_BUTTON_LEFT) { return true; }
-        if (inside(x, y, left + X + 3, top + Y + 1, 18, 18)) {
+        if (inside(x, y, left + X + FILTER_BUTTON_X, top + Y + FILTER_BUTTON_Y,
+                FILTER_BUTTON_SIZE, FILTER_BUTTON_SIZE)) {
             var gameMode = Minecraft.getInstance().gameMode;
             if (gameMode != null) { gameMode.handleInventoryButtonClick(menu.containerId, QuarryMenu.TOGGLE_FILTER_BUTTON); }
             return true;
@@ -136,8 +141,10 @@ final class QuarryCatalogPanel {
         graphics.fill(panelX, panelY, panelX + WIDTH, panelY + HEIGHT, 0xFF303436);
         graphics.fill(panelX + 1, panelY + 1, panelX + WIDTH - 1, panelY + HEIGHT - 1, 0xF044494C);
         graphics.fill(panelX + 2, panelY + 2, panelX + WIDTH - 2, panelY + HEADER_HEIGHT, 0xFF5B6164);
-        boolean filterHovered = inside(mouseX, mouseY, panelX + 3, panelY + 1, 18, 18);
-        ResourceFilterButton.draw(graphics, panelX + 3, panelY + 1, menu.whitelist(), filterHovered);
+        boolean filterHovered = inside(mouseX, mouseY, panelX + FILTER_BUTTON_X, panelY + FILTER_BUTTON_Y,
+                FILTER_BUTTON_SIZE, FILTER_BUTTON_SIZE);
+        ResourceFilterButton.draw(graphics, panelX + FILTER_BUTTON_X, panelY + FILTER_BUTTON_Y,
+                menu.whitelist(), filterHovered);
         if (filterHovered) {
             graphics.setTooltipForNextFrame(font, ResourceFilterButton.label(menu.whitelist()), mouseX, mouseY);
         }

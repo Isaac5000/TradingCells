@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ICI",
+    "PMP",
+    "IDI"
+  ],
+  "key": {
+    "I": "trading_cells:iron_plate",
+    "C": "trading_cells:control_unit",
+    "P": "trading_cells:power_regulator",
+    "M": "trading_cells:electric_motor",
+    "D": "minecraft:diamond"
+  },
+  "result": {
+    "id": "trading_cells:oil_drill",
+    "count": 1
+  },
+  "show_notification": false
+}

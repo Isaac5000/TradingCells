@@ -145,8 +145,12 @@ def item_ref(name):
 
 
 def geometry():
-    write(ASSETS / "models/block/storm_station.json", {"parent": "minecraft:block/orientable_with_bottom",
-          "textures": {face: f"trading_cells:block/storm/station_{face}" for face in ("front", "top", "side", "bottom")}})
+    # The battery charging station owns a dedicated detailed generator.
+    # Keep this route so the main Storm generator cannot revert it to a cube.
+    from generate_storm_station_model import generate as generate_storm_station_model
+    from generate_fuel_generator_resources import generate as generate_fuel_generator_resources
+    generate_storm_station_model()
+    generate_fuel_generator_resources()
     write(ASSETS / "blockstates/storm_station.json", {"variants": {
         f"facing={side}": {"model": "trading_cells:block/storm_station", "y": rotation}
         for side, rotation in (("north", 0), ("east", 90), ("south", 180), ("west", 270))}})
@@ -204,14 +208,16 @@ def data():
     for name, values in {
         "voltaic_capacitor": ("Condensador voltaico", "Voltaic Capacitor"),
         "electric_baton": ("Porra eléctrica", "Electric Baton"), "electric_arc_welder": ("Soldador de arco eléctrico", "Electric Arc Welder"),
-        "storm_station": ("Estación de tormentas", "Storm Station")}.items():
+        "storm_station": ("Estación de carga de baterías", "Battery Charging Station")}.items():
         for locale, value in zip(("es_es", "en_us"), values):
             path = ASSETS / f"lang/{locale}.json"
             content = json.loads(path.read_text(encoding="utf-8"))
             content[("block" if name == "storm_station" else "item") + ".trading_cells." + name] = value
             write(path, content)
     texts = {
-        "tooltip.trading_cells.storm.charge": ("Cargas: %s / %s", "Charges: %s / %s"),
+        "tooltip.trading_cells.storm.charge": ("Energia FE: %s / %s", "FE: %s / %s"),
+        "gui.trading_cells.storm_station.battery": ("Bater\u00eda: %s / %s FE", "Battery: %s / %s FE"),
+        "gui.trading_cells.storm_station.empty": ("Sin condensador", "No capacitor"),
         "tooltip.trading_cells.storm.baton": ("1 de daño sin carga; 16 con carga. Consume una carga por golpe.", "1 damage uncharged; 16 when charged. One charge per hit."),
         "tooltip.trading_cells.storm.welder": ("Haz continuo: una carga por segundo, 4 impactos por segundo.", "Continuous beam: one charge per second, 4 hits per second."),
         "tooltip.trading_cells.storm.unloaded": ("Sin condensador cargado.", "No charged capacitor loaded."),

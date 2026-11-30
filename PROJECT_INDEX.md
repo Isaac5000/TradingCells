@@ -3,6 +3,11 @@
 Este archivo localiza codigo con pocas lecturas. Las decisiones y el estado viven
 en `PROJECT_CONTEXT.md`; los contratos detallados, en `ARCHITECTURE.md` y `docs/`.
 
+- Estándar de Java y GRASP: docs/CODING_STANDARDS.md.
+- Ciclo de vida de plugins y ADR TC-001: docs/architecture/PLUGIN_LIFECYCLE.md.
+- Auditoria por componentes: docs/architecture/COMPONENT_REVIEW_20261127.md.
+- Skills locales: docs/skills/README.md y .agents/skills/.
+
 ## Ruta de consulta
 
 1. Elige una fila de feature.
@@ -17,7 +22,8 @@ Excluir siempre de busquedas amplias: `.gradle/`, `build/`, `logs/`, `run/` y
 
 - Minecraft `26.3.0`, NeoForge `26.3.0.103`, Java 25, Gradle 9.8.0, mod `1.0.0`.
 - Arranque comun/cliente: `platform/neoforge/bootstrap/{TradingCells,TradingCellsClient}.java`.
-- Registro y composicion: `platform/neoforge/{registration/Registration,bootstrap/FeatureComposition}.java`.
+- Microkernel: `kernel/{PluginDescriptor,PluginPlan}.java`; catalogos: `platform/neoforge/bootstrap/{PluginCatalog,ClientPluginCatalog}.java`.
+- Registro global: `platform/neoforge/registration/Registration.java`; registro y composicion local: `feature/*/adapters/bootstrap/`.
 - Configuracion: `platform/neoforge/bootstrap/Config.java` y `docs/CONFIGURATION.md`.
 - Red: `platform/neoforge/network/`.
 
@@ -29,15 +35,17 @@ Todas las rutas Java siguientes parten de
 | Feature | Ruta principal | Contrato o ancla util |
 | --- | --- | --- |
 | Capturas | `feature/captures/` | `CapturedMobStackAdapter`, `CaptureInteractionAdapter` |
-| Combate | `feature/combat/` | encantamientos, Decapitacion y equipo electrico; `docs/ELECTRIC_EQUIPMENT.md` |
+| Combate | `feature/combat/` | encantamientos, Decapitacion y armas; `docs/ELECTRIC_EQUIPMENT.md` |
+| Energia | `feature/energy/` | generador, baterias, cargador, API FE y petroleo; `docs/FE_ENERGY_SYSTEM.md`, `docs/OIL.md` |
+| Electronica | `feature/electronics/` | cinco maquinas FE, componentes, virtualizacion y pestana creativa; `docs/ELECTRONICS.md` |
 | Comercio | `feature/trader/` | Trader, Autotrader y trueque de piglins |
 | Criaderos | `feature/breeders/` | variantes aldeano/piglin; `docs/BREEDERS.md` |
 | Incubadoras | `feature/incubators/` | crecimiento de capturas |
 | Cultivos | `feature/farmer/` | `FarmerCropStackAdapter`, Fortuna, soportes, render y `docs/FARMER_CROP_DATAPACKS.md` |
-| Canteras | `feature/quarry/` | catalogo, herramientas, minado profundo, pausa y filtros: `docs/FIXES_20261012.md` |
+| Cantera universal | `feature/quarry/` | Perfiles de bioma/dimensión y suelos, catálogo ponderado, slot de esencia reservado y retirada completa de la máquina antigua de piglins (migración manual requerida): `docs/QUARRY_BIOMES.md`, `docs/FIXES_20261012.md` |
 | Conversion | `feature/converter/` | infeccion, curacion, ofertas y descuentos |
 | Hierro | `feature/ironfarm/` | ciclos, salidas y multiplicadores |
-| Simulacion de entidades | `feature/mobfarm/` | granja general, esencias, modulos y catalogo dinamico; `docs/ESSENCE_AUTOMATION.md`, `docs/ENTITY_INTERACTION_FARM.md` (granja independiente), `docs/ENTITY_SIMULATION_REWORK.md` (historial) |
+| Simulacion de entidades | `feature/mobfarm/` | granja general, esencias, modulos y catalogo dinamico; `docs/ESSENCE_AUTOMATION.md`, `docs/ENTITY_INTERACTION_FARM.md` (granja independiente), `docs/CREATURE_DISPLAY_PEDESTAL.md` (pedestal de dos bloques), `docs/ESSENCE_STABILIZER_3D.md` (modelo tridimensional y render de tres entradas), `docs/ENTITY_SIMULATION_REWORK.md` (historial) |
 | Experiencia | `feature/experience/` | almacenamiento, calculo y fluido XP |
 | Logistica | `feature/logistics/` | tuberias, mejoras, reglas, canales, marcador y terminales; `docs/LOGISTICS.md` |
 | Sintetizador | `feature/infusion/` | ID `arcane_infuser`, `ArcaneInfuserBlockEntity`; `docs/ARCANE_INFUSER.md` |
@@ -55,7 +63,7 @@ La estructura de capas y las dependencias permitidas estan en `ARCHITECTURE.md`.
 | REI opcional | `platform/neoforge/integration/rei/` |
 | Jade opcional | `platform/neoforge/integration/jade/` |
 | Catalogos dinamicos | `platform/neoforge/catalog/` |
-| Catalogo de granjas | `platform/neoforge/mobfarm/`, `docs/MOB_FARM_DATAPACKS.md` |
+| Catalogo de granjas | `feature/mobfarm/adapters/minecraft/`, `docs/MOB_FARM_DATAPACKS.md` |
 | Alcance actual de granjas | `docs/MOB_FARM_ROADMAP.md` |
 | Fluido XP | `platform/neoforge/fluid/` |
 | Reglas puras temporizadas | `shared/machines/domain/model/` |
@@ -87,7 +95,8 @@ La estructura de capas y las dependencias permitidas estan en `ARCHITECTURE.md`.
 | Renderizado | `checkGraphicsBackendIndependence` y matriz de `docs/GRAPHICS_BACKENDS.md` |
 | Recursos, modelos o recetas | `checkProjectResources` y generador afectado con `--check` |
 | Logistica | `checkLogisticsResources`; GameTests `feature/logistics/` |
-| Canteras | GameTests `feature/quarry/`; fixture `machine-fixes` comprueba pausa, seleccion y modos de filtro |
+| Canteras | GameTests `feature/quarry/` (biomas, rareza, slot 31 y guardado); fixture `machine-fixes` comprueba pausa, seleccion y modos de filtro |
+| Estabilizador 3D | `checkEssenceStabilizer3DAssets`, `testEssenceStabilizer3DModel`; comprobar aparte en cliente |
 | Simulacion de entidades | `checkMobSimulationResources`, `testLogisticsResourceValidation`; GameTests `feature/mobfarm/`, `feature/machine/ProductionMachineGameTests`; fixtures `essence-automation`, `interaction-farm`, `machine-fixes`, `simulation`, `simulation-models` |
 | Persistencia o mecanica | suite GameTest afectada y `runGameTestServer` |
 | Cambio normal completo | `check` |

@@ -10,10 +10,10 @@ import com.cosmocraft.trading_cells.platform.neoforge.experience.PlayerExperienc
 import com.cosmocraft.trading_cells.platform.neoforge.fluid.ExperienceFluidHandler;
 import com.cosmocraft.trading_cells.platform.neoforge.fluid.ExperienceFluidHandlers;
 import com.cosmocraft.trading_cells.platform.neoforge.machine.MachineInventoryDiagnostics;
-import com.cosmocraft.trading_cells.platform.neoforge.mobfarm.MobFarmCatalog;
-import com.cosmocraft.trading_cells.platform.neoforge.mobfarm.MobFarmSimulationLoot;
-import com.cosmocraft.trading_cells.platform.neoforge.mobfarm.MobFarmSwordTierCatalog;
-import com.cosmocraft.trading_cells.platform.neoforge.mobfarm.MobFarmWeaponSnapshot;
+import com.cosmocraft.trading_cells.feature.mobfarm.adapters.minecraft.MobFarmCatalog;
+import com.cosmocraft.trading_cells.feature.mobfarm.adapters.minecraft.MobFarmSimulationLoot;
+import com.cosmocraft.trading_cells.feature.mobfarm.adapters.minecraft.MobFarmSwordTierCatalog;
+import com.cosmocraft.trading_cells.feature.mobfarm.adapters.minecraft.MobFarmWeaponSnapshot;
 import com.cosmocraft.trading_cells.shared.machines.domain.model.MachineDiagnosticSnapshot;
 import com.cosmocraft.trading_cells.shared.machines.domain.model.MachineDiagnosticStatus;
 import java.util.ArrayList;

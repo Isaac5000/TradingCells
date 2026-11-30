@@ -59,6 +59,7 @@ public interface LogisticsResourceAdapter<H, R> {
             long accepted = extracted == 0 ? 0 : insert(destination, resource, extracted, simulation);
             return accepted >= 0 && accepted <= extracted ? accepted : 0;
         } catch (RuntimeException exception) {
+            LogisticsFailureDiagnostics.report(this, LogisticsFailureDiagnostics.Operation.SIMULATE, exception);
             return 0;
         }
     }
@@ -76,6 +77,7 @@ public interface LogisticsResourceAdapter<H, R> {
             transaction.commit();
             return accepted;
         } catch (RuntimeException exception) {
+            LogisticsFailureDiagnostics.report(this, LogisticsFailureDiagnostics.Operation.COMMIT, exception);
             return 0;
         }
     }

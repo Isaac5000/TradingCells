@@ -6,6 +6,9 @@ import com.cosmocraft.trading_cells.gametest.shared.BlockEntityStateFixtures;
 import java.util.List;
 import com.cosmocraft.trading_cells.feature.farmer.adapters.input.FarmerCropStackAdapter;
 import com.cosmocraft.trading_cells.feature.farmer.adapters.input.FarmerBlockEntity;
+import com.cosmocraft.trading_cells.feature.farmer.adapters.input.FarmerMenu;
+import com.cosmocraft.trading_cells.feature.farmer.adapters.input.VillagerFarmerMenuLayout;
+import com.cosmocraft.trading_cells.feature.farmer.adapters.input.PiglinFarmerMenuLayout;
 import com.cosmocraft.trading_cells.feature.farmer.adapters.output.FarmerRegistrationAdapter;
 import com.cosmocraft.trading_cells.feature.farmer.domain.model.FarmerCrop;
 import com.cosmocraft.trading_cells.feature.farmer.domain.model.FarmerCycle;
@@ -35,8 +38,50 @@ public final class FarmerGameTests {
             new GameTestCase("farmer_fortune_matrix", 20, FarmerGameTests::farmerFortuneMatrix),
             new GameTestCase("farmer_capacity_and_enchantments", 20, FarmerGameTests::farmerCapacityAndEnchantments),
             new GameTestCase("farmer_quantity_touch_prevents_wear", 20, FarmerGameTests::quantityTouch),
-            new GameTestCase("farmer_requires_hoe_and_stops_on_break", 20, FarmerGameTests::requiresHoe)
+            new GameTestCase("farmer_requires_hoe_and_stops_on_break", 20, FarmerGameTests::requiresHoe),
+            new GameTestCase("villager_farmer_centered_five_slots", 20,
+                    helper -> centeredFiveSlots(helper, false)),
+            new GameTestCase("piglin_farmer_centered_five_slots", 20,
+                    helper -> centeredFiveSlots(helper, true))
         );
+    }
+
+    private static void centeredFiveSlots(GameTestHelper helper, boolean piglin) {
+        helper.setBlock(GameTestFixtures.TEST_POS, piglin
+                ? FarmerRegistrationAdapter.PIGLIN_FARMER_BLOCK.get()
+                : FarmerRegistrationAdapter.FARMER_BLOCK.get());
+        FarmerBlockEntity farmer = helper.getBlockEntity(GameTestFixtures.TEST_POS, FarmerBlockEntity.class);
+        var player = helper.makeMockServerPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        FarmerMenu menu = (FarmerMenu) farmer.createMenu(1, player.getInventory(), player);
+
+        int[] inputIndices = {
+                FarmerBlockEntity.WORKER_SLOT, FarmerBlockEntity.HOE_SLOT,
+                FarmerBlockEntity.CROP_SLOT, FarmerBlockEntity.SPEED_SLOT,
+                FarmerBlockEntity.CAPACITY_SLOT
+        };
+        int[] inputX = piglin
+                ? new int[] {PiglinFarmerMenuLayout.WORKER_SLOT_X, PiglinFarmerMenuLayout.HOE_SLOT_X,
+                        PiglinFarmerMenuLayout.CROP_SLOT_X, PiglinFarmerMenuLayout.SPEED_SLOT_X,
+                        PiglinFarmerMenuLayout.CAPACITY_SLOT_X}
+                : new int[] {VillagerFarmerMenuLayout.WORKER_SLOT_X, VillagerFarmerMenuLayout.HOE_SLOT_X,
+                        VillagerFarmerMenuLayout.CROP_SLOT_X, VillagerFarmerMenuLayout.SPEED_SLOT_X,
+                        VillagerFarmerMenuLayout.CAPACITY_SLOT_X};
+        for (int row = 0; row < inputIndices.length; row++) {
+            var slot = menu.getSlot(inputIndices[row]);
+            int top = piglin ? PiglinFarmerMenuLayout.inputRowY(row)
+                    : VillagerFarmerMenuLayout.inputRowY(row);
+            int frameY = slot.y - 1; // SlotRenderer draws one pixel before item coordinates.
+            int frameX = slot.x - 1;
+            helper.assertValueEqual(slot.x, inputX[row], "Correct horizontal coordinate in row " + row);
+            helper.assertValueEqual(frameY - top, 4, "Equal top padding in row " + row);
+            helper.assertValueEqual(top + 26 - frameY - 18, 4, "Equal bottom padding in row " + row);
+            helper.assertValueEqual(frameX - 10, 6, "Equal left padding in row " + row);
+            helper.assertValueEqual(10 + 30 - frameX - 18, 6,
+                    "Equal right padding in row " + row);
+        }
+        helper.assertValueEqual(FarmerBlockEntity.SPEED_SLOT, 30, "Speed slot NBT index unchanged");
+        helper.assertValueEqual(FarmerBlockEntity.CAPACITY_SLOT, 31, "Quantity slot NBT index unchanged");
+        helper.succeed();
     }
 
     private static void farmerCropDatapackSnapshot(GameTestHelper helper) {
@@ -354,6 +399,19 @@ public final class FarmerGameTests {
     private static void villagerCropCatalog(GameTestHelper helper) {
         List<FarmerCropStackAdapter.Option> options = FarmerCropStackAdapter.villagerOptions();
         helper.assertTrue(options.size() >= 60, "Expected the extended vanilla villager crop catalogue");
+        boolean immutableSnapshot = false;
+        try {
+            options.set(0, options.getFirst());
+        } catch (UnsupportedOperationException expected) {
+            immutableSnapshot = true;
+        }
+        helper.assertTrue(immutableSnapshot, "Catalog consumers cannot mutate the published snapshot");
+        helper.assertTrue(options.stream().map(FarmerCropStackAdapter.Option::item).distinct().count()
+                        == options.size(),
+                "The published catalog must have a unique option per input item");
+        helper.assertTrue(options.stream().allMatch(option ->
+                        FarmerCropStackAdapter.isSupported(FarmerKind.VILLAGER, new ItemStack(option.item()))),
+                "Every listed option must be available through the catalog lookup");
         helper.assertTrue(
                 options.stream().anyMatch(option -> option.item() == Items.DANDELION),
                 "Dandelions must be supported"

@@ -1,5 +1,6 @@
 package com.cosmocraft.trading_cells.feature.captures.adapters.output.client;
 
+import java.util.concurrent.atomic.AtomicBoolean;
 import com.cosmocraft.trading_cells.platform.neoforge.client.render.PreviewEntityRenderUtil;
 
 import com.cosmocraft.trading_cells.feature.captures.adapters.input.VillagerCapturerItem;
@@ -25,6 +26,15 @@ import org.joml.Vector3fc;
 import org.jspecify.annotations.NonNull;
 
 public final class VillagerCapturerItemRenderSupport {
+    private static final AtomicBoolean PREVIEW_FAILURE_REPORTED =
+            new AtomicBoolean();
+
+    private static void reportPreviewFailure(RuntimeException failure) {
+        if (PREVIEW_FAILURE_REPORTED.compareAndSet(false, true)) {
+            TradingCells.LOGGER.warn("Captured entity preview failed; repeated failures will be suppressed.", failure);
+        }
+    }
+
     private static final float GUI_ADULT_SCALE = 0.38F;
     private static final float GUI_BABY_SCALE = 0.48F;
 
@@ -184,7 +194,8 @@ public final class VillagerCapturerItemRenderSupport {
             // Delegate adult vs baby rendering to separate helpers for clarity.
             // Render both adults and babies identically: use the same render path
             return renderVillagerEntity(villager, poseStack, submitNodeCollector, partialTick, profileToUse, params.packedLight());
-        } catch (Exception _) {
+        } catch (RuntimeException failure) {
+            reportPreviewFailure(failure);
             return false;
         } finally {
             poseStack.popPose();
@@ -287,7 +298,6 @@ public final class VillagerCapturerItemRenderSupport {
         @Override
         public void submit(ItemStack stack, @NonNull PoseStack poseStack, @NonNull SubmitNodeCollector submitNodeCollector, int packedLight, int packedOverlay, boolean hasFoil, int seed) {
             if (stack == null) return;
-            // Intentionally silent here: no logging to avoid spam in normal play.
             try {
                 renderVillagerSpecial(
                         stack,
@@ -298,8 +308,8 @@ public final class VillagerCapturerItemRenderSupport {
                         0.0F,
                         profile
                 );
-            } catch (Exception _) {
-                // Item previews fail closed; logging every frame would flood the client log.
+            } catch (RuntimeException failure) {
+                reportPreviewFailure(failure);
             }
         }
 

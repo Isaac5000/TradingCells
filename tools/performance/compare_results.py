@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 from pathlib import Path
 import statistics
 
@@ -30,6 +31,10 @@ METADATA_KEYS = (
     "warmup_seconds",
     "measure_seconds",
     "template_fingerprint",
+    "setup_commands",
+    "java_home",
+    "operating_system",
+    "processor",
 )
 
 
@@ -37,32 +42,48 @@ def result_directory(path: Path) -> Path:
     return path if path.is_dir() else path.parent
 
 
-def validate_metadata(baseline: Path, candidate: Path) -> None:
+def validate_metadata(baseline: Path, candidate: Path, *, minimum_runs: int = 3) -> int:
     before = json.loads(
         (result_directory(baseline) / "metadata.json").read_text(encoding="utf-8")
     )
     after = json.loads(
         (result_directory(candidate) / "metadata.json").read_text(encoding="utf-8")
     )
-    differences = [key for key in METADATA_KEYS if before.get(key) != after.get(key)]
+    for label, metadata in (("baseline", before), ("candidate", after)):
+        missing = [key for key in METADATA_KEYS if key not in metadata]
+        if missing:
+            raise ValueError(f"Incomplete {label} metadata: {', '.join(missing)}")
+        if type(metadata["runs"]) is not int or metadata["runs"] < minimum_runs:
+            raise ValueError(f"{label} requires at least {minimum_runs} runs")
+        if not metadata["template_fingerprint"] or not metadata["processor"] or not metadata["operating_system"]:
+            raise ValueError(f"Incomplete {label} environment or template identity")
+    differences = [key for key in METADATA_KEYS if before[key] != after[key]]
     if differences:
         details = ", ".join(
             f"{key}={before.get(key)!r}/{after.get(key)!r}" for key in differences
         )
         raise ValueError(f"Benchmark metadata differs: {details}")
+    return before["runs"]
 
 
-def read_medians(path: Path) -> dict[str, float]:
+def read_medians(path: Path, expected_runs: int) -> dict[str, float]:
     runs_file = path / "runs.csv" if path.is_dir() else path
     with runs_file.open(encoding="utf-8", newline="") as handle:
         rows = list(csv.DictReader(handle))
-    if not rows:
-        raise ValueError(f"No hay mediciones en {runs_file}")
-    return {
-        metric: statistics.median(float(row[metric]) for row in rows)
-        for metric in LOWER_IS_BETTER
-        if metric in rows[0]
-    }
+    if not rows or [int(row["run"]) for row in rows] != list(range(1, expected_runs + 1)):
+        raise ValueError(f"Incomplete or inconsistent measurements in {runs_file}")
+    metrics = {}
+    for metric in LOWER_IS_BETTER:
+        if metric not in rows[0]:
+            if metric in PRIMARY_METRICS:
+                raise ValueError(f"Missing primary metric {metric} in {runs_file}")
+            continue
+        values = [float(row[metric]) for row in rows]
+        if any(not math.isfinite(value) or value < 0
+               or (metric in PRIMARY_METRICS and value == 0) for value in values):
+            raise ValueError(f"Invalid metric {metric} in {runs_file}")
+        metrics[metric] = statistics.median(values)
+    return metrics
 
 
 def main() -> None:
@@ -77,6 +98,10 @@ def main() -> None:
     )
     parser.add_argument("--minimum-improvement", type=float)
     parser.add_argument("--maximum-regression", type=float, default=1.0)
+    parser.add_argument(
+        "--no-allocation-regression", action="store_true",
+        help="Require allocation evidence and reject any increase in median allocation rate.",
+    )
     args = parser.parse_args()
     minimum_improvement = (
         args.minimum_improvement
@@ -84,9 +109,15 @@ def main() -> None:
         else (3.0 if args.risk == "local" else 10.0)
     )
 
-    validate_metadata(args.baseline, args.candidate)
-    baseline = read_medians(args.baseline)
-    candidate = read_medians(args.candidate)
+    expected_runs = validate_metadata(args.baseline, args.candidate,
+                                      minimum_runs=5 if args.risk == "local" else 3)
+    baseline = read_medians(args.baseline, expected_runs)
+    candidate = read_medians(args.candidate, expected_runs)
+    if baseline.keys() != candidate.keys():
+        raise ValueError("Benchmark metric sets differ")
+    allocation_metric = "allocation_bytes_per_second"
+    if args.no_allocation_regression and allocation_metric not in baseline:
+        raise ValueError(f"Missing required metric {allocation_metric}")
     print("metric,baseline,candidate,improvement_percent,status")
     accepted_route = False
     regressed = False
@@ -102,6 +133,9 @@ def main() -> None:
             metric_regressed = after - before > args.maximum_regression
         else:
             metric_regressed = improvement < -args.maximum_regression
+        if args.no_allocation_regression and metric == allocation_metric:
+            metric_regressed = after > before
+            regressed |= metric_regressed
         regressed |= metric in PRIMARY_METRICS and metric_regressed
         status = "improved" if improvement >= minimum_improvement else "stable"
         if metric_regressed:

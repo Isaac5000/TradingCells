@@ -94,6 +94,10 @@ public final class EntityInteractionFarmBlockEntity extends SimulationInventoryB
         return accepts(slot, stack) ? Math.max(0, (slot == ITEM ? Math.min(64, stack.getMaxStackSize()) : 1) - items.get(slot).getCount()) : 0;
     }
     @Override public int[] getSlotsForFace(Direction face) {
+        return slotsForFace(face).clone();
+    }
+
+    private int[] slotsForFace(Direction face) {
         if (face == Direction.UP) { return TOP; }
         Direction front = getBlockState().getValue(AbstractPortableMachineBlock.FACING);
         if (face == front.getClockWise()) { return LEFT; }
@@ -101,7 +105,7 @@ public final class EntityInteractionFarmBlockEntity extends SimulationInventoryB
         return OUTPUTS;
     }
     @Override public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction face) {
-        return Arrays.stream(getSlotsForFace(face)).anyMatch(candidate -> candidate == slot) && insertionLimit(slot, stack) > 0;
+        return Arrays.stream(slotsForFace(face)).anyMatch(candidate -> candidate == slot) && insertionLimit(slot, stack) > 0;
     }
     @Override public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction face) { return slot >= FIRST_OUTPUT && slot < CAPACITY; }
     private static int[] slotsWithOutputs(int... inputs) {

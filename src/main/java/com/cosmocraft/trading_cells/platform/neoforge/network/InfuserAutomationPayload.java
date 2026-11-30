@@ -17,12 +17,21 @@ public record InfuserAutomationPayload(int containerId, String recipe, ItemStack
             (buffer, payload) -> {
                 buffer.writeContainerId(payload.containerId());
                 buffer.writeUtf(payload.recipe(), 512);
-                ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, payload.result());
+                ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, payload.result);
                 buffer.writeBoolean(payload.display() != null);
                 if (payload.display() != null) { ArcaneInfusionRecipeDisplay.STREAM_CODEC.encode(buffer, payload.display()); }
             }, buffer -> new InfuserAutomationPayload(buffer.readContainerId(), buffer.readUtf(512),
                     ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer),
                     buffer.readBoolean() ? ArcaneInfusionRecipeDisplay.STREAM_CODEC.decode(buffer) : null));
+    public InfuserAutomationPayload {
+        result = result.copy();
+    }
+
+    @Override
+    public ItemStack result() {
+        return result.copy();
+    }
+
     @Override public Type<? extends CustomPacketPayload> type() { return PAYLOAD_TYPE; }
     public static void handle(InfuserAutomationPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {

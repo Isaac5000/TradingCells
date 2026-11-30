@@ -1,17 +1,62 @@
 {
   "variants": {
-    "facing=north": {
+    "facing=north,half=lower,tall=false": {
       "model": "trading_cells:block/creature_display_pedestal"
     },
-    "facing=east": {
+    "facing=north,half=lower,tall=true": {
+      "model": "trading_cells:block/creature_display_pedestal"
+    },
+    "facing=north,half=upper,tall=false": {
+      "model": "trading_cells:block/creature_display_pedestal"
+    },
+    "facing=north,half=upper,tall=true": {
+      "model": "trading_cells:block/creature_display_pedestal"
+    },
+    "facing=east,half=lower,tall=false": {
       "model": "trading_cells:block/creature_display_pedestal",
       "y": 90
     },
-    "facing=south": {
+    "facing=east,half=lower,tall=true": {
+      "model": "trading_cells:block/creature_display_pedestal",
+      "y": 90
+    },
+    "facing=east,half=upper,tall=false": {
+      "model": "trading_cells:block/creature_display_pedestal",
+      "y": 90
+    },
+    "facing=east,half=upper,tall=true": {
+      "model": "trading_cells:block/creature_display_pedestal",
+      "y": 90
+    },
+    "facing=south,half=lower,tall=false": {
       "model": "trading_cells:block/creature_display_pedestal",
       "y": 180
     },
-    "facing=west": {
+    "facing=south,half=lower,tall=true": {
+      "model": "trading_cells:block/creature_display_pedestal",
+      "y": 180
+    },
+    "facing=south,half=upper,tall=false": {
+      "model": "trading_cells:block/creature_display_pedestal",
+      "y": 180
+    },
+    "facing=south,half=upper,tall=true": {
+      "model": "trading_cells:block/creature_display_pedestal",
+      "y": 180
+    },
+    "facing=west,half=lower,tall=false": {
+      "model": "trading_cells:block/creature_display_pedestal",
+      "y": 270
+    },
+    "facing=west,half=lower,tall=true": {
+      "model": "trading_cells:block/creature_display_pedestal",
+      "y": 270
+    },
+    "facing=west,half=upper,tall=false": {
+      "model": "trading_cells:block/creature_display_pedestal",
+      "y": 270
+    },
+    "facing=west,half=upper,tall=true": {
       "model": "trading_cells:block/creature_display_pedestal",
       "y": 270
     }

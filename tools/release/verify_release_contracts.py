@@ -16,6 +16,87 @@ JAVA_ROOT = PROJECT_ROOT / "src/main/java/com/cosmocraft/trading_cells"
 NETWORK_ROOT = JAVA_ROOT / "platform/neoforge/network"
 RECIPE_ROOT = PROJECT_ROOT / "src/main/resources/data/trading_cells/recipe"
 
+# Immutable 1.0.0 catalog remains hashed exactly as released.  New feature
+# recipes are explicitly additive and validated against their own complete
+# schema instead of silently rewriting the historical release baseline.
+APPROVED_ADDITIVE_RECIPES = {
+    "fuel_generator.json": {
+        "type": "minecraft:crafting_shaped",
+        "category": "equipment",
+        "pattern": ["CRC", "IFI", "CIC"],
+        "key": {
+            "C": "minecraft:copper_ingot",
+            "R": "minecraft:redstone",
+            "I": "minecraft:iron_ingot",
+            "F": "minecraft:furnace",
+        },
+        "result": {"id": "trading_cells:fuel_generator", "count": 1},
+        "show_notification": False,
+    },
+}
+APPROVED_ADDITIVE_RECIPES.update({'electronics/industrial_press.json': {'type': 'minecraft:crafting_shaped',
+                                       'category': 'equipment',
+                                       'pattern': ['IRI', 'CPC', 'III'],
+                                       'key': {'I': 'minecraft:iron_ingot',
+                                               'R': 'minecraft:redstone',
+                                               'C': 'minecraft:copper_ingot',
+                                               'P': 'minecraft:piston'},
+                                       'result': {'id': 'trading_cells:industrial_press',
+                                                  'count': 1},
+                                       'show_notification': False},
+ 'electronics/material_refinery.json': {'type': 'minecraft:crafting_shaped',
+                                        'category': 'equipment',
+                                        'pattern': ['IRI', 'CFC', 'III'],
+                                        'key': {'I': 'minecraft:iron_ingot',
+                                                'R': 'minecraft:redstone',
+                                                'C': 'minecraft:copper_ingot',
+                                                'F': 'minecraft:furnace'},
+                                        'result': {'id': 'trading_cells:material_refinery',
+                                                   'count': 1},
+                                        'show_notification': False},
+ 'electronics/lithography_machine.json': {'type': 'minecraft:crafting_shaped',
+                                          'category': 'equipment',
+                                          'pattern': ['GSG', 'CQC', 'IRI'],
+                                          'key': {'G': 'trading_cells:gold_plate',
+                                                  'S': 'minecraft:spyglass',
+                                                  'C': 'trading_cells:copper_plate',
+                                                  'Q': 'trading_cells:silicon_wafer',
+                                                  'I': 'trading_cells:iron_plate',
+                                                  'R': 'minecraft:redstone'},
+                                          'result': {'id': 'trading_cells:lithography_machine',
+                                                     'count': 1},
+                                          'show_notification': False},
+ 'electronics/electronics_assembler.json': {'type': 'minecraft:crafting_shaped',
+                                            'category': 'equipment',
+                                            'pattern': ['IRI', 'CMC', 'ILI'],
+                                            'key': {'I': 'trading_cells:iron_plate',
+                                                    'R': 'minecraft:redstone',
+                                                    'C': 'trading_cells:copper_plate',
+                                                    'M': 'trading_cells:logic_microchip',
+                                                    'L': 'minecraft:dispenser'},
+                                            'result': {'id': 'trading_cells:electronics_assembler',
+                                                       'count': 1},
+                                            'show_notification': False},
+ 'electronics/quantum_synthesizer.json': {'type': 'minecraft:crafting_shaped',
+                                          'category': 'equipment',
+                                          'pattern': ['OMO', 'CPG', 'ORO'],
+                                          'key': {'O': 'minecraft:crying_obsidian',
+                                                  'M': 'trading_cells:memory_module',
+                                                  'C': 'trading_cells:electromagnetic_coil',
+                                                  'P': 'trading_cells:processing_unit',
+                                                  'G': 'minecraft:diamond',
+                                                  'R': 'trading_cells:io_interface'},
+                                          'result': {'id': 'trading_cells:quantum_synthesizer',
+                                                     'count': 1},
+                                          'show_notification': False}})
+
+
+APPROVED_ADDITIVE_RECIPES['oil_drill.json'] = {'type': 'minecraft:crafting_shaped', 'category': 'equipment', 'pattern': ['ICI', 'PMP', 'IDI'], 'key': {'I': 'trading_cells:iron_plate', 'C': 'trading_cells:control_unit', 'P': 'trading_cells:power_regulator', 'M': 'trading_cells:electric_motor', 'D': 'minecraft:diamond'}, 'result': {'id': 'trading_cells:oil_drill', 'count': 1}, 'show_notification': False}
+APPROVED_ADDITIVE_RECIPES['oil_rig_frame.json'] = {'type': 'minecraft:crafting_shaped', 'category': 'equipment', 'pattern': ['I I', ' I ', 'I I'], 'key': {'I': 'trading_cells:iron_plate'}, 'result': {'id': 'trading_cells:oil_rig_frame', 'count': 8}, 'show_notification': False}
+APPROVED_ADDITIVE_RECIPES['oil_rig_motor.json'] = {'type': 'minecraft:crafting_shaped', 'category': 'equipment', 'pattern': ['ICI', ' M ', 'ICI'], 'key': {'I': 'trading_cells:iron_plate', 'C': 'trading_cells:power_controller', 'M': 'trading_cells:electric_motor'}, 'result': {'id': 'trading_cells:oil_rig_motor', 'count': 1}, 'show_notification': False}
+APPROVED_ADDITIVE_RECIPES['oil_rig_energy_port.json'] = {'type': 'minecraft:crafting_shaped', 'category': 'equipment', 'pattern': ['IRI', ' C ', 'IRI'], 'key': {'I': 'trading_cells:iron_plate', 'R': 'trading_cells:power_regulator', 'C': 'trading_cells:conductive_wire'}, 'result': {'id': 'trading_cells:oil_rig_energy_port', 'count': 1}, 'show_notification': False}
+APPROVED_ADDITIVE_RECIPES['oil_rig_output_port.json'] = {'type': 'minecraft:crafting_shaped', 'category': 'equipment', 'pattern': ['ICI', ' B ', 'ICI'], 'key': {'I': 'trading_cells:iron_plate', 'C': 'trading_cells:copper_plate', 'B': 'minecraft:bucket'}, 'result': {'id': 'trading_cells:oil_rig_output_port', 'count': 1}, 'show_notification': False}
+
 
 def read_properties(path: Path) -> dict[str, str]:
     properties: dict[str, str] = {}
@@ -36,7 +117,11 @@ def integer_constant(source: str, name: str) -> int | None:
 def recipe_catalog_fingerprint() -> tuple[int, str]:
     digest = hashlib.sha256()
     recipes = sorted(RECIPE_ROOT.rglob("*.json"), key=lambda path: path.relative_to(RECIPE_ROOT).as_posix())
-    for path in recipes:
+    frozen = [
+        path for path in recipes
+        if path.relative_to(RECIPE_ROOT).as_posix() not in APPROVED_ADDITIVE_RECIPES
+    ]
+    for path in frozen:
         relative_path = path.relative_to(RECIPE_ROOT).as_posix()
         canonical_json = json.dumps(
             json.loads(path.read_text(encoding="utf-8")),
@@ -48,7 +133,7 @@ def recipe_catalog_fingerprint() -> tuple[int, str]:
         digest.update(b"\0")
         digest.update(canonical_json.encode("utf-8"))
         digest.update(b"\0")
-    return len(recipes), digest.hexdigest().upper()
+    return len(frozen), digest.hexdigest().upper()
 
 
 def main() -> int:
@@ -72,7 +157,7 @@ def main() -> int:
         )
 
     schema_source = (
-        JAVA_ROOT / "platform/neoforge/mobfarm/MobFarmTargetReloadListener.java"
+        JAVA_ROOT / "feature/mobfarm/adapters/minecraft/MobFarmTargetReloadListener.java"
     ).read_text(encoding="utf-8")
     actual_schema = integer_constant(schema_source, "SCHEMA_VERSION")
     if actual_schema != contract["mob_farm_target_schema_version"]:
@@ -97,6 +182,13 @@ def main() -> int:
     for relative_path in contract["retired_machine_classes"]:
         if (JAVA_ROOT / relative_path).exists():
             errors.append(f"retired farm machine restored: {relative_path}")
+
+    for recipe_id, expected in APPROVED_ADDITIVE_RECIPES.items():
+        path = RECIPE_ROOT / recipe_id
+        if not path.is_file():
+            errors.append(f"missing explicitly approved additive recipe: {recipe_id}")
+        elif json.loads(path.read_text(encoding="utf-8")) != expected:
+            errors.append(f"additive recipe changed without review: {recipe_id}")
 
     recipe_count, recipe_fingerprint = recipe_catalog_fingerprint()
     if recipe_count != contract["recipe_catalog_count"]:
@@ -141,7 +233,8 @@ def main() -> int:
         "Release contracts valid: "
         f"{len(contract['payload_ids'])} payload IDs, "
         f"{sum(map(len, contract['persistent_nbt_keys'].values()))} NBT keys, "
-        f"{recipe_count} recipes, schema {actual_schema}, network {actual_registration}."
+        f"{recipe_count} frozen recipes +{len(APPROVED_ADDITIVE_RECIPES)} audited additive, "
+        f"schema {actual_schema}, network {actual_registration}."
     )
     return 0
 

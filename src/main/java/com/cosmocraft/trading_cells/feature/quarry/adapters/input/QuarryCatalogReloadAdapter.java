@@ -21,6 +21,8 @@ public final class QuarryCatalogReloadAdapter {
     @SubscribeEvent
     public static void onAddReloadListeners(AddServerReloadListenersEvent event) {
         event.addListener(LISTENER_ID, new QuarryMaterialReloadListener());
+        event.addListener(Identifier.fromNamespaceAndPath(TradingCells.MOD_ID, "quarry_biomes"),
+                new QuarryBiomeProfileReloadListener());
     }
 
     @SubscribeEvent

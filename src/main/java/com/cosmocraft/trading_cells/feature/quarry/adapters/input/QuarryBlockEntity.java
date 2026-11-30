@@ -4,7 +4,7 @@ import com.cosmocraft.trading_cells.feature.captures.adapters.api.CapturedMobSta
 import com.cosmocraft.trading_cells.feature.captures.domain.model.CapturedMobKind;
 import com.cosmocraft.trading_cells.feature.quarry.application.port.input.QuarryUseCase;
 import com.cosmocraft.trading_cells.feature.quarry.domain.model.QuarryKind;
-import com.cosmocraft.trading_cells.platform.neoforge.bootstrap.FeatureComposition;
+import com.cosmocraft.trading_cells.feature.quarry.adapters.bootstrap.QuarryComposition;
 import com.cosmocraft.trading_cells.platform.neoforge.machine.OrderedOutputInserter;
 import com.cosmocraft.trading_cells.platform.neoforge.machine.PortableMachineBlockEntity;
 import com.cosmocraft.trading_cells.platform.neoforge.machine.MachineInventoryDiagnostics;
@@ -50,7 +50,9 @@ public abstract class QuarryBlockEntity extends PortableMachineBlockEntity imple
     public static final int FIRST_OUTPUT_SLOT = 3;
     public static final int OUTPUT_SLOT_COUNT = 27;
     public static final int SPEED_SLOT = FIRST_OUTPUT_SLOT + OUTPUT_SLOT_COUNT;
-    public static final int CONTAINER_SIZE = SPEED_SLOT + 1;
+    // Appended: preserve all 31 existing slot indexes in saved quarry inventories.
+    public static final int BIOME_ESSENCE_SLOT = SPEED_SLOT + 1;
+    public static final int CONTAINER_SIZE = BIOME_ESSENCE_SLOT + 1;
     public static final int QUARRY_DATA_VERSION = 1;
 
     private static final String DATA_VERSION_TAG = "QuarryDataVersion";
@@ -63,14 +65,16 @@ public abstract class QuarryBlockEntity extends PortableMachineBlockEntity imple
     private static final String PENDING_SLOT_PREFIX = "PendingResult";
     private static final String PENDING_MATERIAL_TAG = "PendingMaterial";
     private static final String PENDING_PREVIEW_TAG = "PendingPreview";
-    private static final int[] INPUT_SLOTS = {WORKER_SLOT, PICKAXE_SLOT, UPGRADE_SLOT, SPEED_SLOT};
+    private static final int[] INPUT_SLOTS = {WORKER_SLOT, PICKAXE_SLOT, UPGRADE_SLOT, SPEED_SLOT, BIOME_ESSENCE_SLOT};
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> BIOME_ESSENCES = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.ITEM,
+            Identifier.fromNamespaceAndPath("trading_cells", "biome_essences"));
     private static final int[] OUTPUT_SLOTS = IntStream.range(FIRST_OUTPUT_SLOT, SPEED_SLOT).toArray();
     private static final int[] NO_SLOTS = new int[0];
     private static final String NITWIT_PROFESSION = "minecraft:nitwit";
 
-    private final QuarryKind kind;
     private final NonNullList<ItemStack> items = NonNullList.withSize(CONTAINER_SIZE, ItemStack.EMPTY);
-    private final QuarryUseCase quarryService = FeatureComposition.quarry();
+    private final QuarryUseCase quarryService = QuarryComposition.quarry();
     private final MachineActivityController activity = new MachineActivityController();
     private int cycleTicks;
     private int cycleDurationTicks = quarryService.durationTicks(0.0D, 0);
@@ -90,6 +94,8 @@ public abstract class QuarryBlockEntity extends PortableMachineBlockEntity imple
     private ItemStack cachedCatalogUpgrade = ItemStack.EMPTY;
     private boolean cachedCatalogDeepMining;
     private int cachedCatalogRevision = -1;
+    private @Nullable Identifier cachedCatalogDimension;
+    private @Nullable Identifier cachedCatalogBiome;
     private ItemStack cachedWorker = ItemStack.EMPTY;
     private boolean cachedWorkerValid;
     private boolean workerCacheInitialized;
@@ -119,7 +125,7 @@ public abstract class QuarryBlockEntity extends PortableMachineBlockEntity imple
         public void set(int index, int value) {
             if (index == 0) {
                 cycleTicks = Math.clamp(value, 0, Math.max(0, cycleDurationTicks - 1));
-            } else if (index == 3 && kind == QuarryKind.VILLAGER) {
+            } else if (index == 3) {
                 setDeepMining(value != 0);
             }
         }
@@ -133,15 +139,9 @@ public abstract class QuarryBlockEntity extends PortableMachineBlockEntity imple
     protected QuarryBlockEntity(
             BlockEntityType<?> type,
             BlockPos pos,
-            BlockState state,
-            QuarryKind kind
+            BlockState state
     ) {
         super(type, pos, state);
-        this.kind = kind;
-    }
-
-    public QuarryKind kind() {
-        return kind;
     }
 
     public ContainerData dataAccess() {
@@ -200,7 +200,12 @@ public abstract class QuarryBlockEntity extends PortableMachineBlockEntity imple
         ItemStack pickaxe = items.get(PICKAXE_SLOT);
         ItemStack upgrade = items.get(UPGRADE_SLOT);
         int revision = QuarryMaterialCatalog.revision();
+        Identifier dimension = level == null ? null : level.dimension().identifier();
+        Identifier biome = level == null ? null : level.getBiome(worldPosition).unwrapKey()
+                .map(key -> key.identifier()).orElse(null);
         if (cachedCatalog == null
+                || !java.util.Objects.equals(cachedCatalogDimension, dimension)
+                || !java.util.Objects.equals(cachedCatalogBiome, biome)
                 || cachedCatalogRevision != revision
                 || cachedCatalogDeepMining != deepMining
                 || !ItemStack.isSameItemSameComponents(cachedCatalogPickaxe, pickaxe)
@@ -209,12 +214,16 @@ public abstract class QuarryBlockEntity extends PortableMachineBlockEntity imple
                     ? 0
                     : QuarryEnchantments.fortuneLevel(pickaxe, level.registryAccess());
             cachedCatalog = QuarryMaterialCatalog.snapshot(
-                    kind,
+                    QuarryKind.OVERWORLD,
                     QuarryUpgradeItems.tier(upgrade),
                     pickaxe,
                     deepMining,
-                    fortuneLevel
+                    fortuneLevel,
+                    dimension,
+                    biome
             );
+            cachedCatalogDimension = dimension;
+            cachedCatalogBiome = biome;
             cachedCatalogPickaxe = pickaxe.copy();
             cachedCatalogUpgrade = upgrade.copy();
             cachedCatalogDeepMining = deepMining;
@@ -274,7 +283,7 @@ public abstract class QuarryBlockEntity extends PortableMachineBlockEntity imple
             return;
         }
         super.applyMachineConfiguration(schemaVersion, configuration);
-        setDeepMining(kind == QuarryKind.VILLAGER && configuration.getBooleanOr(DEEP_MINING_TAG, false));
+        setDeepMining(configuration.getBooleanOr(DEEP_MINING_TAG, false));
         activity.wake();
         markChangedAndSync();
     }
@@ -354,9 +363,7 @@ public abstract class QuarryBlockEntity extends PortableMachineBlockEntity imple
 
     @Override
     public @NonNull Component getDisplayName() {
-        return Component.translatable(kind == QuarryKind.VILLAGER
-                ? "container.trading_cells.quarry"
-                : "container.trading_cells.piglin_quarry");
+        return Component.translatable("container.trading_cells.quarry");
     }
 
     @Override
@@ -365,7 +372,7 @@ public abstract class QuarryBlockEntity extends PortableMachineBlockEntity imple
             @NonNull Inventory inventory,
             @NonNull Player player
     ) {
-        return new QuarryMenu(kind, containerId, inventory, this, dataAccess);
+        return new QuarryMenu(containerId, inventory, this, dataAccess);
     }
 
     @Override
@@ -453,7 +460,7 @@ public abstract class QuarryBlockEntity extends PortableMachineBlockEntity imple
             return;
         }
         ItemStack inserted = stack.copy();
-        int maximum = slot < FIRST_OUTPUT_SLOT || slot == SPEED_SLOT ? 1 : Math.min(64, inserted.getMaxStackSize());
+        int maximum = slot < FIRST_OUTPUT_SLOT || slot == SPEED_SLOT || slot == BIOME_ESSENCE_SLOT ? 1 : Math.min(64, inserted.getMaxStackSize());
         inserted.setCount(Math.min(maximum, inserted.getCount()));
         boolean pickaxeChanged = slot == PICKAXE_SLOT
                 && !ItemStack.isSameItemSameComponents(items.get(slot), inserted);
@@ -488,6 +495,8 @@ public abstract class QuarryBlockEntity extends PortableMachineBlockEntity imple
             case PICKAXE_SLOT -> QuarryPickaxeCatalog.isSupported(stack);
             case UPGRADE_SLOT -> QuarryUpgradeItems.isUpgrade(stack);
             case SPEED_SLOT -> com.cosmocraft.trading_cells.platform.neoforge.machine.MachineSpeedUpgrade.accepts(stack);
+            // Reserved for the future biome essence feature. It has no effect on production yet.
+            case BIOME_ESSENCE_SLOT -> stack.is(BIOME_ESSENCES);
             default -> false;
         };
     }
@@ -501,14 +510,14 @@ public abstract class QuarryBlockEntity extends PortableMachineBlockEntity imple
     @Override
     public int @NonNull [] getSlotsForFace(@NonNull Direction direction) {
         if (direction == Direction.DOWN) {
-            return OUTPUT_SLOTS;
+            return OUTPUT_SLOTS.clone();
         }
-        return direction.getAxis().isHorizontal() ? INPUT_SLOTS : NO_SLOTS;
+        return (direction.getAxis().isHorizontal() ? INPUT_SLOTS : NO_SLOTS).clone();
     }
 
     @Override
     public boolean canPlaceItemThroughFace(int slot, @NonNull ItemStack stack, @Nullable Direction direction) {
-        return direction != Direction.DOWN && (slot < FIRST_OUTPUT_SLOT || slot == SPEED_SLOT) && canPlaceItem(slot, stack);
+        return direction != Direction.DOWN && (slot < FIRST_OUTPUT_SLOT || slot == SPEED_SLOT || slot == BIOME_ESSENCE_SLOT) && canPlaceItem(slot, stack);
     }
 
     @Override
@@ -517,7 +526,7 @@ public abstract class QuarryBlockEntity extends PortableMachineBlockEntity imple
     }
 
     public boolean toggleDeepMining(Player player) {
-        if (kind != QuarryKind.VILLAGER || !stillValid(player) || !deepMiningAvailable()) {
+        if (!stillValid(player) || !deepMiningAvailable()) {
             return false;
         }
         setDeepMining(!deepMining);
@@ -630,16 +639,10 @@ public abstract class QuarryBlockEntity extends PortableMachineBlockEntity imple
         return slot >= FIRST_OUTPUT_SLOT && slot < SPEED_SLOT;
     }
 
-    public static boolean isValidWorker(QuarryKind kind, ItemStack stack) {
-        CapturedMobKind capturedKind = kind == QuarryKind.VILLAGER
-                ? CapturedMobKind.VILLAGER
-                : CapturedMobKind.PIGLIN;
-        if (!CapturedMobStackAdapter.isFilledCapturer(capturedKind, stack)
-                || CapturedMobStackAdapter.isBaby(capturedKind, stack)) {
+    public static boolean isValidWorkerInput(ItemStack stack) {
+        if (!CapturedMobStackAdapter.isFilledCapturer(CapturedMobKind.VILLAGER, stack)
+                || CapturedMobStackAdapter.isBaby(CapturedMobKind.VILLAGER, stack)) {
             return false;
-        }
-        if (kind == QuarryKind.PIGLIN) {
-            return true;
         }
         CompoundTag data = CapturedMobStackAdapter.copyData(CapturedMobKind.VILLAGER, stack);
         String profession = data == null
@@ -653,7 +656,7 @@ public abstract class QuarryBlockEntity extends PortableMachineBlockEntity imple
     private boolean isValidWorker(ItemStack stack) {
         if (!workerCacheInitialized || !ItemStack.isSameItemSameComponents(cachedWorker, stack)) {
             cachedWorker = stack.copy();
-            cachedWorkerValid = isValidWorker(kind, stack);
+            cachedWorkerValid = isValidWorkerInput(stack);
             workerCacheInitialized = true;
         }
         return cachedWorkerValid;
@@ -751,12 +754,11 @@ public abstract class QuarryBlockEntity extends PortableMachineBlockEntity imple
     }
 
     private boolean deepMiningAvailable() {
-        return kind == QuarryKind.VILLAGER
-                && QuarryUpgradeItems.tier(items.get(UPGRADE_SLOT)).supportsDeepMining();
+        return QuarryUpgradeItems.tier(items.get(UPGRADE_SLOT)).supportsDeepMining();
     }
 
     private void setDeepMining(boolean enabled) {
-        boolean nextValue = kind == QuarryKind.VILLAGER && enabled && deepMiningAvailable();
+        boolean nextValue = enabled && deepMiningAvailable();
         if (deepMining == nextValue) {
             return;
         }
@@ -869,7 +871,8 @@ public abstract class QuarryBlockEntity extends PortableMachineBlockEntity imple
         if (materialId == null) {
             return ItemStack.EMPTY;
         }
-        return QuarryMaterialCatalog.definitions(kind).stream()
+        return java.util.Arrays.stream(QuarryKind.values())
+                .flatMap(source -> QuarryMaterialCatalog.definitions(source).stream())
                 .filter(definition -> definition.id().toString().equals(materialId))
                 .findFirst()
                 .map(definition -> preview(definition, useDeepVariant))
@@ -887,6 +890,8 @@ public abstract class QuarryBlockEntity extends PortableMachineBlockEntity imple
         cachedCatalogPickaxe = ItemStack.EMPTY;
         cachedCatalogUpgrade = ItemStack.EMPTY;
         cachedCatalogRevision = -1;
+        cachedCatalogDimension = null;
+        cachedCatalogBiome = null;
     }
 
     private void invalidateWorker() {

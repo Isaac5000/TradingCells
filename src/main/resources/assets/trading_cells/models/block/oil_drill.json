@@ -1,0 +1,404 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trading_cells:block/oil/drill_side",
+    "steel": "trading_cells:block/oil/drill_side",
+    "motor": "trading_cells:block/oil/drill_top",
+    "cutting": "trading_cells:block/oil/drill_bottom",
+    "console": "trading_cells:block/oil/drill_front",
+    "oil": "trading_cells:block/oil/drill_oil",
+    "port": "trading_cells:block/oil/drill_port"
+  },
+  "elements": [
+    {
+      "name": "left base rail",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        3,
+        2,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#steel",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "north": {
+          "texture": "#steel",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#steel",
+          "cullface": "south"
+        }
+      }
+    },
+    {
+      "name": "right base rail",
+      "from": [
+        13,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        2,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#steel"
+        },
+        "east": {
+          "texture": "#steel",
+          "cullface": "east"
+        },
+        "down": {
+          "texture": "#steel",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "north": {
+          "texture": "#steel",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#steel",
+          "cullface": "south"
+        }
+      }
+    },
+    {
+      "name": "front base rail",
+      "from": [
+        3,
+        0,
+        0
+      ],
+      "to": [
+        13,
+        2,
+        3
+      ],
+      "faces": {
+        "down": {
+          "texture": "#steel",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "north": {
+          "texture": "#steel",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "rear base rail",
+      "from": [
+        3,
+        0,
+        13
+      ],
+      "to": [
+        13,
+        2,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#steel",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "north": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel",
+          "cullface": "south"
+        }
+      }
+    },
+    {
+      "name": "left bearing",
+      "from": [
+        3,
+        2,
+        4
+      ],
+      "to": [
+        4,
+        5,
+        12
+      ],
+      "faces": {
+        "west": {
+          "texture": "#motor"
+        },
+        "east": {
+          "texture": "#motor"
+        },
+        "down": {
+          "texture": "#motor"
+        },
+        "up": {
+          "texture": "#motor"
+        },
+        "north": {
+          "texture": "#motor"
+        },
+        "south": {
+          "texture": "#motor"
+        }
+      }
+    },
+    {
+      "name": "right bearing",
+      "from": [
+        12,
+        2,
+        4
+      ],
+      "to": [
+        13,
+        5,
+        12
+      ],
+      "faces": {
+        "west": {
+          "texture": "#motor"
+        },
+        "east": {
+          "texture": "#motor"
+        },
+        "down": {
+          "texture": "#motor"
+        },
+        "up": {
+          "texture": "#motor"
+        },
+        "north": {
+          "texture": "#motor"
+        },
+        "south": {
+          "texture": "#motor"
+        }
+      }
+    },
+    {
+      "name": "front bearing",
+      "from": [
+        4,
+        2,
+        3
+      ],
+      "to": [
+        12,
+        5,
+        4
+      ],
+      "faces": {
+        "west": {
+          "texture": "#cutting"
+        },
+        "east": {
+          "texture": "#cutting"
+        },
+        "down": {
+          "texture": "#cutting"
+        },
+        "up": {
+          "texture": "#cutting"
+        },
+        "south": {
+          "texture": "#cutting"
+        }
+      }
+    },
+    {
+      "name": "rear bearing",
+      "from": [
+        4,
+        2,
+        12
+      ],
+      "to": [
+        12,
+        5,
+        13
+      ],
+      "faces": {
+        "west": {
+          "texture": "#cutting"
+        },
+        "east": {
+          "texture": "#cutting"
+        },
+        "down": {
+          "texture": "#cutting"
+        },
+        "up": {
+          "texture": "#cutting"
+        },
+        "north": {
+          "texture": "#cutting"
+        },
+        "south": {
+          "texture": "#cutting"
+        }
+      }
+    },
+    {
+      "name": "control pedestal",
+      "from": [
+        4,
+        2,
+        1
+      ],
+      "to": [
+        12,
+        9,
+        3
+      ],
+      "faces": {
+        "west": {
+          "texture": "#steel"
+        },
+        "east": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "north": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "control panel",
+      "from": [
+        5,
+        4,
+        0
+      ],
+      "to": [
+        11,
+        8,
+        1
+      ],
+      "faces": {
+        "west": {
+          "texture": "#steel"
+        },
+        "east": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "north": {
+          "texture": "#console",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "name": "left oil conduit",
+      "from": [
+        3,
+        2,
+        13
+      ],
+      "to": [
+        6,
+        4,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#oil"
+        },
+        "east": {
+          "texture": "#oil"
+        },
+        "up": {
+          "texture": "#oil"
+        },
+        "north": {
+          "texture": "#oil"
+        },
+        "south": {
+          "texture": "#oil",
+          "cullface": "south"
+        }
+      }
+    },
+    {
+      "name": "right oil conduit",
+      "from": [
+        10,
+        2,
+        13
+      ],
+      "to": [
+        13,
+        4,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#oil"
+        },
+        "east": {
+          "texture": "#oil"
+        },
+        "up": {
+          "texture": "#oil"
+        },
+        "north": {
+          "texture": "#oil"
+        },
+        "south": {
+          "texture": "#oil",
+          "cullface": "south"
+        }
+      }
+    }
+  ]
+}

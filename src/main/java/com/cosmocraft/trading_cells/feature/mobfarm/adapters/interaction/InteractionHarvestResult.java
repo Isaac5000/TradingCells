@@ -9,6 +9,16 @@ public record InteractionHarvestResult(ItemStack remainder, List<ItemStack> prod
         remainder = remainder.copy();
         products = products.stream().map(ItemStack::copy).toList();
     }
+    @Override
+    public ItemStack remainder() {
+        return remainder.copy();
+    }
+
+    @Override
+    public List<ItemStack> products() {
+        return products.stream().map(ItemStack::copy).toList();
+    }
+
     public static InteractionHarvestResult rejected(Status status) {
         return new InteractionHarvestResult(ItemStack.EMPTY, List.of(), status);
     }

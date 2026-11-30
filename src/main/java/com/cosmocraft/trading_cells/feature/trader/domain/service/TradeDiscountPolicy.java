@@ -16,6 +16,33 @@ public final class TradeDiscountPolicy {
     private TradeDiscountPolicy() {
     }
 
+    /** The shared career layer is one reduction per level above novice. */
+    public static int careerReduction(int level) {
+        return Math.max(0, level - 1);
+    }
+
+    /** Shared non-player-specific layers; raw cure data remains available for cache comparison. */
+    public record CommonDiscounts(int careerReduction, int rawCureDiscount) {
+        public int cureReduction() {
+            return Math.max(0, rawCureDiscount);
+        }
+
+        public int temporaryReduction(boolean applies) {
+            return applies ? TEMPORARY_DISCOUNT_PER_OFFER : 0;
+        }
+
+        /** Automation caps the reduction at a final base price of at least one. */
+        public int automaticReduction(int baseCost, boolean temporaryApplies) {
+            long total = (long) careerReduction + cureReduction() + temporaryReduction(temporaryApplies);
+            int discount = (int) Math.clamp(total, 0L, Integer.MAX_VALUE);
+            return Math.clamp(discount, 0, baseCost - 1);
+        }
+    }
+
+    public static CommonDiscounts commonDiscounts(int level, int rawCureDiscount) {
+        return new CommonDiscounts(careerReduction(level), rawCureDiscount);
+    }
+
     public static long renewedExpiry(long gameTime) {
         if (gameTime >= Long.MAX_VALUE - TEMPORARY_DISCOUNT_TICKS) {
             return Long.MAX_VALUE;
@@ -43,6 +70,13 @@ public final class TradeDiscountPolicy {
             List<ActiveDiscount<T>> discounts,
             long gameTime
     ) {
+        if (discounts.isEmpty()) {
+            return List.of();
+        }
+        if (discounts.size() == 1) {
+            ActiveDiscount<T> discount = discounts.getFirst();
+            return discount.expiresAt() > gameTime ? List.of(discount) : List.of();
+        }
         Map<T, Long> latestExpiryByOffer = new LinkedHashMap<>();
         for (ActiveDiscount<T> discount : discounts) {
             if (discount.expiresAt() > gameTime) {

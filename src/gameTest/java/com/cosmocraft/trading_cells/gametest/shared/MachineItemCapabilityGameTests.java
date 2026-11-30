@@ -97,6 +97,17 @@ public final class MachineItemCapabilityGameTests {
             for (Direction side : Direction.values()) {
                 var handler = helper.requireCapability(Capabilities.Item.BLOCK, pos, side);
                 int[] slots = container.getSlotsForFace(side);
+                if (slots.length > 0) {
+                    int[] expected = slots.clone();
+                    int[] exposed = container.getSlotsForFace(side);
+                    try {
+                        exposed[0] = -1;
+                        helper.assertTrue(java.util.Arrays.equals(expected, container.getSlotsForFace(side)),
+                                registered.getId() + " protects sided slot mappings on " + side);
+                    } finally {
+                        exposed[0] = expected[0];
+                    }
+                }
                 helper.assertTrue(handler.size() >= slots.length && handler.size() <= container.getContainerSize(),
                         registered.getId() + " retains sided slots without duplicates " + side);
                 for (int index = 0; index < slots.length; index++) {

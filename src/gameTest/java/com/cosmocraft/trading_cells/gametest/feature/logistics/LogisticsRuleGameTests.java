@@ -27,9 +27,45 @@ public final class LogisticsRuleGameTests {
         return List.of(new GameTestCase("logistics_advanced_rule_roundtrip", 20, LogisticsRuleGameTests::roundtrip),
                 new GameTestCase("logistics_bounded_channel_search", 100, LogisticsRuleGameTests::channels),
                 new GameTestCase("logistics_saved_channel_completion", 100, LogisticsRuleGameTests::savedChannels),
+                new GameTestCase("logistics_route_search_revision_leases", 160, LogisticsRuleGameTests::searchLeases),
                 new GameTestCase("logistics_target_and_channel_replacement", 200, LogisticsRuleGameTests::targetRoute),
                 new GameTestCase("logistics_target_marker_inventory_only", 20, LogisticsRuleGameTests::marker),
                 new GameTestCase("logistics_target_marker_experience_storage", 20, LogisticsRuleGameTests::experienceMarker));
+    }
+
+    private static void searchLeases(GameTestHelper helper) {
+        var pipe = line(helper, PipeKind.UNIVERSAL);
+        pipe.setUpgradeTier(Direction.NORTH, PipeUpgradeTier.ULTIMATE);
+        var manager = network(helper);
+        var old = manager.searchChannels(pipe.getBlockPos(), LogisticsResourceType.ITEM, "lease");
+        var active = manager.searchChannels(pipe.getBlockPos(), LogisticsResourceType.ITEM, "lease");
+        var settings = pipe.face(Direction.NORTH).copy();
+        settings.setMode(PipeSideMode.NONE, true);
+        settings.setProfile(LogisticsResourceType.ITEM,
+                new PipeResourceProfile(false, "lease/old", List.of(), PipeResourceProfile.FilterMode.OFF));
+        pipe.applyFaceConfiguration(Direction.NORTH, settings);
+        helper.startSequence().thenWaitUntil(() -> {
+            manager.advanceChannelSearch(old);
+            manager.advanceChannelSearch(active);
+            helper.assertTrue(old.complete() && active.complete(), "Both searches complete on a shared route");
+        }).thenExecute(() -> {
+            helper.assertValueEqual(active.results(), List.of("lease/old"), "Original channel");
+            var updated = pipe.face(Direction.NORTH).copy();
+            updated.setProfile(LogisticsResourceType.ITEM,
+                    new PipeResourceProfile(false, "lease/new", List.of(), PipeResourceProfile.FilterMode.OFF));
+            long revision = manager.topologyRevision();
+            pipe.applyFaceConfiguration(Direction.NORTH, updated);
+            helper.assertTrue(manager.topologyRevision() != revision, "Reconfiguration invalidates the route");
+            manager.advanceChannelSearch(active);
+            manager.closeChannelSearch(old);
+        }).thenWaitUntil(() -> {
+            manager.advanceChannelSearch(active);
+            helper.assertTrue(active.complete(), "Closing an old lease cannot remove its replacement");
+        }).thenExecute(() -> {
+            helper.assertValueEqual(active.results(), List.of("lease/new"), "Search uses current revision");
+            helper.assertTrue(old.results().isEmpty(), "Closed search cannot retain stale suggestions");
+            manager.closeChannelSearch(active);
+        }).thenSucceed();
     }
 
     private static void savedChannels(GameTestHelper helper) {

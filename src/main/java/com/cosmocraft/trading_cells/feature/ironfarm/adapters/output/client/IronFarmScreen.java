@@ -99,7 +99,7 @@ public final class IronFarmScreen extends MachineContainerScreen<IronFarmMenu> {
         MachineScreenLayout.drawProgressFrame(graphics, x + PROGRESS_FRAME_X, y + PROGRESS_FRAME_Y, THEME);
         drawEfficiencyInfo(graphics, x + MachineScreenLayout.machineX(88), y + 98);
 
-        int progress = Math.min(PROGRESS_WIDTH, menu.cycleTicks() * PROGRESS_WIDTH / menu.maxCycleTicks());
+        int progress = MachineScreenUtil.scaledProgress(menu.cycleTicks(), menu.maxCycleTicks(), PROGRESS_WIDTH);
         if (progress > 0) {
             graphics.fill(
                     x + PROGRESS_X,

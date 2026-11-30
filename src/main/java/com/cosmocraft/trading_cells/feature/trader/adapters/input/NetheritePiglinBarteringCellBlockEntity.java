@@ -6,7 +6,7 @@ import com.cosmocraft.trading_cells.feature.trader.adapters.minecraft.EnhancedPi
 import com.cosmocraft.trading_cells.feature.trader.adapters.output.TraderRegistrationAdapter;
 import com.cosmocraft.trading_cells.feature.trader.application.port.input.PiglinBarterUseCase;
 import com.cosmocraft.trading_cells.feature.trader.domain.model.PiglinBarterCycle;
-import com.cosmocraft.trading_cells.platform.neoforge.bootstrap.FeatureComposition;
+import com.cosmocraft.trading_cells.feature.trader.adapters.bootstrap.TraderComposition;
 import com.cosmocraft.trading_cells.platform.neoforge.machine.OrderedOutputInserter;
 import com.cosmocraft.trading_cells.platform.neoforge.machine.PortableMachineBlockEntity;
 import com.cosmocraft.trading_cells.platform.neoforge.machine.MachineInventoryDiagnostics;
@@ -64,7 +64,7 @@ public final class NetheritePiglinBarteringCellBlockEntity extends PortableMachi
     private static final int[] OUTPUT_SLOTS = IntStream.range(FIRST_OUTPUT_SLOT, CONTAINER_SIZE).toArray();
     private static final int[] NO_SLOTS = new int[0];
 
-    private final PiglinBarterUseCase barterService = FeatureComposition.piglinBarter();
+    private final PiglinBarterUseCase barterService = TraderComposition.piglinBarter();
     private final NonNullList<ItemStack> items = NonNullList.withSize(CONTAINER_SIZE, ItemStack.EMPTY);
     private final MachineActivityController activity = new MachineActivityController();
     private ItemStack pendingReward = ItemStack.EMPTY;
@@ -475,10 +475,10 @@ public final class NetheritePiglinBarteringCellBlockEntity extends PortableMachi
     @Override
     public int @NonNull [] getSlotsForFace(@NonNull Direction direction) {
         if (direction == Direction.DOWN) {
-            return OUTPUT_SLOTS;
+            return OUTPUT_SLOTS.clone();
         }
         if (direction == Direction.UP || direction.getAxis().isHorizontal()) {
-            return INPUT_SLOTS;
+            return INPUT_SLOTS.clone();
         }
         return NO_SLOTS;
     }

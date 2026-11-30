@@ -1,0 +1,55 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "glass": "trading_cells:block/electronics/assembler_glass",
+    "particle": "trading_cells:block/electronics/material/asm_graphite"
+  },
+  "elements": [
+    {
+      "name": "inspection glass",
+      "from": [
+        2,
+        4,
+        1
+      ],
+      "to": [
+        14,
+        13,
+        2
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "texture": "#glass",
+          "uv": [
+            0,
+            0,
+            12,
+            9
+          ]
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    }
+  }
+}

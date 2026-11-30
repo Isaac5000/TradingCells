@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "#trading_cells:electronics/circuit_board",
+    "#trading_cells:electronics/logic_microchip",
+    "#trading_cells:electronics/electromagnetic_coil",
+    "#trading_cells:electronics/microcapacitor",
+    "#trading_cells:electronics/memory_crystal",
+    "#trading_cells:electronics/analog_microchip",
+    "#trading_cells:electronics/power_semiconductor",
+    "#trading_cells:electronics/oscillator_crystal",
+    "#trading_cells:electronics/optical_lens"
+  ]
+}

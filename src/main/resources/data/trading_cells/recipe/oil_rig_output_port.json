@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ICI",
+    " B ",
+    "ICI"
+  ],
+  "key": {
+    "I": "trading_cells:iron_plate",
+    "C": "trading_cells:copper_plate",
+    "B": "minecraft:bucket"
+  },
+  "result": {
+    "id": "trading_cells:oil_rig_output_port",
+    "count": 1
+  },
+  "show_notification": false
+}

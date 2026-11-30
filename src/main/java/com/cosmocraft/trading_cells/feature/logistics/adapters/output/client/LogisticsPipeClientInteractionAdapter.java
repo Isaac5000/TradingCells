@@ -2,8 +2,6 @@ package com.cosmocraft.trading_cells.feature.logistics.adapters.output.client;
 
 import com.cosmocraft.trading_cells.feature.logistics.adapters.input.LogisticsPipeBlockEntity;
 import com.cosmocraft.trading_cells.feature.logistics.adapters.input.PipeWrenchItem;
-import com.cosmocraft.trading_cells.feature.logistics.adapters.input.PipeInteractionFace;
-import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionResult;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 

@@ -72,9 +72,13 @@ public final class FarmerMenu extends AbstractContainerMenu {
             ));
         }
         addSlot(new com.cosmocraft.trading_cells.platform.neoforge.menu.MachineSpeedUpgradeSlot(
-                container, FarmerBlockEntity.SPEED_SLOT, 17, 142));
+                container, FarmerBlockEntity.SPEED_SLOT,
+                kind == FarmerKind.VILLAGER ? VillagerFarmerMenuLayout.SPEED_SLOT_X : PiglinFarmerMenuLayout.SPEED_SLOT_X,
+                kind == FarmerKind.VILLAGER ? VillagerFarmerMenuLayout.SPEED_SLOT_Y : PiglinFarmerMenuLayout.SPEED_SLOT_Y));
         addSlot(new com.cosmocraft.trading_cells.platform.neoforge.menu.MachineCapacityUpgradeSlot(
-                container, FarmerBlockEntity.CAPACITY_SLOT, 17, 177));
+                container, FarmerBlockEntity.CAPACITY_SLOT,
+                kind == FarmerKind.VILLAGER ? VillagerFarmerMenuLayout.CAPACITY_SLOT_X : PiglinFarmerMenuLayout.CAPACITY_SLOT_X,
+                kind == FarmerKind.VILLAGER ? VillagerFarmerMenuLayout.CAPACITY_SLOT_Y : PiglinFarmerMenuLayout.CAPACITY_SLOT_Y));
         addStandardInventorySlots(inventory, playerInventoryX(), playerInventoryY());
         for (Slot equipmentSlot : PlayerEquipmentSlots.create(
                 inventory,

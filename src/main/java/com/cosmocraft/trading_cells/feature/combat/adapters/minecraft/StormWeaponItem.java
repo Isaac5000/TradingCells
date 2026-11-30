@@ -1,11 +1,12 @@
 package com.cosmocraft.trading_cells.feature.combat.adapters.minecraft;
 
+import com.cosmocraft.trading_cells.feature.energy.adapters.api.StormChargeData;
+
 import java.util.List;
 import java.util.function.Predicate;
 import java.util.function.Consumer;
-import com.cosmocraft.trading_cells.feature.combat.domain.model.StormChargeRules;
+import com.cosmocraft.trading_cells.feature.energy.domain.model.StormChargeRules;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
@@ -32,14 +33,14 @@ public class StormWeaponItem extends ProjectileWeaponItem {
     private static final String START = "TradingCellsStormReloadStart";
     private static final String OWNER = "TradingCellsStormReloadOwner";
     public StormWeaponItem(Properties properties) {
-        super(properties.durability(StormChargeRules.CAPACITY).enchantable(14).component(DataComponents.TOOLTIP_DISPLAY,
+        super(properties.durability(StormChargeRules.LEGACY_CAPACITY).enchantable(14).component(DataComponents.TOOLTIP_DISPLAY,
                 TooltipDisplay.DEFAULT.withHidden(DataComponents.CHARGED_PROJECTILES, true)));
     }
     /** Required abstract bridge in NeoForge 26.2; gameplay uses the stack-sensitive overload. */
     @Deprecated
     @Override public Predicate<ItemStack> getAllSupportedProjectiles() { return getAllSupportedProjectiles(ItemStack.EMPTY); }
     @Override public Predicate<ItemStack> getAllSupportedProjectiles(ItemStack weapon) {
-        return stack -> StormChargeData.charge(stack) > 0;
+        return stack -> StormChargeData.charge(stack) >= StormChargeRules.FE_PER_USE;
     }
     @Override public Predicate<ItemStack> getSupportedHeldProjectiles(ItemStack weapon) {
         return getAllSupportedProjectiles(weapon);
@@ -71,12 +72,17 @@ public class StormWeaponItem extends ProjectileWeaponItem {
         return net.minecraft.util.Mth.hsvToRgb(remaining / 3F, 1, 1);
     }
     @Override public int getMaxDamage(ItemStack stack) {
-        int capacity = StormChargeData.capacity(battery(stack));
-        return capacity == 0 ? StormChargeRules.CAPACITY : capacity;
+        // Keep vanilla durability and Mending measured in 256 USABLE
+        // operations, never in the new 1024 raw FE units.
+        return StormChargeRules.LEGACY_CAPACITY;
     }
     @Override public int getDamage(ItemStack stack) {
         var cell = battery(stack);
-        return StormChargeData.capacity(cell) - StormChargeData.charge(cell);
+        int missingFE = StormChargeData.capacity(cell) - StormChargeData.charge(cell);
+        // Durability represents remaining USES instead of raw FE.
+        // One Minecraft Mending point restores four FE per durability
+        // point, keeping enchantment balance proportional to the upgrade.
+        return Math.ceilDiv(missingFE, StormChargeRules.FE_PER_USE);
     }
     @Override public boolean isDamaged(ItemStack stack) { return getDamage(stack) > 0; }
     // Vanilla Mending repairs this view; the installed capacitor remains the only source of charge.
@@ -84,7 +90,9 @@ public class StormWeaponItem extends ProjectileWeaponItem {
         var cell = battery(stack);
         if (cell.isEmpty()) { return; }
         int capacity = StormChargeData.capacity(cell);
-        StormChargeData.setCharge(cell, capacity - Math.clamp(damage, 0, capacity));
+        StormChargeData.setCharge(cell, capacity
+                - Math.clamp(damage, 0, StormChargeRules.LEGACY_CAPACITY)
+                * StormChargeRules.FE_PER_USE);
         setBattery(stack, cell);
     }
     @Override public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, @Nullable T entity,
@@ -95,10 +103,14 @@ public class StormWeaponItem extends ProjectileWeaponItem {
     public static boolean consumeCharge(ItemStack weapon, ServerLevel level) {
         ItemStack battery = battery(weapon);
         int charge = StormChargeData.charge(battery);
-        if (charge == 0) { return false; }
+        if (charge < StormChargeRules.FE_PER_USE) { return false; }
+        // Apply Unbreaking to an operation, THEN convert the resulting
+        // durability point into 4 FE. A canceled hit costs zero; normal
+        // hits pay the full 4 FE, never a random 1-3 FE fraction.
         int spent = weapon.has(DataComponents.UNBREAKABLE) ? 0 : Math.max(0,
-                EnchantmentHelper.processDurabilityChange(level, weapon, 1));
-        StormChargeData.setCharge(battery, charge - spent);
+                EnchantmentHelper.processDurabilityChange(level, weapon, 1))
+                * StormChargeRules.FE_PER_USE;
+        if (!StormChargeData.consumeFE(battery, spent)) { return false; }
         setBattery(weapon, battery);
         return true;
     }

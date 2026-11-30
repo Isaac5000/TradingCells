@@ -1,5 +1,6 @@
 package com.cosmocraft.trading_cells.feature.logistics.adapters.neoforge;
 
+import com.cosmocraft.trading_cells.feature.logistics.adapters.api.LogisticsFailureDiagnostics;
 import com.cosmocraft.trading_cells.feature.logistics.adapters.api.LogisticsResourceAdapter;
 import com.cosmocraft.trading_cells.feature.logistics.adapters.api.LogisticsResourceSnapshot;
 import com.cosmocraft.trading_cells.feature.logistics.domain.model.LogisticsResourceType;
@@ -18,7 +19,6 @@ import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 public final class EnergyLogisticsAdapter implements LogisticsResourceAdapter<EnergyHandler, Identifier> {
     private static final Identifier ADAPTER_ID = Identifier.fromNamespaceAndPath(TradingCells.MOD_ID, "energy");
@@ -65,6 +65,7 @@ public final class EnergyLogisticsAdapter implements LogisticsResourceAdapter<En
                     amount
             ));
         } catch (RuntimeException exception) {
+            LogisticsFailureDiagnostics.report(this, LogisticsFailureDiagnostics.Operation.ENERGY_READ, exception);
             return List.of();
         }
     }

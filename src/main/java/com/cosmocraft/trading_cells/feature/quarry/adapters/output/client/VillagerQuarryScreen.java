@@ -37,10 +37,16 @@ public final class VillagerQuarryScreen extends MachineContainerScreen<QuarryMen
     );
     private static final int FRAME_DARK = 0xFF34383B;
     private static final int FRAME_LIGHT = 0xFFAEB5B9;
-    private static final int[] INPUT_ROW_Y = {29, 64, 99, 134};
-    private static final int INPUT_ROW_X = 10;
-    private static final int INPUT_ROW_WIDTH = 103;
-    private static final int INPUT_ROW_HEIGHT = 32;
+    private static final int[] INPUT_ROW_Y = {
+            VillagerQuarryMenuLayout.inputRowY(0),
+            VillagerQuarryMenuLayout.inputRowY(1),
+            VillagerQuarryMenuLayout.inputRowY(2),
+            VillagerQuarryMenuLayout.inputRowY(3),
+            VillagerQuarryMenuLayout.inputRowY(4)
+    };
+    private static final int INPUT_ROW_X = VillagerQuarryMenuLayout.INPUT_ROW_X;
+    private static final int INPUT_ROW_WIDTH = VillagerQuarryMenuLayout.INPUT_ROW_WIDTH;
+    private static final int INPUT_ROW_HEIGHT = VillagerQuarryMenuLayout.INPUT_ROW_HEIGHT;
     private static final int OUTPUT_HEADER_X = 151;
     private static final int OUTPUT_HEADER_Y = 36;
     private static final int OUTPUT_HEADER_WIDTH = 162;
@@ -101,6 +107,7 @@ public final class VillagerQuarryScreen extends MachineContainerScreen<QuarryMen
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
         drawBackground(graphics);
+        drawCompactInputRows(graphics);
         drawInventorySlots(graphics);
         drawMachineSlots(graphics);
         drawProgress(graphics);
@@ -117,6 +124,12 @@ public final class VillagerQuarryScreen extends MachineContainerScreen<QuarryMen
         int contentMouseX = catalog.isOpen() ? OFFSCREEN_MOUSE_COORDINATE : mouseX;
         int contentMouseY = catalog.isOpen() ? OFFSCREEN_MOUSE_COORDINATE : mouseY;
         super.extractContents(graphics, contentMouseX, contentMouseY, partialTick);
+        if (!catalog.isOpen() && inside(mouseX, mouseY,
+                VillagerQuarryMenuLayout.BIOME_ESSENCE_SLOT_X,
+                VillagerQuarryMenuLayout.BIOME_ESSENCE_SLOT_Y, 16, 16)) {
+            graphics.setTooltipForNextFrame(font,
+                    Component.translatable("tooltip.trading_cells.quarry_biome_slot"), mouseX, mouseY);
+        }
         if (catalog.isOpen()) {
             graphics.nextStratum();
             catalog.draw(graphics, font, menu, leftPos, topPos, mouseX, mouseY, FRAME_DARK, FRAME_LIGHT);
@@ -175,13 +188,32 @@ public final class VillagerQuarryScreen extends MachineContainerScreen<QuarryMen
         drawSlot(graphics, VillagerQuarryMenuLayout.EQUIPMENT_X, VillagerQuarryMenuLayout.EQUIPMENT_OFFHAND_Y);
     }
 
+    private void drawCompactInputRows(GuiGraphicsExtractor graphics) {
+        int x = leftPos + INPUT_ROW_X;
+        int y = topPos + INPUT_ROW_Y[0];
+        graphics.fill(x - 1, y - 1, x + INPUT_ROW_WIDTH + 1,
+                topPos + INPUT_ROW_Y[4] + INPUT_ROW_HEIGHT + 1, 0xFF343D41);
+        for (int rowY : INPUT_ROW_Y) {
+            int top = topPos + rowY;
+            graphics.fill(x, top, x + INPUT_ROW_WIDTH, top + INPUT_ROW_HEIGHT, 0xFF566166);
+            graphics.fill(x + 1, top + 1, x + INPUT_ROW_WIDTH - 1,
+                    top + INPUT_ROW_HEIGHT - 1, 0xFF343D41);
+        }
+    }
+
     private void drawMachineSlots(GuiGraphicsExtractor graphics) {
-        drawSlot(graphics, 17, 142);
+        drawSlot(graphics, VillagerQuarryMenuLayout.SPEED_SLOT_X, VillagerQuarryMenuLayout.SPEED_SLOT_Y);
         com.cosmocraft.trading_cells.platform.neoforge.client.screen.MachineSlotGhosts.upgrade(
                 graphics, menu.getSlot(QuarryBlockEntity.SPEED_SLOT), leftPos, topPos, false);
         drawSlot(graphics, VillagerQuarryMenuLayout.WORKER_SLOT_X, VillagerQuarryMenuLayout.WORKER_SLOT_Y);
         drawSlot(graphics, VillagerQuarryMenuLayout.PICKAXE_SLOT_X, VillagerQuarryMenuLayout.PICKAXE_SLOT_Y);
         drawSlot(graphics, VillagerQuarryMenuLayout.UPGRADE_SLOT_X, VillagerQuarryMenuLayout.UPGRADE_SLOT_Y);
+        drawSlot(graphics, VillagerQuarryMenuLayout.BIOME_ESSENCE_SLOT_X, VillagerQuarryMenuLayout.BIOME_ESSENCE_SLOT_Y);
+        if (!menu.getSlot(QuarryBlockEntity.BIOME_ESSENCE_SLOT).hasItem()) {
+            drawGhostItem(graphics, new ItemStack(Items.AMETHYST_SHARD),
+                    VillagerQuarryMenuLayout.BIOME_ESSENCE_SLOT_X,
+                    VillagerQuarryMenuLayout.BIOME_ESSENCE_SLOT_Y);
+        }
         if (!menu.getSlot(QuarryBlockEntity.WORKER_SLOT).hasItem()) {
             drawEmptySprite(graphics, VillagerQuarryMenuLayout.WORKER_SLOT_X,
                     VillagerQuarryMenuLayout.WORKER_SLOT_Y, MachineSlotSprites.VILLAGER_HEAD);
@@ -251,10 +283,11 @@ public final class VillagerQuarryScreen extends MachineContainerScreen<QuarryMen
         FittedTextRenderer.centered(graphics, font, Component.translatable("gui.trading_cells.outputs"),
                 OUTPUT_HEADER_X, OUTPUT_HEADER_X + OUTPUT_HEADER_WIDTH,
                 OUTPUT_HEADER_Y, OUTPUT_LABEL_HEIGHT, TEXT_DARK, false);
-        drawInputLabel(graphics, "gui.trading_cells.input.villager", INPUT_ROW_Y[0]);
-        drawInputLabel(graphics, "gui.trading_cells.input.pickaxe", INPUT_ROW_Y[1]);
-        drawInputLabel(graphics, "gui.trading_cells.input.upgrade", INPUT_ROW_Y[2]);
-        drawInputLabel(graphics, "gui.trading_cells.interaction.speed", INPUT_ROW_Y[3]);
+        drawInputLabel(graphics, "gui.trading_cells.input.pickaxe", INPUT_ROW_Y[0]);
+        drawInputLabel(graphics, "gui.trading_cells.input.villager", INPUT_ROW_Y[1]);
+        drawInputLabel(graphics, "gui.trading_cells.input.biome_essence", INPUT_ROW_Y[2]);
+        drawInputLabel(graphics, "gui.trading_cells.input.upgrade", INPUT_ROW_Y[3]);
+        drawInputLabel(graphics, "gui.trading_cells.interaction.speed", INPUT_ROW_Y[4]);
     }
 
     private void drawInputLabel(GuiGraphicsExtractor graphics, String key, int rowY) {

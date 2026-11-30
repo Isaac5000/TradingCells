@@ -2,6 +2,7 @@ package com.cosmocraft.trading_cells.gametest.feature.logistics;
 
 import com.cosmocraft.trading_cells.feature.logistics.adapters.input.PipeTargetSelectorItem;
 import com.cosmocraft.trading_cells.feature.logistics.adapters.output.LogisticsRegistrationAdapter;
+import com.cosmocraft.trading_cells.feature.logistics.domain.model.LogisticsResourceType;
 import com.cosmocraft.trading_cells.feature.logistics.domain.model.PipeKind;
 import com.cosmocraft.trading_cells.feature.logistics.domain.model.PipeRuleTarget;
 import com.cosmocraft.trading_cells.feature.logistics.domain.model.PipeSideMode;
@@ -56,6 +57,8 @@ public final class LogisticsCapabilityGameTests {
     public static List<GameTestCase> tests() {
         return List.of(
                 new GameTestCase("logistics_energy_shared_across_distances", 100, helper -> sharedResource(helper, PipeKind.ENERGY)),
+                new GameTestCase("logistics_equal_single_target_alias_and_capacity", 140,
+                        LogisticsCapabilityGameTests::singleTargetAliasAndCapacity),
                 new GameTestCase("logistics_fluid_shared_by_default", 100, helper -> sharedResource(helper, PipeKind.FLUID)),
                 new GameTestCase("logistics_gas_shared_by_default", 100, helper -> sharedResource(helper, PipeKind.GAS)),
                 new GameTestCase("logistics_universal_four_resources", 100, LogisticsCapabilityGameTests::universal),
@@ -176,6 +179,55 @@ public final class LogisticsCapabilityGameTests {
                     positions.forEach(pos -> STORES.remove(helper.absolutePos(pos)));
                     STORES.remove(helper.absolutePos(SOURCE));
                 }).thenSucceed();
+    }
+
+    private static void singleTargetAliasAndCapacity(GameTestHelper helper) {
+        var source = new Storage();
+        var target = new Storage();
+        BlockPos sourcePos = helper.absolutePos(SOURCE);
+        BlockPos targetPos = helper.absolutePos(TARGET);
+        STORES.put(sourcePos, source);
+        STORES.put(targetPos, source);
+        helper.runBeforeTestEnd(() -> {
+            STORES.remove(sourcePos);
+            STORES.remove(targetPos);
+            helper.getLevel().invalidateCapabilities(sourcePos);
+            helper.getLevel().invalidateCapabilities(targetPos);
+        });
+        source.energy.set(500);
+        target.energy.set(9900);
+        helper.setBlock(SOURCE, Blocks.GOLD_BLOCK);
+        helper.setBlock(TARGET, Blocks.GOLD_BLOCK);
+        var origin = line(helper, PipeKind.ENERGY);
+        origin.setMode(Direction.WEST, PipeSideMode.EXTRACT);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(network(helper).topologyReady(origin.getBlockPos(),
+                        LogisticsResourceType.ENERGY),
+                        "Energy route is ready"))
+                .thenIdle(15)
+                .thenExecute(() -> {
+                    helper.assertValueEqual(source.energy.getAmountAsLong(), 500L, "Source alias is not a destination");
+                    STORES.put(targetPos, target);
+                    helper.getLevel().invalidateCapabilities(targetPos);
+                })
+                .thenWaitUntil(() -> helper.assertValueEqual(target.energy.getAmountAsLong(), 10000L,
+                        "Single target accepts only free capacity"))
+                .thenIdle(5)
+                .thenExecute(() -> {
+                    helper.assertValueEqual(source.energy.getAmountAsLong(), 400L, "Rejected excess stays in source");
+                    target.energy.set(9900);
+                })
+                .thenWaitUntil(() -> helper.assertValueEqual(target.energy.getAmountAsLong(), 10000L,
+                        "Transfer resumes when capacity is freed"))
+                .thenExecute(() -> {
+                    helper.assertValueEqual(source.energy.getAmountAsLong(), 300L, "Only the accepted amount is consumed");
+                    target.energy.set(9000);
+                })
+                .thenWaitUntil(() -> helper.assertValueEqual(source.energy.getAmountAsLong(), 0L,
+                        "Remaining source is delivered"))
+                .thenExecute(() -> helper.assertValueEqual(target.energy.getAmountAsLong(), 9300L,
+                        "Final exact transfer"))
+                .thenSucceed();
     }
 
     private static long amount(Storage storage, PipeKind kind) {

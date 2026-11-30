@@ -1,5 +1,10 @@
 package com.cosmocraft.trading_cells.performance;
 
+import com.cosmocraft.trading_cells.feature.energy.adapters.api.StormChargeData;
+import com.cosmocraft.trading_cells.feature.energy.adapters.minecraft.StormStationBlockEntity;
+import com.cosmocraft.trading_cells.feature.energy.adapters.minecraft.VoltaicCapacitorItem;
+import com.cosmocraft.trading_cells.feature.energy.adapters.output.EnergyRegistrationAdapter;
+
 import com.cosmocraft.trading_cells.feature.combat.adapters.minecraft.*;
 import com.cosmocraft.trading_cells.feature.combat.adapters.output.CombatRegistrationAdapter;
 import com.cosmocraft.trading_cells.feature.combat.adapters.output.client.StormReloadKey;
@@ -45,7 +50,7 @@ final class StormUiFixture {
         for (var target : BlockPos.betweenClosed(pos.offset(-2, -1, -2), pos.offset(4, 3, 4))) {
             level.setBlockAndUpdate(target, target.getY() < pos.getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState());
         }
-        level.setBlockAndUpdate(pos, CombatRegistrationAdapter.STATION.get().defaultBlockState());
+        level.setBlockAndUpdate(pos, EnergyRegistrationAdapter.STATION.get().defaultBlockState());
         synthesizer = pos.east(2);
         level.setBlockAndUpdate(synthesizer, ArcaneInfuserRegistrationAdapter.BLOCK.get().defaultBlockState());
         level.setBlockAndUpdate(pos.west(2), com.cosmocraft.trading_cells.feature.mobfarm.adapters.output.MobFarmRegistrationAdapter.CREATURE_GENERATOR.get().defaultBlockState());
@@ -54,13 +59,13 @@ final class StormUiFixture {
         for (var drop : level.getEntities(net.minecraft.world.entity.EntityTypes.ITEM, new net.minecraft.world.phys.AABB(pos).inflate(8), item -> true)) { drop.discard(); }
         var station = (StormStationBlockEntity) level.getBlockEntity(pos);
         station.setItem(0, new ItemStack(CombatRegistrationAdapter.STORM_SHARD_ITEM.get(), 16));
-        station.setItem(1, CombatRegistrationAdapter.CAPACITOR.get().getDefaultInstance());
+        station.setItem(1, EnergyRegistrationAdapter.CAPACITOR.get().getDefaultInstance());
         player.getInventory().clearContent();
         player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         player.getInventory().setSelectedSlot(0);
         player.setItemInHand(InteractionHand.MAIN_HAND, CombatRegistrationAdapter.WELDER.get().getDefaultInstance());
         for (int slot = 9; slot < 18; slot++) {
-            var battery = CombatRegistrationAdapter.CAPACITOR.get().getDefaultInstance();
+            var battery = EnergyRegistrationAdapter.CAPACITOR.get().getDefaultInstance();
             StormChargeData.setCharge(battery, 128); player.getInventory().setItem(slot, battery);
         }
         player.inventoryMenu.broadcastChanges();
@@ -199,7 +204,7 @@ final class StormUiFixture {
         mc.options.setCameraType(camera);
         server(mc, player -> {
             var weapon = (baton ? CombatRegistrationAdapter.BATON : CombatRegistrationAdapter.WELDER).get().getDefaultInstance();
-            var cell = CombatRegistrationAdapter.CAPACITOR.get().getDefaultInstance();
+            var cell = EnergyRegistrationAdapter.CAPACITOR.get().getDefaultInstance();
             StormChargeData.setCharge(cell, 17);
             StormWeaponItem.setBattery(weapon, cell);
             player.setItemInHand(InteractionHand.MAIN_HAND, weapon);
@@ -269,7 +274,7 @@ final class StormUiFixture {
     private static final class Sheet extends Screen {
         private final java.util.List<ItemStack> items = java.util.List.of(
                 CombatRegistrationAdapter.STORM_SHARD_ITEM.get().getDefaultInstance(),
-                CombatRegistrationAdapter.CAPACITOR.get().getDefaultInstance(), CombatRegistrationAdapter.STATION_ITEM.get().getDefaultInstance(),
+                EnergyRegistrationAdapter.CAPACITOR.get().getDefaultInstance(), EnergyRegistrationAdapter.STATION_ITEM.get().getDefaultInstance(),
                 CombatRegistrationAdapter.BATON.get().getDefaultInstance(), CombatRegistrationAdapter.WELDER.get().getDefaultInstance());
         Sheet() { super(Component.literal("Storm models")); }
         @Override public void extractRenderState(GuiGraphicsExtractor g, int x, int y, float partial) {
@@ -286,13 +291,13 @@ final class StormUiFixture {
         private final java.util.List<ItemStack> items = new java.util.ArrayList<>();
         ChargeSheet() {
             super(Component.literal("Weapon charge bars"));
-            for (var item : java.util.List.of(CombatRegistrationAdapter.BATON.get(), CombatRegistrationAdapter.WELDER.get(), CombatRegistrationAdapter.CAPACITOR.get())) {
+            for (var item : java.util.List.of(CombatRegistrationAdapter.BATON.get(), CombatRegistrationAdapter.WELDER.get(), EnergyRegistrationAdapter.CAPACITOR.get())) {
                 for (int charge : new int[] {256, 128, 16, 0}) {
                     var stack = item.getDefaultInstance();
                     if (item instanceof VoltaicCapacitorItem) {
                         StormChargeData.setCharge(stack, charge);
                     } else {
-                        var cell = CombatRegistrationAdapter.CAPACITOR.get().getDefaultInstance();
+                        var cell = EnergyRegistrationAdapter.CAPACITOR.get().getDefaultInstance();
                         StormChargeData.setCharge(cell, charge);
                         StormWeaponItem.setBattery(stack, cell);
                     }

@@ -45,7 +45,9 @@ public final class MobFarmRegistrationAdapter {
     public static final DeferredBlock<com.cosmocraft.trading_cells.feature.mobfarm.adapters.input.CreatureDisplayPedestalBlock>
             DISPLAY_PEDESTAL = Registration.BLOCKS.register("creature_display_pedestal",
                     () -> new com.cosmocraft.trading_cells.feature.mobfarm.adapters.input.CreatureDisplayPedestalBlock(
-                            MachineBlockProperties.villager("creature_display_pedestal").lightLevel(state -> 4)));
+                            MachineBlockProperties.villager("creature_display_pedestal")
+                                    .lightLevel(state -> state.getValue(com.cosmocraft.trading_cells.feature.mobfarm.adapters.input.CreatureDisplayPedestalBlock.HALF)
+                                            == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER ? 4 : 0)));
     public static final DeferredItem<BlockItem> DISPLAY_PEDESTAL_ITEM = Registration.ITEMS.register("creature_display_pedestal",
             () -> new BlockItem(DISPLAY_PEDESTAL.get(), properties("creature_display_pedestal").useBlockDescriptionPrefix()));
     public static final DeferredHolder<BlockEntityType<?>,

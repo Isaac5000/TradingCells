@@ -24,6 +24,14 @@ class Benchmark:
 
 
 BENCHMARKS = {
+    "extraction-schedule": Benchmark(
+        "ExtractionScheduleBenchmark.java",
+        ("initial_entries", "legacy_ms", "candidate_ms", "improvement_percent"),
+        5,
+        3,
+        None,
+        "extraction-schedule",
+    ),
     "output-inserter": Benchmark(
         "OutputInserterEquivalence.java",
         ("cases", "legacy_ms", "optimized_ms", "improvement_percent"),
@@ -92,7 +100,11 @@ def main() -> None:
     java = find_jdk_tool("java")
     assert javac is not None and java is not None
     source = tools_directory / benchmark.source
-    subprocess.run([str(javac), "-d", str(classes), str(source)], check=True)
+    subprocess.run(
+        [str(javac), "-sourcepath", str(project_root / "src" / "main" / "java"),
+         "-d", str(classes), str(source)],
+        check=True,
+    )
 
     rows: list[dict[str, int | float]] = []
     for run in range(1, runs + 1):

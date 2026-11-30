@@ -1,5 +1,6 @@
 package com.cosmocraft.trading_cells.feature.captures.adapters.output.client;
 
+import java.util.concurrent.atomic.AtomicBoolean;
 import com.cosmocraft.trading_cells.platform.neoforge.client.render.PreviewEntityRenderUtil;
 
 import com.cosmocraft.trading_cells.feature.captures.adapters.input.PiglinCapturerItem;
@@ -26,6 +27,15 @@ import org.jspecify.annotations.NonNull;
 // removed unused Nullable import
 
 public final class PiglinCapturerItemRenderSupport {
+    private static final AtomicBoolean PREVIEW_FAILURE_REPORTED =
+            new AtomicBoolean();
+
+    private static void reportPreviewFailure(RuntimeException failure) {
+        if (PREVIEW_FAILURE_REPORTED.compareAndSet(false, true)) {
+            TradingCells.LOGGER.warn("Captured entity preview failed; repeated failures will be suppressed.", failure);
+        }
+    }
+
     private static final float GUI_ADULT_SCALE = 0.38F;
     private static final float GUI_BABY_SCALE = 0.55F;
 
@@ -153,7 +163,8 @@ public final class PiglinCapturerItemRenderSupport {
         try {
             SpecialProfile profileToUse = (displayContext == null) ? specialProfile : mapDisplayContextToProfile(displayContext);
             return renderPiglinEntity(piglin, poseStack, submitNodeCollector, partialTick, profileToUse, params.packedLight());
-        } catch (Exception _) {
+        } catch (RuntimeException failure) {
+            reportPreviewFailure(failure);
             return false;
         } finally {
             poseStack.popPose();
@@ -229,8 +240,8 @@ public final class PiglinCapturerItemRenderSupport {
             if (stack == null) return;
             try {
                 renderPiglinSpecial(stack, poseStack, submitNodeCollector, packedLight, packedOverlay, 0.0F, profile);
-            } catch (Exception _) {
-                // Item previews fail closed; logging every frame would flood the client log.
+            } catch (RuntimeException failure) {
+                reportPreviewFailure(failure);
             }
         }
 

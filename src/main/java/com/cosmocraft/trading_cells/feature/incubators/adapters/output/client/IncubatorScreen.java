@@ -54,9 +54,7 @@ public final class IncubatorScreen extends MachineContainerScreen<IncubatorMenu>
         }
         MachineScreenLayout.drawProgressFrame(graphics, x + PROGRESS_FRAME_X, y + PROGRESS_FRAME_Y, theme);
 
-        int progress = menu.maxIncubationTicks() <= 0
-                ? 0
-                : Math.min(PROGRESS_WIDTH, menu.incubationTicks() * PROGRESS_WIDTH / menu.maxIncubationTicks());
+        int progress = MachineScreenUtil.scaledProgress(menu.incubationTicks(), menu.maxIncubationTicks(), PROGRESS_WIDTH);
         if (progress > 0) {
             int color = villager ? 0xFFF0C934 : 0xFFD84B45;
             graphics.fill(

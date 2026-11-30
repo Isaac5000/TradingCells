@@ -1,8 +1,8 @@
 package com.cosmocraft.trading_cells.gametest.feature.mobfarm;
 
 import com.cosmocraft.trading_cells.gametest.shared.GameTestCase;
-import com.cosmocraft.trading_cells.platform.neoforge.mobfarm.MobFarmLootTables;
-import com.cosmocraft.trading_cells.platform.neoforge.mobfarm.MobFarmSimulationLoot;
+import com.cosmocraft.trading_cells.feature.mobfarm.adapters.minecraft.MobFarmLootTables;
+import com.cosmocraft.trading_cells.feature.mobfarm.adapters.minecraft.MobFarmSimulationLoot;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.registries.Registries;

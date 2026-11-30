@@ -1,6 +1,6 @@
 package com.cosmocraft.trading_cells.feature.captures.adapters.input;
 
-import com.cosmocraft.trading_cells.platform.neoforge.bootstrap.FeatureComposition;
+import com.cosmocraft.trading_cells.feature.captures.adapters.bootstrap.CapturesComposition;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -44,7 +44,7 @@ abstract class AbstractCapturerItem extends Item {
     }
 
     static void configureDurability(ItemStack stack) {
-        int maximum = FeatureComposition.captures().maximumDurability();
+        int maximum = CapturesComposition.captures().maximumDurability();
         if (stack.getOrDefault(DataComponents.MAX_DAMAGE, 0) != maximum) {
             stack.set(DataComponents.MAX_DAMAGE, maximum);
         }

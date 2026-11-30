@@ -408,8 +408,9 @@ public final class ArcaneInfuserScreen extends MachineContainerScreen<ArcaneInfu
                     ? "gui.trading_cells.xp.fill_storage" : "gui.trading_cells.xp.active_recipe");
             xpModeButton.setMessage(mode);
             xpModeButton.setTooltip(Tooltip.create(mode));
-            Component recipe = menu.lockedRecipeResult().isEmpty() ? Component.literal(menu.lockedRecipeName())
-                    : menu.lockedRecipeResult().getHoverName();
+            var lockedResult = menu.lockedRecipeResult();
+            Component recipe = lockedResult.isEmpty() ? Component.literal(menu.lockedRecipeName())
+                    : lockedResult.getHoverName();
             Component lock = Component.translatable(switch (menu.lockState()) {
                 case 1 -> "gui.trading_cells.infuser.unlock";
                 case 2 -> "gui.trading_cells.infuser.missing_recipe";

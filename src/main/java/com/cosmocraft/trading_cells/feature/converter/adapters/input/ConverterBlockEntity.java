@@ -6,7 +6,7 @@ import com.cosmocraft.trading_cells.feature.converter.adapters.output.ConverterR
 import com.cosmocraft.trading_cells.feature.converter.application.port.input.ConverterUseCase;
 import com.cosmocraft.trading_cells.feature.converter.domain.model.ConverterCycle;
 import com.cosmocraft.trading_cells.feature.converter.domain.model.ConverterStage;
-import com.cosmocraft.trading_cells.platform.neoforge.bootstrap.FeatureComposition;
+import com.cosmocraft.trading_cells.feature.converter.adapters.bootstrap.ConverterComposition;
 import com.cosmocraft.trading_cells.platform.neoforge.machine.AbstractPortableMachineBlock;
 import com.cosmocraft.trading_cells.platform.neoforge.machine.PortableMachineBlockEntity;
 import com.cosmocraft.trading_cells.shared.machines.domain.model.MachineActivityController;
@@ -15,7 +15,6 @@ import com.cosmocraft.trading_cells.shared.machines.domain.model.MachineDiagnost
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
@@ -51,7 +50,7 @@ public final class ConverterBlockEntity extends PortableMachineBlockEntity imple
     private static final int[] NO_SLOTS = new int[0];
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(STORAGE_SLOT_COUNT, ItemStack.EMPTY);
-    private final ConverterUseCase converterService = FeatureComposition.converter();
+    private final ConverterUseCase converterService = ConverterComposition.converter();
     private final MachineActivityController activity = new MachineActivityController();
     private ConverterStage stage = ConverterStage.IDLE;
     private int stageTicks;
@@ -308,6 +307,10 @@ public final class ConverterBlockEntity extends PortableMachineBlockEntity imple
 
     @Override
     public int @NonNull [] getSlotsForFace(@NonNull Direction direction) {
+        return slotsForFace(direction).clone();
+    }
+
+    private int[] slotsForFace(Direction direction) {
         Direction facing = getBlockState().getValue(AbstractPortableMachineBlock.FACING);
         // Viewed from the front of the block, clockwise is its physical left side.
         if (direction == facing.getClockWise()) {
@@ -324,7 +327,7 @@ public final class ConverterBlockEntity extends PortableMachineBlockEntity imple
         if (direction == null) {
             return false;
         }
-        for (int allowedSlot : getSlotsForFace(direction)) {
+        for (int allowedSlot : slotsForFace(direction)) {
             if (allowedSlot == slot) {
                 return canPlaceItem(slot, stack);
             }

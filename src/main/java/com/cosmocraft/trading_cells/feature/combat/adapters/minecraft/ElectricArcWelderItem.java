@@ -1,5 +1,9 @@
 package com.cosmocraft.trading_cells.feature.combat.adapters.minecraft;
 
+import com.cosmocraft.trading_cells.feature.energy.adapters.api.StormChargeData;
+
+import com.cosmocraft.trading_cells.feature.energy.domain.model.StormChargeRules;
+
 import com.cosmocraft.trading_cells.feature.combat.adapters.input.StormLightningEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -28,7 +32,8 @@ public final class ElectricArcWelderItem extends StormWeaponItem {
 
     @Override public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack weapon = player.getItemInHand(hand);
-        if (reloading(weapon) || StormChargeData.charge(battery(weapon)) == 0) { return InteractionResult.FAIL; }
+        if (reloading(weapon) || StormChargeData.charge(battery(weapon))
+                < StormChargeRules.FE_PER_USE) { return InteractionResult.FAIL; }
         if (level instanceof ServerLevel server && !consumeCharge(weapon, server)) { return InteractionResult.FAIL; }
         player.startUsingItem(hand);
         return InteractionResult.CONSUME;

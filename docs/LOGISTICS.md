@@ -3,6 +3,40 @@
 Estado: desarrollo no publicado. Este documento distingue implementacion de
 aceptacion pendiente; no sustituye la matriz final de publicacion.
 
+### Planificacion de extracciones
+
+ExtractionSchedule, en el dominio de logistica, conserva la cola por tick
+absoluto y desempata por orden de insercion. Permite retirar todos los trabajos
+de una tuberia sin exponer la cola mutable ni depender de Minecraft.
+LogisticsNetworkManager sigue siendo responsable de registrar y reconfigurar
+caras, limitar cada pasada al numero inicial de trabajos y al presupuesto
+global, validar las rutas y ejecutar las transferencias transaccionales.
+Las rutas pendientes se reintentan al tick siguiente; las completas conservan
+el intervalo de su mejora. El limite por cara se libera en finally.
+No se alteran los caudales, la invalidacion de topologia ni el orden de ticks.
+
+### Evaluacion de filtros
+
+PipeResourceProfile.evaluateFilter es la unica evaluacion de reglas ordenadas
+para transporte y fabricacion. Conserva el resultado de la primera coincidencia,
+su subcanal y destino opcional. OFF no consulta coincidencias; sin coincidencia
+solo WHITELIST rechaza. allows conserva el contrato booleano utilizado por
+fabricacion. La activacion de la cara y la comprobacion fisica del destino
+siguen en sus consumidores; los adaptadores aportan la coincidencia real de
+identidad, tags y componentes. No se alteran perfiles persistidos ni codecs.
+
+### Exploracion y cache de rutas
+
+LogisticsRouteScan posee el recorrido BFS incremental, vecinos pendientes,
+orden de destinos y vista de solo lectura de los resultados. No solicita la
+carga de chunks. LogisticsRouteCache posee las revisiones, referencias de
+busqueda y reparto del presupuesto de visitas entre recorridos pendientes.
+Cerrar una busqueda de una revision antigua no puede retirar el recorrido
+de la nueva revision. LogisticsNetworkManager conserva la invalidacion de
+cursores de transferencia y poda solamente los grupos que dejan de ser
+alcanzables, sin reiniciar los turnos restantes. El algoritmo y los
+presupuestos no cambian; tampoco se introduce invalidacion por componentes.
+
 ### Invalidacion por chunks
 
 Las cargas/descargas de chunks alejados de todas las tuberias registradas no

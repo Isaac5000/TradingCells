@@ -46,12 +46,16 @@ public final class EssenceStabilizerBlockEntity extends SimulationInventoryBlock
         return new MachineDiagnosticSnapshot(status, diagnosticReason, progress, duration, 0, output.used(), output.capacity());
     }
     @Override public int[] getSlotsForFace(Direction side) {
+        return slotsForFace(side).clone();
+    }
+
+    private int[] slotsForFace(Direction side) {
         Direction front = getBlockState().getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
         return side == Direction.UP ? TOP_SLOTS : side == front.getClockWise() ? LEFT_SLOTS
                 : side == front.getCounterClockWise() ? RIGHT_SLOTS : OUTPUT_SLOTS;
     }
     @Override public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction side) {
-        int[] slots = getSlotsForFace(side);
+        int[] slots = slotsForFace(side);
         return slots != OUTPUT_SLOTS && slots[0] == slot && insertionLimit(slot, stack) > 0;
     }
     @Override public int insertionLimit(int slot, ItemStack stack) {

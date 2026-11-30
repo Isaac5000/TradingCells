@@ -162,6 +162,198 @@
       "state": "active",
       "template_required": true,
       "notes": "Connected universal pipes in loaded chunks; XP uses fluid capability. Benchmark-only chunk tickets, no pipe tickers."
+    },
+    {
+      "id": "assembler-1-idle-visible",
+      "machines": 1,
+      "state": "idle",
+      "view": "visible",
+      "template_required": true,
+      "notes": "Assembler workload: verified count, recipe activity and camera; loaded count is not rendered count."
+    },
+    {
+      "id": "assembler-1-idle-away",
+      "machines": 1,
+      "state": "idle",
+      "view": "away",
+      "template_required": true,
+      "notes": "Assembler workload: verified count, recipe activity and camera; loaded count is not rendered count."
+    },
+    {
+      "id": "assembler-1-idle-distant",
+      "machines": 1,
+      "state": "idle",
+      "view": "distant",
+      "template_required": true,
+      "notes": "Assembler workload: verified count, recipe activity and camera; loaded count is not rendered count."
+    },
+    {
+      "id": "assembler-1-active-visible",
+      "machines": 1,
+      "state": "active",
+      "view": "visible",
+      "template_required": true,
+      "notes": "Assembler workload: verified count, recipe activity and camera; loaded count is not rendered count."
+    },
+    {
+      "id": "assembler-1-active-away",
+      "machines": 1,
+      "state": "active",
+      "view": "away",
+      "template_required": true,
+      "notes": "Assembler workload: verified count, recipe activity and camera; loaded count is not rendered count."
+    },
+    {
+      "id": "assembler-1-active-distant",
+      "machines": 1,
+      "state": "active",
+      "view": "distant",
+      "template_required": true,
+      "notes": "Assembler workload: verified count, recipe activity and camera; loaded count is not rendered count."
+    },
+    {
+      "id": "assembler-64-idle-visible",
+      "machines": 64,
+      "state": "idle",
+      "view": "visible",
+      "template_required": true,
+      "notes": "Assembler workload: verified count, recipe activity and camera; loaded count is not rendered count."
+    },
+    {
+      "id": "assembler-64-idle-away",
+      "machines": 64,
+      "state": "idle",
+      "view": "away",
+      "template_required": true,
+      "notes": "Assembler workload: verified count, recipe activity and camera; loaded count is not rendered count."
+    },
+    {
+      "id": "assembler-64-idle-distant",
+      "machines": 64,
+      "state": "idle",
+      "view": "distant",
+      "template_required": true,
+      "notes": "Assembler workload: verified count, recipe activity and camera; loaded count is not rendered count."
+    },
+    {
+      "id": "assembler-64-active-visible",
+      "machines": 64,
+      "state": "active",
+      "view": "visible",
+      "template_required": true,
+      "notes": "Assembler workload: verified count, recipe activity and camera; loaded count is not rendered count."
+    },
+    {
+      "id": "assembler-64-active-away",
+      "machines": 64,
+      "state": "active",
+      "view": "away",
+      "template_required": true,
+      "notes": "Assembler workload: verified count, recipe activity and camera; loaded count is not rendered count."
+    },
+    {
+      "id": "assembler-64-active-distant",
+      "machines": 64,
+      "state": "active",
+      "view": "distant",
+      "template_required": true,
+      "notes": "Assembler workload: verified count, recipe activity and camera; loaded count is not rendered count."
+    },
+    {
+      "id": "assembler-256-idle-visible",
+      "machines": 256,
+      "state": "idle",
+      "view": "visible",
+      "template_required": true,
+      "notes": "Assembler workload: verified count, recipe activity and camera; loaded count is not rendered count."
+    },
+    {
+      "id": "assembler-256-idle-away",
+      "machines": 256,
+      "state": "idle",
+      "view": "away",
+      "template_required": true,
+      "notes": "Assembler workload: verified count, recipe activity and camera; loaded count is not rendered count."
+    },
+    {
+      "id": "assembler-256-idle-distant",
+      "machines": 256,
+      "state": "idle",
+      "view": "distant",
+      "template_required": true,
+      "notes": "Assembler workload: verified count, recipe activity and camera; loaded count is not rendered count."
+    },
+    {
+      "id": "assembler-256-active-visible",
+      "machines": 256,
+      "state": "active",
+      "view": "visible",
+      "template_required": true,
+      "notes": "Assembler workload: verified count, recipe activity and camera; loaded count is not rendered count."
+    },
+    {
+      "id": "assembler-256-active-away",
+      "machines": 256,
+      "state": "active",
+      "view": "away",
+      "template_required": true,
+      "notes": "Assembler workload: verified count, recipe activity and camera; loaded count is not rendered count."
+    },
+    {
+      "id": "assembler-256-active-distant",
+      "machines": 256,
+      "state": "active",
+      "view": "distant",
+      "template_required": true,
+      "notes": "Assembler workload: verified count, recipe activity and camera; loaded count is not rendered count."
+    },
+    {
+      "id": "assembler-1024-idle-visible",
+      "machines": 1024,
+      "state": "idle",
+      "view": "visible",
+      "template_required": true,
+      "notes": "Assembler workload: verified count, recipe activity and camera; loaded count is not rendered count."
+    },
+    {
+      "id": "assembler-1024-idle-away",
+      "machines": 1024,
+      "state": "idle",
+      "view": "away",
+      "template_required": true,
+      "notes": "Assembler workload: verified count, recipe activity and camera; loaded count is not rendered count."
+    },
+    {
+      "id": "assembler-1024-idle-distant",
+      "machines": 1024,
+      "state": "idle",
+      "view": "distant",
+      "template_required": true,
+      "notes": "Assembler workload: verified count, recipe activity and camera; loaded count is not rendered count."
+    },
+    {
+      "id": "assembler-1024-active-visible",
+      "machines": 1024,
+      "state": "active",
+      "view": "visible",
+      "template_required": true,
+      "notes": "Assembler workload: verified count, recipe activity and camera; loaded count is not rendered count."
+    },
+    {
+      "id": "assembler-1024-active-away",
+      "machines": 1024,
+      "state": "active",
+      "view": "away",
+      "template_required": true,
+      "notes": "Assembler workload: verified count, recipe activity and camera; loaded count is not rendered count."
+    },
+    {
+      "id": "assembler-1024-active-distant",
+      "machines": 1024,
+      "state": "active",
+      "view": "distant",
+      "template_required": true,
+      "notes": "Assembler workload: verified count, recipe activity and camera; loaded count is not rendered count."
     }
   ],
   "backend_matrix": [

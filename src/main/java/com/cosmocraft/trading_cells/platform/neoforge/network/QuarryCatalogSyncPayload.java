@@ -99,6 +99,26 @@ public record QuarryCatalogSyncPayload(
             sourceMod = sourceMod == null ? "" : sourceMod;
         }
 
+        @Override
+        public ItemStack preview() {
+            return preview.copy();
+        }
+
+        @Override
+        public ItemStack normalResult() {
+            return normalResult.copy();
+        }
+
+        @Override
+        public ItemStack silkResult() {
+            return silkResult.copy();
+        }
+
+        @Override
+        public ItemStack deepResult() {
+            return deepResult.copy();
+        }
+
         private static Entry from(
                 QuarryMaterialCatalog.CatalogEntry entry,
                 boolean deepMining

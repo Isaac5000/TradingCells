@@ -13,6 +13,9 @@ from generate_creature_display_pedestal_textures import METAL, SIZE, metal
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / "src/main/resources/assets/trading_cells/models/block/creature_display_pedestal.json"
+PEDESTAL_ITEM = ROOT / "src/main/resources/assets/trading_cells/items/creature_display_pedestal.json"
+REFERENCE_ITEM = ROOT / "src/main/resources/assets/trading_cells/models/item/arcane_infuser.json"
+BLOCKSTATES = ROOT / "src/main/resources/assets/trading_cells/blockstates/creature_display_pedestal.json"
 
 
 class CreatureDisplayPedestalGeometryTests(unittest.TestCase):
@@ -53,23 +56,48 @@ class CreatureDisplayPedestalGeometryTests(unittest.TestCase):
                         {face["texture"] for face in element["faces"].values()}, {"#trim"}
                     )
 
-    def test_drop_footprint_matches_a_normal_block(self) -> None:
-        # A normal full-cube block displayed on the ground occupies 8 model
-        # units (16 voxels at the standard 0.5 ground transform). The pedestal
-        # has inset geometry, so compare rendered extents rather than a
-        # literal transformation value that would fail after a geometry edit.
+    def test_upper_space_has_no_chamber_model(self) -> None:
+        # The upper block reserves a physical space but renders nothing. Its
+        # model mapping is a harmless fallback, not a glass-frame composite.
+        states = json.loads(BLOCKSTATES.read_text(encoding="utf-8"))["variants"]
+        for facing, y in (("north", 0), ("east", 90),
+                          ("south", 180), ("west", 270)):
+            for half in ("lower", "upper"):
+                for tall in ("false", "true"):
+                    variant = states[f"facing={facing},half={half},tall={tall}"]
+                    self.assertEqual(variant["model"],
+                                     "trading_cells:block/creature_display_pedestal")
+                    self.assertEqual(variant.get("y", 0), y)
+                    self.assertNotIn("models", variant,
+                                     "The pedestal must not reference a glass enclosure")
+
+    def test_drop_footprint_matches_other_machine_blocks(self) -> None:
+        # Compare against an existing machine-block item rather than baking
+        # in an incorrect vanilla ground scale (previously 0.5).
+        reference = json.loads(REFERENCE_ITEM.read_text(encoding="utf-8"))
+        expected = reference["display"]["ground"]
         ground = self.model["display"]["ground"]
-        scale = ground["scale"]
-        self.assertEqual(len(scale), 3)
-        self.assertEqual(scale, [scale[0]] * 3, "Do not distort the dropped pedestal")
-        normal_block_span = 16 * 0.5
+        self.assertEqual(ground["scale"], expected["scale"],
+                         "Dropped pedestal should match the scale of other machine blocks")
+        self.assertEqual(ground.get("translation", [0, 0, 0]), expected["translation"],
+                         "Dropped pedestal should use the same ground offset")
+        self.assertEqual(ground["scale"], [ground["scale"][0]] * 3,
+                         "Ground scaling must be uniform")
+
+        # The pedestal is inset by 1 voxel on most sides, so its footprint
+        # is slightly narrower than a full 16-voxel block after scaling.
+        normal_block_span = 16 * expected["scale"][0]
         for axis in range(3):
             minimum = min(element["from"][axis] for element in self.model["elements"])
             maximum = max(element["to"][axis] for element in self.model["elements"])
-            rendered_span = (maximum - minimum) * scale[axis]
+            rendered_span = (maximum - minimum) * ground["scale"][axis]
             with self.subTest(axis=axis):
                 self.assertGreaterEqual(rendered_span, normal_block_span * 0.75)
                 self.assertLessEqual(rendered_span, normal_block_span * 1.05)
+
+        item = json.loads(PEDESTAL_ITEM.read_text(encoding="utf-8"))
+        self.assertEqual(item["model"]["model"], "trading_cells:block/creature_display_pedestal")
+
 
 
 if __name__ == "__main__":

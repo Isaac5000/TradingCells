@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "#trading_cells:electronics/processing_unit",
+    "#trading_cells:electronics/memory_module",
+    "#trading_cells:electronics/io_interface",
+    "#trading_cells:electronics/control_unit",
+    "#trading_cells:electronics/power_regulator",
+    "#trading_cells:electronics/power_controller",
+    "#trading_cells:electronics/energy_cell",
+    "#trading_cells:electronics/sensor_module",
+    "#trading_cells:electronics/navigation_module",
+    "#trading_cells:electronics/communication_module",
+    "#trading_cells:electronics/electric_motor",
+    "#trading_cells:electronics/electromechanical_actuator",
+    "#trading_cells:electronics/optoelectronic_module",
+    "#trading_cells:electronics/display_module",
+    "#trading_cells:electronics/acoustic_transducer"
+  ]
+}

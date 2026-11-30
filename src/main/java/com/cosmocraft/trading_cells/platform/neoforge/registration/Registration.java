@@ -1,25 +1,7 @@
 package com.cosmocraft.trading_cells.platform.neoforge.registration;
 
-import com.cosmocraft.trading_cells.feature.trader.adapters.output.AutotraderRegistrationAdapter;
-import com.cosmocraft.trading_cells.feature.breeders.adapters.output.BreederRegistrationAdapter;
-import com.cosmocraft.trading_cells.feature.captures.adapters.output.CaptureRegistrationAdapter;
-import com.cosmocraft.trading_cells.feature.converter.adapters.output.ConverterRegistrationAdapter;
-import com.cosmocraft.trading_cells.feature.farmer.adapters.output.FarmerRegistrationAdapter;
-import com.cosmocraft.trading_cells.feature.experience.adapters.output.ExperienceStorageRegistrationAdapter;
-import com.cosmocraft.trading_cells.feature.experience.adapters.input.ExperienceStorageTooltipEventAdapter;
-import com.cosmocraft.trading_cells.feature.farmer.adapters.input.FarmerTooltipEventAdapter;
-import com.cosmocraft.trading_cells.feature.incubators.adapters.output.IncubatorRegistrationAdapter;
-import com.cosmocraft.trading_cells.feature.infusion.adapters.output.ArcaneInfuserRegistrationAdapter;
-import com.cosmocraft.trading_cells.feature.ironfarm.adapters.output.IronFarmRegistrationAdapter;
-import com.cosmocraft.trading_cells.feature.logistics.adapters.output.LogisticsRegistrationAdapter;
-import com.cosmocraft.trading_cells.feature.quarry.adapters.input.QuarryTooltipEventAdapter;
-import com.cosmocraft.trading_cells.feature.quarry.adapters.output.QuarryRegistrationAdapter;
-import com.cosmocraft.trading_cells.feature.combat.adapters.input.CombatTooltipEventAdapter;
-import com.cosmocraft.trading_cells.feature.combat.adapters.output.CombatRegistrationAdapter;
-import com.cosmocraft.trading_cells.feature.silktouch.adapters.output.SilkTouchTwoRegistrationAdapter;
-import com.cosmocraft.trading_cells.feature.trader.adapters.input.TraderTooltipEventAdapter;
-import com.cosmocraft.trading_cells.feature.trader.adapters.output.TraderRegistrationAdapter;
 import com.cosmocraft.trading_cells.platform.neoforge.bootstrap.TradingCells;
+import com.cosmocraft.trading_cells.platform.neoforge.bootstrap.PluginCatalog;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
@@ -34,6 +16,7 @@ import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.levelgen.feature.Feature;
 
 public class Registration {
 
@@ -51,6 +34,8 @@ public class Registration {
             DeferredRegister.create(Registries.RECIPE_TYPE, TradingCells.MOD_ID);
     public static final DeferredRegister<RecipeDisplay.Type<?>> RECIPE_DISPLAY_TYPES =
             DeferredRegister.create(Registries.RECIPE_DISPLAY, TradingCells.MOD_ID);
+    public static final DeferredRegister<MapCodec<? extends Feature>> FEATURE_TYPES =
+            DeferredRegister.create(Registries.FEATURE_TYPE, TradingCells.MOD_ID);
     public static final DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(Registries.FLUID, TradingCells.MOD_ID);
     public static final DeferredRegister<FluidType> FLUID_TYPES =
             DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, TradingCells.MOD_ID);
@@ -59,7 +44,6 @@ public class Registration {
 
     public static void init(IEventBus modEventBus) {
         loadFeatures(modEventBus);
-        ExperienceFluidCapabilityRegistration.register(modEventBus);
         MachineItemCapabilityRegistration.register(modEventBus);
 
         BLOCKS.register(modEventBus);
@@ -71,6 +55,7 @@ public class Registration {
         RECIPE_SERIALIZERS.register(modEventBus);
         RECIPE_TYPES.register(modEventBus);
         RECIPE_DISPLAY_TYPES.register(modEventBus);
+        FEATURE_TYPES.register(modEventBus);
         FLUIDS.register(modEventBus);
         FLUID_TYPES.register(modEventBus);
         GLOBAL_LOOT_MODIFIER_SERIALIZERS.register(modEventBus);
@@ -78,26 +63,8 @@ public class Registration {
 
     private static void loadFeatures(IEventBus modEventBus) {
         ExperienceFluidRegistration.load();
-        CombatRegistrationAdapter.load();
-        CaptureRegistrationAdapter.load();
-        TraderRegistrationAdapter.load();
-        AutotraderRegistrationAdapter.load();
-        ConverterRegistrationAdapter.load();
-        BreederRegistrationAdapter.load();
-        IncubatorRegistrationAdapter.load();
-        ArcaneInfuserRegistrationAdapter.load(modEventBus);
-        ExperienceStorageRegistrationAdapter.load();
-        LogisticsRegistrationAdapter.load(modEventBus);
-        FarmerRegistrationAdapter.load();
-        IronFarmRegistrationAdapter.load();
-        com.cosmocraft.trading_cells.feature.mobfarm.adapters.output.MobFarmRegistrationAdapter.load(modEventBus);
-        SilkTouchTwoRegistrationAdapter.load();
-        QuarryRegistrationAdapter.load(modEventBus);
+        PluginCatalog.registerContent(modEventBus);
         CreativeTabRegistration.load();
-        FarmerTooltipEventAdapter.register(modEventBus);
-        ExperienceStorageTooltipEventAdapter.register(modEventBus);
-        QuarryTooltipEventAdapter.register(modEventBus);
-        TraderTooltipEventAdapter.register(modEventBus);
-        CombatTooltipEventAdapter.register(modEventBus);
+        PluginCatalog.registerListeners(modEventBus);
     }
 }

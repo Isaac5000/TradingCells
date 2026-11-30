@@ -14,7 +14,6 @@
     "trading_cells:converter",
     "trading_cells:netherite_piglin_bartering_cell",
     "trading_cells:quarry",
-    "trading_cells:piglin_quarry",
     "trading_cells:experience_storage",
     "trading_cells:arcane_infuser",
     "#trading_cells:silk_touch_two/pickaxe",
@@ -32,6 +31,17 @@
     "trading_cells:essence_stabilizer",
     "trading_cells:storm_station",
     "trading_cells:creature_generator",
-    "trading_cells:creature_display_pedestal"
+    "trading_cells:creature_display_pedestal",
+    "trading_cells:fuel_generator",
+    "trading_cells:industrial_press",
+    "trading_cells:material_refinery",
+    "trading_cells:lithography_machine",
+    "trading_cells:electronics_assembler",
+    "trading_cells:quantum_synthesizer",
+    "trading_cells:oil_drill",
+    "trading_cells:oil_rig_frame",
+    "trading_cells:oil_rig_motor",
+    "trading_cells:oil_rig_energy_port",
+    "trading_cells:oil_rig_output_port"
   ]
 }

@@ -15,10 +15,10 @@ public record NetworkCraftingSyncPayload(int containerId, List<ItemStack> grid, 
     public static final StreamCodec<RegistryFriendlyByteBuf, NetworkCraftingSyncPayload> STREAM_CODEC =
             StreamCodec.of((buffer, payload) -> {
                 buffer.writeContainerId(payload.containerId());
-                for (ItemStack stack : payload.grid()) {
+                for (ItemStack stack : payload.grid) {
                     ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, stack);
                 }
-                ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, payload.result());
+                ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, payload.result);
             }, buffer -> {
                 int id = buffer.readContainerId();
                 List<ItemStack> grid = new ArrayList<>(9);
@@ -34,6 +34,17 @@ public record NetworkCraftingSyncPayload(int containerId, List<ItemStack> grid, 
         }
         grid = grid.stream().map(ItemStack::copy).toList();
         result = result.copy();
+    }
+
+    /** Returns a detached nine-slot snapshot, not the mutable stacks owned by this message. */
+    @Override
+    public List<ItemStack> grid() {
+        return grid.stream().map(ItemStack::copy).toList();
+    }
+
+    @Override
+    public ItemStack result() {
+        return result.copy();
     }
 
     @Override

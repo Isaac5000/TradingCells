@@ -23,7 +23,6 @@ import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.Merchant;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import org.jspecify.annotations.NonNull;
@@ -395,71 +394,15 @@ public final class VillagerTradingCellMenu extends AbstractContainerMenu {
     Optional<PaymentReturnPlan> simulatePaymentReturn(Player player) {
         ItemStack oldA = tradeContainer.getItem(PAYMENT_A_SLOT).copy();
         ItemStack oldB = tradeContainer.getItem(PAYMENT_B_SLOT).copy();
-        return simulatePlayerInventory(player, oldA, oldB).map(PaymentReturnPlan::new);
+        return TradeInventoryReturn.plan(player, List.of(oldA, oldB)).map(PaymentReturnPlan::new);
     }
 
     void commitPaymentReturn(Player player, PaymentReturnPlan plan) {
-        commitPlayerInventory(player, plan.inventory());
+        TradeInventoryReturn.commit(player, plan.inventory());
         tradeContainer.setItem(PAYMENT_A_SLOT, ItemStack.EMPTY);
         tradeContainer.setItem(PAYMENT_B_SLOT, ItemStack.EMPTY);
         tradeContainer.updateSellItem();
         broadcastChanges();
-    }
-
-    private static Optional<List<ItemStack>> simulatePlayerInventory(
-            Player player,
-            ItemStack... returnedStacks
-    ) {
-        List<ItemStack> simulated = new ArrayList<>(36);
-        for (int index = 0; index < 36; index++) {
-            simulated.add(player.getInventory().getItem(index).copy());
-        }
-        for (ItemStack source : returnedStacks) {
-            ItemStack remaining = source.copy();
-            if (remaining.isEmpty()) {
-                continue;
-            }
-            mergeIntoExistingStacks(simulated, remaining);
-            fillEmptySlots(simulated, remaining);
-            if (!remaining.isEmpty()) {
-                return Optional.empty();
-            }
-        }
-        return Optional.of(simulated);
-    }
-
-    private static void mergeIntoExistingStacks(List<ItemStack> simulated, ItemStack remaining) {
-        for (ItemStack target : simulated) {
-            if (remaining.isEmpty()) {
-                return;
-            }
-            if (target.isEmpty() || !ItemStack.isSameItemSameComponents(target, remaining)) {
-                continue;
-            }
-            int move = Math.min(remaining.getCount(), target.getMaxStackSize() - target.getCount());
-            if (move > 0) {
-                target.grow(move);
-                remaining.shrink(move);
-            }
-        }
-    }
-
-    private static void fillEmptySlots(List<ItemStack> simulated, ItemStack remaining) {
-        for (int index = 0; index < simulated.size() && !remaining.isEmpty(); index++) {
-            if (!simulated.get(index).isEmpty()) {
-                continue;
-            }
-            int move = Math.min(remaining.getCount(), remaining.getMaxStackSize());
-            simulated.set(index, remaining.copyWithCount(move));
-            remaining.shrink(move);
-        }
-    }
-
-    private static void commitPlayerInventory(Player player, List<ItemStack> simulated) {
-        for (int index = 0; index < 36; index++) {
-            player.getInventory().setItem(index, simulated.get(index));
-        }
-        player.getInventory().setChanged();
     }
 
     private void moveFromInventoryToPaymentSlot(int paymentSlot, ItemCost cost) {

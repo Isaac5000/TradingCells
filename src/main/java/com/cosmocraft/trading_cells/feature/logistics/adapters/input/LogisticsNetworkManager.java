@@ -1,11 +1,18 @@
 package com.cosmocraft.trading_cells.feature.logistics.adapters.input;
 
+import com.cosmocraft.trading_cells.feature.logistics.adapters.input.LogisticsRouteScan.Destination;
+import com.cosmocraft.trading_cells.feature.logistics.domain.model.ExtractionSchedule;
+import com.cosmocraft.trading_cells.feature.logistics.domain.model.NetworkAmounts;
+import com.cosmocraft.trading_cells.feature.logistics.domain.model.NetworkWorkBudget;
+import com.cosmocraft.trading_cells.feature.logistics.adapters.api.LogisticsFailureDiagnostics;
+import com.cosmocraft.trading_cells.feature.logistics.adapters.api.LogisticsFailureDiagnostics.Operation;
 import com.cosmocraft.trading_cells.feature.logistics.adapters.api.LogisticsResourceAdapter;
 import com.cosmocraft.trading_cells.feature.logistics.adapters.api.LogisticsResourceAdapters;
 import com.cosmocraft.trading_cells.feature.logistics.adapters.api.LogisticsResourceSnapshot;
 import com.cosmocraft.trading_cells.feature.logistics.domain.model.LogisticsResourceType;
 import com.cosmocraft.trading_cells.feature.logistics.domain.model.PipeFilterRule;
 import com.cosmocraft.trading_cells.feature.logistics.domain.model.PipeResourceProfile;
+import com.cosmocraft.trading_cells.feature.logistics.domain.model.PipeResourceProfile.FilterDecision;
 import com.cosmocraft.trading_cells.feature.logistics.domain.model.PipeRoutingMode;
 import com.cosmocraft.trading_cells.feature.logistics.domain.model.PipeRuleTarget;
 import com.cosmocraft.trading_cells.feature.logistics.domain.model.PipeSideMode;
@@ -30,38 +37,23 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jspecify.annotations.Nullable;
 
 public final class LogisticsNetworkManager {
     private static final Map<ServerLevel, LogisticsNetworkManager> MANAGERS = new WeakHashMap<>();
-    private static final Comparator<Destination> DESTINATION_ORDER = Comparator
-            .comparingInt(Destination::priority).reversed()
-            .thenComparingInt(Destination::distance)
-            .thenComparingLong(destination -> destination.targetPos().asLong())
-            .thenComparingInt(destination -> destination.targetSide().ordinal());
-
     private final ServerLevel level;
     private final java.util.Random routingRandom = new java.util.Random();
     private final Map<Long, LogisticsPipeBlockEntity> pipes = new LinkedHashMap<>();
     private final Map<Long, Integer> pipeCountsByChunk = new HashMap<>();
-    private final Map<RouteKey, RouteScan> routes = new HashMap<>();
+    private final LogisticsRouteCache routes = new LogisticsRouteCache();
     private final Map<RoundRobinKey, RoutingCursor> roundRobinCursors = new HashMap<>();
     private final Map<String, Integer> resourceCursors = new HashMap<>();
     private final Map<String, CandidateProgress> destinationProgress = new HashMap<>();
     private final Set<Long> pendingEndpointRefresh = new java.util.LinkedHashSet<>();
-    private long topologyRevision;
-    private long budgetTick = Long.MIN_VALUE;
-    private int operationsRemaining;
-    private int topologyRemaining;
-    private int faceOperationsRemaining = Integer.MAX_VALUE;
-    private int terminalEndpointsRemaining;
-    private final java.util.PriorityQueue<ScheduledExtraction> schedule = new java.util.PriorityQueue<>(
-            Comparator.comparingLong(ScheduledExtraction::due).thenComparingLong(ScheduledExtraction::sequence));
-    private long scheduleSequence;
-    private int scanCursor;
+    private final NetworkWorkBudget budget = new NetworkWorkBudget();
+    private final ExtractionSchedule<ExtractionKey> schedule = new ExtractionSchedule<>();
 
     private LogisticsNetworkManager(ServerLevel level) {
         this.level = level;
@@ -85,7 +77,7 @@ public final class LogisticsNetworkManager {
         if (pipes.remove(pos.asLong()) != null) {
             pipeCountsByChunk.computeIfPresent(ChunkPos.pack(pos.getX() >> 4, pos.getZ() >> 4),
                     (chunk, count) -> count == 1 ? null : count - 1);
-            schedule.removeIf(entry -> entry.key().pipePos() == pos.asLong());
+            schedule.removeMatching(key -> key.pipePos() == pos.asLong());
             roundRobinCursors.keySet().removeIf(key -> key.origin() == pos.asLong());
             invalidateTopology();
         }
@@ -117,14 +109,13 @@ public final class LogisticsNetworkManager {
     }
 
     public void invalidateTopology() {
-        topologyRevision++;
-        routes.clear();
+        routes.invalidate();
         resourceCursors.clear();
         destinationProgress.clear();
     }
 
     public long topologyRevision() {
-        return topologyRevision;
+        return routes.revision();
     }
 
     public int registeredPipeCount() {
@@ -137,11 +128,17 @@ public final class LogisticsNetworkManager {
 
     public void tick() {
         resetBudgets();
-        while (!pendingEndpointRefresh.isEmpty() && topologyRemaining > 0) {
+        refreshPendingEndpoints();
+        advancePendingRoutes();
+        runScheduledExtractions();
+    }
+
+    private void refreshPendingEndpoints() {
+        while (!pendingEndpointRefresh.isEmpty() && budget.topologyRemaining() > 0) {
             var refreshes = pendingEndpointRefresh.iterator();
             long pos = refreshes.next();
             refreshes.remove();
-            topologyRemaining--;
+            budget.consumeTopology(1);
             var pipe = loadedPipe(BlockPos.of(pos));
             if (pipe != null) {
                 var previousState = pipe.getBlockState();
@@ -151,87 +148,81 @@ public final class LogisticsNetworkManager {
                 }
             }
         }
-        // Pending topology traversals share the same bounded work queue as terminal lookups.
-        List<Map.Entry<RouteKey, RouteScan>> pending = routes.entrySet().stream()
-                .filter(entry -> !entry.getValue().complete).toList();
-        int total = pending.size();
-        for (int count = 0; total > 0 && topologyRemaining > 0 && count < total; count++) {
-            var entry = pending.get(Math.floorMod(scanCursor++, total));
-            int share = Math.max(1, topologyRemaining / Math.max(1, total - count));
-            topologyRemaining -= advanceScan(entry.getValue(), entry.getKey().type(), share);
-        }
+    }
+
+    private void advancePendingRoutes() {
+        routes.advancePending(level, budget, this::pruneUnreachableCursors);
+    }
+
+    private void runScheduledExtractions() {
         long now = level.getGameTime();
         int scheduled = schedule.size();
-        for (int index = 0; index < scheduled && operationsRemaining > 0
-                && !schedule.isEmpty() && schedule.peek().due() <= now; index++) {
-            ScheduledExtraction scheduledEntry = schedule.remove();
-            ExtractionKey key = scheduledEntry.key();
-            LogisticsPipeBlockEntity pipe = loadedPipe(BlockPos.of(key.pipePos()));
-            if (pipe == null || pipe.face(key.face()).mode() != PipeSideMode.EXTRACT
-                    || !pipe.face(key.face()).effectiveProfile(key.type()).enabled()) {
-                continue;
+        for (int index = 0; index < scheduled && budget.hasWorldOperations(); index++) {
+            ExtractionKey key = schedule.pollDue(now);
+            if (key == null) {
+                break;
             }
-            PipeUpgradeTier tier = pipe.face(key.face()).upgradeTier();
-            var adapter = LogisticsResourceAdapters.byId(key.adapterId());
-            if (adapter == null) {
-                continue;
-            }
-            RouteScan scan = route(BlockPos.of(key.pipePos()), key.type());
-            long remaining = pipe.transferRate(key.face(), key.type());
-            if (scan.complete) {
-                int limit = tier == PipeUpgradeTier.INFINITE
-                        ? Config.LOGISTICS_INFINITE_FACE_OPERATIONS.get() : 64;
-                faceOperationsRemaining = limit;
-                try {
-                    for (int op = 0; op < limit && remaining > 0 && takeOperation(); op++) {
-                        long moved = transferOnce(pipe, key.face(), adapter,
-                                scan.ordered(pipe.face(key.face()).effectiveProfile(key.type()).routingMode()), remaining);
-                        if (moved <= 0) {
-                            break;
-                        }
-                        remaining -= moved;
-                    }
-                } finally {
-                    faceOperationsRemaining = Integer.MAX_VALUE;
-                }
-            }
-            schedule.add(new ScheduledExtraction(key,
-                    now + (scan.complete ? tier.interval(key.type()) : 1), scheduleSequence++));
+            executeScheduledExtraction(key, now);
         }
+    }
+
+    private void executeScheduledExtraction(ExtractionKey key, long now) {
+        LogisticsPipeBlockEntity pipe = loadedPipe(BlockPos.of(key.pipePos()));
+        if (pipe == null || pipe.faceForNetwork(key.face()).mode() != PipeSideMode.EXTRACT
+                || !pipe.faceForNetwork(key.face()).effectiveProfile(key.type()).enabled()) {
+            return;
+        }
+        PipeUpgradeTier tier = pipe.faceForNetwork(key.face()).upgradeTier();
+        var adapter = LogisticsResourceAdapters.byId(key.adapterId());
+        if (adapter == null) {
+            return;
+        }
+        LogisticsRouteScan scan = route(BlockPos.of(key.pipePos()), key.type());
+        long remaining = pipe.transferRate(key.face(), key.type());
+        if (scan.complete()) {
+            int limit = tier == PipeUpgradeTier.INFINITE
+                    ? Config.LOGISTICS_INFINITE_FACE_OPERATIONS.get() : 64;
+            budget.limitFace(limit);
+            try {
+                for (int op = 0; op < limit && remaining > 0 && takeOperation(); op++) {
+                    long moved = transferOnce(pipe, key.face(), adapter,
+                            scan.ordered(pipe.faceForNetwork(key.face()).effectiveProfile(key.type()).routingMode()), remaining);
+                    if (moved <= 0) {
+                        break;
+                    }
+                    remaining -= moved;
+                }
+            } finally {
+                budget.clearFaceLimit();
+            }
+        }
+        schedule.schedule(key, now + (scan.complete() ? tier.interval(key.type()) : 1));
     }
 
     public boolean takeOperation() {
         resetBudgets();
-        if (operationsRemaining <= 0 || faceOperationsRemaining <= 0) {
-            return false;
-        }
-        operationsRemaining--;
-        faceOperationsRemaining--;
-        return true;
+        return budget.takeOperation();
     }
 
     private void resetBudgets() {
         long now = level.getGameTime();
-        if (budgetTick != now) {
-            budgetTick = now;
-            operationsRemaining = Config.LOGISTICS_OPERATION_BUDGET.get();
-            topologyRemaining = Config.LOGISTICS_TOPOLOGY_VISITS.get();
-            terminalEndpointsRemaining = Config.LOGISTICS_TERMINAL_ENDPOINTS.get();
+        if (!budget.isCurrent(now)) {
+            budget.beginTick(now, Config.LOGISTICS_OPERATION_BUDGET.get(),
+                    Config.LOGISTICS_TOPOLOGY_VISITS.get(),
+                    Config.LOGISTICS_TERMINAL_ENDPOINTS.get());
         }
     }
 
-    private RouteScan route(BlockPos origin, LogisticsResourceType type) {
-        RouteKey key = new RouteKey(origin.asLong(), Direction.DOWN, type, null);
-        var scan = routes.computeIfAbsent(key, ignored -> new RouteScan(topologyRevision, origin));
+    private LogisticsRouteScan route(BlockPos origin, LogisticsResourceType type) {
+        var scan = routes.getOrCreate(origin, type);
         // A chunk can become available after a scan completed without its pipes.
         // Revisit the topology only when an actual missing pipe has reappeared,
         // rather than polling or invalidating the network on a fixed timer.
-        if (scan.complete && scan.pendingPipeNeighbors.stream()
-                .anyMatch(position -> loadedPipe(BlockPos.of(position)) != null)) {
+        if (scan.hasRestoredNeighbor(level)) {
             invalidateTopology();
-            scan = routes.computeIfAbsent(key, ignored -> new RouteScan(topologyRevision, origin));
+            scan = routes.getOrCreate(origin, type);
         }
-        scan.transportRequested = true;
+        scan.markTransportRequested();
         return scan;
     }
 
@@ -242,23 +233,21 @@ public final class LogisticsNetworkManager {
     public void advanceChannelSearch(ChannelSearch search) {
         resetBudgets();
         if (search.closed) { return; }
-        if (search.scan == null || search.scan.revision != topologyRevision) {
+        if (search.scan == null || search.scan.revision() != routes.revision()) {
             releaseSearchScan(search);
-            var key = new RouteKey(search.origin.asLong(), Direction.DOWN, search.type, null);
-            search.scan = routes.computeIfAbsent(key, ignored -> new RouteScan(topologyRevision, search.origin));
-            search.scan.searchUsers++;
+            search.scan = routes.acquireSearch(search.origin, search.type);
             search.nodes = null; search.results.clear(); search.complete = false;
         }
-        if (!search.scan.complete || search.complete) { return; }
-        if (search.nodes == null) { search.nodes = search.scan.visited.iterator(); }
+        if (!search.scan.complete() || search.complete) { return; }
+        if (search.nodes == null) { search.nodes = search.scan.visitedNodes(); }
         // Only sixteen existing strings are retained; the topology iterator is borrowed, never copied.
-        int allowance = Math.min(32, topologyRemaining);
+        int allowance = Math.min(32, budget.topologyRemaining());
         while (allowance-- > 0 && search.nodes.hasNext()) {
-            topologyRemaining--;
+            budget.consumeTopology(1);
             var pipe = loadedPipe(BlockPos.of(search.nodes.next()));
             if (pipe == null) { continue; }
             for (Direction side : Direction.values()) {
-                var profile = pipe.face(side).profile(search.type);
+                var profile = pipe.faceForNetwork(side).profile(search.type);
                 search.offer(profile.channel());
                 for (var rule : profile.filters()) { search.offer(rule.routeChannel()); }
             }
@@ -272,10 +261,7 @@ public final class LogisticsNetworkManager {
 
     private void releaseSearchScan(ChannelSearch search) {
         if (search.scan == null) { return; }
-        var scan = search.scan;
-        if (--scan.searchUsers == 0 && !scan.transportRequested) {
-            routes.remove(new RouteKey(search.origin.asLong(), Direction.DOWN, search.type, null), scan);
-        }
+        routes.releaseSearch(search.origin, search.type, search.scan);
         search.scan = null;
     }
 
@@ -284,7 +270,7 @@ public final class LogisticsNetworkManager {
         private final LogisticsResourceType type;
         private final String prefix;
         private final java.util.NavigableSet<String> results = new java.util.TreeSet<>();
-        private @Nullable RouteScan scan;
+        private @Nullable LogisticsRouteScan scan;
         private @Nullable Iterator<Long> nodes;
         private boolean complete, closed;
 
@@ -304,7 +290,7 @@ public final class LogisticsNetworkManager {
     }
 
     public boolean topologyReady(BlockPos origin, LogisticsResourceType type) {
-        return route(origin, type).complete;
+        return route(origin, type).complete();
     }
 
     public List<NetworkEndpoint> endpointsFrom(
@@ -350,7 +336,7 @@ public final class LogisticsNetworkManager {
     }
 
     public final class ResourceListing {
-        private final long revision = topologyRevision;
+        private final long revision = routes.revision();
         private final ArrayDeque<ListingEndpoint> pending = new ArrayDeque<>();
         private final Map<Identifier, Set<Object>> seen = new HashMap<>();
         private final Map<ResourceKey, MutableAggregate> aggregates = new LinkedHashMap<>();
@@ -367,13 +353,12 @@ public final class LogisticsNetworkManager {
         }
 
         public boolean stale() {
-            return revision != topologyRevision;
+            return revision != routes.revision();
         }
 
         public boolean advance() {
             resetBudgets();
-            while (!pending.isEmpty() && terminalEndpointsRemaining > 0 && !stale()) {
-                terminalEndpointsRemaining--;
+            while (!pending.isEmpty() && !stale() && budget.takeTerminalEndpoint()) {
                 var job = pending.removeFirst();
                 aggregateTyped(cast(job.adapter()), List.of(job.endpoint()), aggregates,
                         seen.computeIfAbsent(job.adapter().id(), ignored -> new HashSet<>()));
@@ -439,19 +424,20 @@ public final class LogisticsNetworkManager {
         }
         try {
             return adapter.find(level, pos, side);
-        } catch (RuntimeException ignored) {
+        } catch (RuntimeException exception) {
+            LogisticsFailureDiagnostics.report(adapter, Operation.FIND, exception);
             return null;
         }
     }
 
     private void rebuildExtractions(BlockPos pos) {
-        schedule.removeIf(entry -> entry.key().pipePos() == pos.asLong());
+        schedule.removeMatching(key -> key.pipePos() == pos.asLong());
         LogisticsPipeBlockEntity pipe = pipes.get(pos.asLong());
         if (pipe == null || pipe.isRemoved()) {
             return;
         }
         for (Direction face : Direction.values()) {
-            PipeFaceConfiguration configuration = pipe.face(face);
+            PipeFaceConfiguration configuration = pipe.faceForNetwork(face);
             if (configuration.mode() != PipeSideMode.EXTRACT) {
                 continue;
             }
@@ -461,7 +447,7 @@ public final class LogisticsNetworkManager {
                 }
                 for (LogisticsResourceAdapter<?, ?> adapter : LogisticsResourceAdapters.forType(type)) {
                     ExtractionKey key = new ExtractionKey(pos.asLong(), face, type, adapter.id());
-                    schedule.add(new ScheduledExtraction(key, level.getGameTime(), scheduleSequence++));
+                    schedule.schedule(key, level.getGameTime());
                 }
             }
         }
@@ -470,11 +456,11 @@ public final class LogisticsNetworkManager {
     private List<NetworkEndpoint> collectEndpoints(
             BlockPos origin, LogisticsResourceType type, PipeSideMode mode
     ) {
-        RouteScan scan = route(origin, type);
-        if (!scan.complete) {
+        LogisticsRouteScan scan = route(origin, type);
+        if (!scan.complete()) {
             return List.of();
         }
-        return scan.destinations.stream()
+        return scan.destinations().stream()
                 .filter(destination -> destination.configuration().mode() == mode)
                 .map(destination -> new NetworkEndpoint(destination.pipePos(), destination.face(),
                         destination.targetPos(), destination.targetSide(), destination.distance(),
@@ -500,10 +486,11 @@ public final class LogisticsNetworkManager {
             List<com.cosmocraft.trading_cells.feature.logistics.adapters.api.LogisticsListingEntry<R>> contents;
             try {
                 contents = adapter.listingContents(handler, level, endpoint.targetPos(), endpoint.targetSide());
-            } catch (RuntimeException ignored) {
+            } catch (RuntimeException exception) {
+                LogisticsFailureDiagnostics.report(adapter, Operation.LISTING, exception);
                 continue;
             }
-            PipeResourceProfile profile = endpoint.configuration().effectiveProfile(adapter.type());
+            PipeResourceProfile profile = endpoint.configurationForNetwork().effectiveProfile(adapter.type());
             for (var entry : contents) {
                 var resource = entry.snapshot();
                 if (!filter(adapter, resource, profile).allowed() || !seenStorage.add(entry.storageKey())) {
@@ -574,6 +561,7 @@ public final class LogisticsNetworkManager {
         try {
             resources = adapter.contents(source);
         } catch (RuntimeException exception) {
+            LogisticsFailureDiagnostics.report(adapter, Operation.CONTENTS, exception);
             return 0;
         }
         List<NetworkEndpoint> endpoints = terminalEndpoints(origin, adapter.type(), adapter.id());
@@ -615,11 +603,12 @@ public final class LogisticsNetworkManager {
             if (source == null || source == target || seenHandlers.put(source, Boolean.TRUE) != null) {
                 continue;
             }
-            PipeResourceProfile profile = endpoint.configuration().effectiveProfile(adapter.type());
+            PipeResourceProfile profile = endpoint.configurationForNetwork().effectiveProfile(adapter.type());
             List<LogisticsResourceSnapshot<R>> contents;
             try {
                 contents = adapter.contents(source);
-            } catch (RuntimeException ignored) {
+            } catch (RuntimeException exception) {
+                LogisticsFailureDiagnostics.report(adapter, Operation.CONTENTS, exception);
                 continue;
             }
             for (LogisticsResourceSnapshot<R> resource : contents) {
@@ -634,7 +623,8 @@ public final class LogisticsNetworkManager {
                         return moved;
                     }
                     transferred = adapter.transfer(source, target, resource.resource(), maximum - moved);
-                } catch (RuntimeException ignored) {
+                } catch (RuntimeException exception) {
+                    LogisticsFailureDiagnostics.report(adapter, Operation.TRANSFER, exception);
                     transferred = 0;
                 }
                 moved += Math.max(0, transferred);
@@ -669,7 +659,7 @@ public final class LogisticsNetworkManager {
             if (moved >= maximum) {
                 break;
             }
-            PipeResourceProfile profile = endpoint.configuration().effectiveProfile(adapter.type());
+            PipeResourceProfile profile = endpoint.configurationForNetwork().effectiveProfile(adapter.type());
             if (!filter(adapter, resource, profile).allowed()) {
                 continue;
             }
@@ -684,7 +674,8 @@ public final class LogisticsNetworkManager {
                     return moved;
                 }
                 transferred = adapter.transfer(source, destination, resource.resource(), maximum - moved);
-            } catch (RuntimeException ignored) {
+            } catch (RuntimeException exception) {
+                LogisticsFailureDiagnostics.report(adapter, Operation.TRANSFER, exception);
                 transferred = 0;
             }
             moved += Math.max(0, transferred);
@@ -739,84 +730,18 @@ public final class LogisticsNetworkManager {
         return new EndpointOrder(ordered, advances);
     }
 
-    private int advanceScan(
-            RouteScan scan,
-            LogisticsResourceType type,
-            int maximumVisits
-    ) {
-        int visits = 0;
-        while (!scan.pending.isEmpty() && visits < maximumVisits) {
-            Node node = scan.pending.removeFirst();
-            visits++;
-            LogisticsPipeBlockEntity pipe = loadedPipe(node.pos());
-            if (pipe == null || !pipe.kind().supports(type)) {
-                continue;
-            }
-            for (Direction direction : Direction.values()) {
-                BlockPos neighborPos = node.pos().relative(direction);
-                // Avoid completing a permanently truncated route while adjacent
-                // chunks or their block entities are still being restored.
-                var neighborChunk = level.getChunkSource().getChunkNow(
-                        neighborPos.getX() >> 4, neighborPos.getZ() >> 4);
-                if (neighborChunk == null) {
-                    scan.pendingPipeNeighbors.add(neighborPos.asLong());
-                    continue;
-                }
-                LogisticsPipeBlockEntity neighborPipe = loadedPipe(neighborPos);
-                if (neighborPipe == null
-                        && neighborChunk.getBlockState(neighborPos).getBlock() instanceof LogisticsPipeBlock) {
-                    scan.pendingPipeNeighbors.add(neighborPos.asLong());
-                    continue;
-                }
-                if (neighborPipe != null) {
-                    if (connected(pipe, neighborPipe, direction, type)
-                            && scan.visited.add(neighborPos.asLong())) {
-                        scan.pending.addLast(new Node(neighborPos.immutable(), node.distance() + 1));
-                    }
-                    continue;
-                }
-                BlockEntity neighborEntity = loadedBlockEntity(neighborPos);
-                if (neighborEntity instanceof LogisticsBridgeNode bridge
-                        && bridge.supportsLogisticsResource(type)
-                        && !pipe.face(direction).pipeDisconnected()) {
-                    for (BlockPos bridged : bridge.bridgePipePositions(level, type)) {
-                        if (scan.visited.add(bridged.asLong())) {
-                            scan.pending.addLast(new Node(bridged.immutable(), node.distance() + 1));
-                        }
-                    }
-                    continue;
-                }
-                PipeFaceConfiguration configuration = pipe.face(direction);
-                if (configuration.mode() != PipeSideMode.NONE
-                        && configuration.effectiveProfile(type).enabled()) {
-                    scan.destinations.add(new Destination(
-                            node.pos(),
-                            direction,
-                            neighborPos.immutable(),
-                            direction.getOpposite(),
-                            node.distance(),
-                            configuration.priority(),
-                            configuration
-                    ));
-                }
-            }
-        }
-        if (scan.pending.isEmpty()) {
-            scan.complete = true;
-            scan.destinations.sort(DESTINATION_ORDER);
-            // Topology changes elsewhere must not restart equal-route distribution.
-            // Discard only groups no longer reachable from this origin and resource type.
-            Set<RouteGroup> groups = new HashSet<>();
-            scan.destinations.forEach(destination -> groups.add(
-                    new RouteGroup(destination.priority(), destination.distance())));
-            scan.destinations.forEach(destination -> groups.add(new RouteGroup(destination.priority(), -1)));
-            roundRobinCursors.keySet().removeIf(key -> {
-                var resourceAdapter = LogisticsResourceAdapters.byId(key.adapter());
-                return key.origin() == scan.origin && resourceAdapter != null && resourceAdapter.type() == type
-                        && !groups.contains(key.group());
-            });
-        }
-        return visits;
+    private void pruneUnreachableCursors(LogisticsRouteScan scan, LogisticsResourceType type) {
+        // Topology changes elsewhere must not restart equal-route distribution.
+        // Discard only groups no longer reachable from this origin and resource type.
+        Set<RouteGroup> groups = new HashSet<>();
+        scan.destinations().forEach(destination -> groups.add(
+                new RouteGroup(destination.priority(), destination.distance())));
+        scan.destinations().forEach(destination -> groups.add(new RouteGroup(destination.priority(), -1)));
+        roundRobinCursors.keySet().removeIf(key -> {
+            var resourceAdapter = LogisticsResourceAdapters.byId(key.adapter());
+            return key.origin() == scan.origin() && resourceAdapter != null && resourceAdapter.type() == type
+                    && !groups.contains(key.group());
+        });
     }
 
     private long transferOnce(
@@ -845,9 +770,10 @@ public final class LogisticsNetworkManager {
         try {
             resources = adapter.contents(source);
         } catch (RuntimeException exception) {
+            LogisticsFailureDiagnostics.report(adapter, Operation.CONTENTS, exception);
             return 0;
         }
-        PipeResourceProfile sourceProfile = pipe.face(sourceFace).effectiveProfile(adapter.type());
+        PipeResourceProfile sourceProfile = pipe.faceForNetwork(sourceFace).effectiveProfile(adapter.type());
         String sourceKey = pipe.getBlockPos().asLong() + ":" + sourceFace + ":" + adapter.id();
         int startResource = Math.floorMod(resourceCursors.getOrDefault(sourceKey, 0), Math.max(1, resources.size()));
         for (int offset = 0; offset < resources.size(); offset++) {
@@ -875,7 +801,7 @@ public final class LogisticsNetworkManager {
                 resourceCursors.put(sourceKey, (resourceIndex + 1) % resources.size());
                 return moved;
             }
-            if (operationsRemaining <= 0 || faceOperationsRemaining <= 0) {
+            if (!budget.hasOperations()) {
                 resourceCursors.put(sourceKey, resourceIndex);
                 return 0;
             }
@@ -895,7 +821,7 @@ public final class LogisticsNetworkManager {
             @Nullable PipeRuleTarget targetRestriction,
             long maximum
     ) {
-        PipeRoutingMode mode = sourcePipe.face(sourceFace).effectiveProfile(adapter.type()).routingMode();
+        PipeRoutingMode mode = sourcePipe.faceForNetwork(sourceFace).effectiveProfile(adapter.type()).routingMode();
         if (mode == PipeRoutingMode.EQUAL) {
             return shareResource(sourcePipe, sourceFace, adapter, source, resource, destinations,
                     routeChannel, targetRestriction, Math.min(maximum, resource.amount()));
@@ -943,7 +869,8 @@ public final class LogisticsNetworkManager {
                 long moved;
                 try {
                     moved = adapter.transfer(source, target, resource.resource(), maximum);
-                } catch (RuntimeException ignored) {
+                } catch (RuntimeException exception) {
+                    LogisticsFailureDiagnostics.report(adapter, Operation.TRANSFER, exception);
                     moved = 0;
                 }
                 if (moved > 0) {
@@ -1003,6 +930,7 @@ public final class LogisticsNetworkManager {
                     try {
                         transferred = adapter.transfer(source, target, resource.resource(), share);
                     } catch (RuntimeException exception) {
+                        LogisticsFailureDiagnostics.report(adapter, Operation.TRANSFER, exception);
                         continue;
                     }
                     if (transferred > 0 && transferred <= share) {
@@ -1021,15 +949,8 @@ public final class LogisticsNetworkManager {
             LogisticsResourceSnapshot<R> resource,
             PipeResourceProfile profile
     ) {
-        if (profile.filterMode() == PipeResourceProfile.FilterMode.OFF) { return new FilterDecision(true, ""); }
-        for (PipeFilterRule rule : profile.filters()) {
-            if (adapter.matches(resource.resource(), resource.componentFingerprint(), rule)) {
-                boolean allowed = profile.filterMode() == PipeResourceProfile.FilterMode.RULES
-                        ? rule.action() == PipeFilterRule.Action.ALLOW : profile.filterMode() == PipeResourceProfile.FilterMode.WHITELIST;
-                return new FilterDecision(allowed != rule.inverted(), rule.routeChannel(), rule.target());
-            }
-        }
-        return new FilterDecision(profile.filterMode() != PipeResourceProfile.FilterMode.WHITELIST, "");
+        return profile.evaluateFilter(rule -> adapter.matches(
+                resource.resource(), resource.componentFingerprint(), rule));
     }
 
     private boolean matchesTarget(@Nullable PipeRuleTarget target, Destination destination) {
@@ -1041,31 +962,9 @@ public final class LogisticsNetworkManager {
         return source.isEmpty() || destination.isEmpty() || source.equals(destination);
     }
 
-    private static long saturatedAdd(long left, long right) {
-        return Long.MAX_VALUE - left < right ? Long.MAX_VALUE : left + right;
-    }
 
-    private static boolean connected(
-            LogisticsPipeBlockEntity from,
-            LogisticsPipeBlockEntity to,
-            Direction direction,
-            LogisticsResourceType type
-    ) {
-        return from.kind().supports(type)
-                && to.kind().supports(type)
-                && from.kind().connectsTo(to.kind())
-                && !from.face(direction).pipeDisconnected()
-                && !to.face(direction.getOpposite()).pipeDisconnected();
-    }
-
-    private LogisticsPipeBlockEntity loadedPipe(BlockPos pos) {
-        BlockEntity blockEntity = loadedBlockEntity(pos);
-        return blockEntity instanceof LogisticsPipeBlockEntity pipe ? pipe : null;
-    }
-
-    private @Nullable BlockEntity loadedBlockEntity(BlockPos pos) {
-        var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
-        return chunk == null ? null : chunk.getBlockEntity(pos);
+    private @Nullable LogisticsPipeBlockEntity loadedPipe(BlockPos pos) {
+        return LogisticsRouteScan.loadedPipe(level, pos);
     }
 
     private Object findHandlerUnchecked(
@@ -1090,6 +989,15 @@ public final class LogisticsNetworkManager {
             int priority,
             PipeFaceConfiguration configuration
     ) {
+        /** External callers must not mutate the live route configuration. */
+        @Override
+        public PipeFaceConfiguration configuration() {
+            return configuration.copy();
+        }
+
+        PipeFaceConfiguration configurationForNetwork() {
+            return configuration;
+        }
     }
 
     public record AggregatedResource(
@@ -1101,33 +1009,17 @@ public final class LogisticsNetworkManager {
             ItemStack icon,
             long amount
     ) {
+        public AggregatedResource {
+            icon = icon.copy();
+        }
+
+        @Override
+        public ItemStack icon() {
+            return icon.copy();
+        }
     }
 
     private record ExtractionKey(long pipePos, Direction face, LogisticsResourceType type, Identifier adapterId) {
-    }
-
-    private record ScheduledExtraction(ExtractionKey key, long due, long sequence) {
-    }
-
-    private record RouteKey(long pipePos, Direction face, LogisticsResourceType type, Identifier adapterId) {
-    }
-
-    private record Node(BlockPos pos, int distance) {
-    }
-
-    private record Destination(
-            BlockPos pipePos,
-            Direction face,
-            BlockPos targetPos,
-            Direction targetSide,
-            int distance,
-            int priority,
-            PipeFaceConfiguration configuration
-    ) {
-    }
-
-    private record FilterDecision(boolean allowed, String routeChannel, @Nullable PipeRuleTarget target) {
-        private FilterDecision(boolean allowed, String routeChannel) { this(allowed, routeChannel, null); }
     }
 
     private record CandidateProgress(int groupStart, int offset, int start) {
@@ -1204,7 +1096,7 @@ public final class LogisticsNetworkManager {
         }
 
         private MutableAggregate add(long added) {
-            amount = saturatedAdd(amount, Math.max(0, added));
+            amount = NetworkAmounts.saturatedAdd(amount, added);
             return this;
         }
 
@@ -1221,36 +1113,4 @@ public final class LogisticsNetworkManager {
         }
     }
 
-    private static final class RouteScan {
-        private final long revision;
-        private final long origin;
-        private final ArrayDeque<Node> pending = new ArrayDeque<>();
-        private final Set<Long> visited = new HashSet<>();
-        private final Set<Long> pendingPipeNeighbors = new HashSet<>();
-        private final List<Destination> destinations = new ArrayList<>();
-        private boolean complete;
-        private boolean transportRequested;
-        private int searchUsers;
-        private @Nullable List<Destination> farthest;
-
-        private List<Destination> ordered(PipeRoutingMode mode) {
-            if (mode != PipeRoutingMode.FARTHEST) { return destinations; }
-            if (farthest == null) {
-                var ordered = new ArrayList<>(destinations);
-                ordered.sort(Comparator.comparingInt(Destination::priority).reversed()
-                        .thenComparing(Comparator.comparingInt(Destination::distance).reversed())
-                        .thenComparingLong(destination -> destination.targetPos().asLong())
-                        .thenComparingInt(destination -> destination.targetSide().ordinal()));
-                farthest = List.copyOf(ordered);
-            }
-            return farthest;
-        }
-
-        private RouteScan(long revision, BlockPos origin) {
-            this.revision = revision;
-            this.origin = origin.asLong();
-            visited.add(origin.asLong());
-            pending.add(new Node(origin.immutable(), 0));
-        }
-    }
 }

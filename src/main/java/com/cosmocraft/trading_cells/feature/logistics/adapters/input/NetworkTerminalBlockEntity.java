@@ -51,7 +51,7 @@ public final class NetworkTerminalBlockEntity extends BlockEntity implements Men
             var chunk = level.getChunkSource().getChunkNow(candidate.getX() >> 4, candidate.getZ() >> 4);
             if (chunk != null && chunk.getBlockEntity(candidate) instanceof LogisticsPipeBlockEntity pipe
                     && pipe.kind().supports(type)
-                    && !pipe.face(direction.getOpposite()).pipeDisconnected()) {
+                    && !pipe.faceForNetwork(direction.getOpposite()).pipeDisconnected()) {
                 connected.add(candidate.immutable());
             }
         }

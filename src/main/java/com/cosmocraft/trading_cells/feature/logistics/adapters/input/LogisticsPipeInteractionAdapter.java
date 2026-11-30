@@ -35,7 +35,7 @@ public final class LogisticsPipeInteractionAdapter {
                 buffer.writeVarInt(face.ordinal());
                 buffer.writeVarInt(hand.ordinal());
                 buffer.writeVarInt(pipe.kind().ordinal());
-                buffer.writeNbt(pipe.face(face).save());
+                buffer.writeNbt(pipe.faceForNetwork(face).save());
                 buffer.writeVarLong(pipe.revision());
             });
         }

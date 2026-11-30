@@ -6,7 +6,7 @@ import com.cosmocraft.trading_cells.feature.trader.domain.model.AutotraderOfferL
 import com.cosmocraft.trading_cells.feature.trader.domain.model.AutotraderPolicy;
 import com.cosmocraft.trading_cells.feature.captures.adapters.api.CapturedMobStackAdapter;
 import com.cosmocraft.trading_cells.feature.captures.domain.model.CapturedMobKind;
-import com.cosmocraft.trading_cells.platform.neoforge.bootstrap.FeatureComposition;
+import com.cosmocraft.trading_cells.feature.trader.adapters.bootstrap.TraderComposition;
 import com.cosmocraft.trading_cells.feature.trader.adapters.minecraft.VillagerPoiAdapter;
 import com.cosmocraft.trading_cells.feature.trader.adapters.minecraft.TemporaryTradeDiscountStore;
 import com.cosmocraft.trading_cells.feature.trader.domain.service.TradeDiscountPolicy;
@@ -40,7 +40,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.block.state.BlockState;
@@ -52,11 +51,11 @@ import org.jspecify.annotations.Nullable;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 public final class AutotraderBlockEntity extends PortableMachineBlockEntity implements WorldlyContainer, MenuProvider { // NOSONAR - Minecraft fixes this hierarchy and BlockEntity uses identity, not value-based equals.
+    private static final String CURE_DISCOUNT_TAG = "TradingCellsCureDiscount";
     public static final int VILLAGER_SLOT = 0;
     public static final int FIRST_INPUT_A_SLOT = 1;
     public static final int FIRST_INPUT_B_SLOT = FIRST_INPUT_A_SLOT + AutotraderPolicy.INPUT_SLOTS_PER_COST;
@@ -69,15 +68,15 @@ public final class AutotraderBlockEntity extends PortableMachineBlockEntity impl
     private static final String STORED_EXPERIENCE_TAG = "StoredExperience";
     private static final String OFFER_AGE_TICKS_TAG = "OfferAgeTicks";
     private static final String RESTOCK_CHECK_TICKS_TAG = "RestockCheckTicks";
-    private static final String CURE_DISCOUNT_TAG = "TradingCellsCureDiscount";
     private static final int[] INPUT_A_SLOTS = new int[]{1, 2, 3, 4};
     private static final int[] INPUT_B_SLOTS = new int[]{5, 6, 7, 8};
     private static final int[] OUTPUT_SLOTS = new int[]{9, 10, 11, 12, 13, 14, 15, 16};
     private static final int[] NO_SLOTS = new int[0];
     private static final int RESTOCK_CHECK_INTERVAL_TICKS = 300;
 
-    private final AutotraderUseCase autotraderService = FeatureComposition.autotrader();
+    private final AutotraderUseCase autotraderService = TraderComposition.autotrader();
     private final NonNullList<ItemStack> items = NonNullList.withSize(CONTAINER_SIZE, ItemStack.EMPTY);
+    private final AutotraderPaymentBuffers payments = new AutotraderPaymentBuffers(items);
     private final ExperienceFluidHandler experienceFluidHandler = ExperienceFluidHandlers.source(
             this::getStoredExperienceForFluid,
             this::setStoredExperienceFromFluid,
@@ -166,10 +165,7 @@ public final class AutotraderBlockEntity extends PortableMachineBlockEntity impl
         if (offer == null || offer.isOutOfStock()) {
             return diagnostic(MachineDiagnosticStatus.INACTIVE, "missing_recipe", output);
         }
-        ItemCost costA = offer.getItemCostA();
-        @Nullable ItemCost costB = offer.getItemCostB().orElse(null);
-        if (countMatching(INPUT_A_SLOTS, costA) < offer.getCostA().getCount()
-                || costB != null && countMatching(INPUT_B_SLOTS, costB) < offer.getCostB().getCount()) {
+        if (!payments.canPay(offer)) {
             return diagnostic(MachineDiagnosticStatus.INACTIVE, "input_required", output);
         }
         if (!canStoreOutput(offer.getResult())) {
@@ -236,8 +232,8 @@ public final class AutotraderBlockEntity extends PortableMachineBlockEntity impl
             return false;
         }
 
-        List<ItemStack> buffers = collectInputBuffers();
-        List<ItemStack> resultingInventory = simulatePlayerInventoryAfterAdding(player, buffers);
+        List<ItemStack> buffers = payments.copyAll();
+        List<ItemStack> resultingInventory = TradeInventoryReturn.plan(player, buffers).orElse(null);
         if (resultingInventory == null) {
             return false;
         }
@@ -281,8 +277,8 @@ public final class AutotraderBlockEntity extends PortableMachineBlockEntity impl
         }
 
         MerchantOffers refreshedOffers = refreshedVillager.getOffers();
-        commitPlayerInventory(player, resultingInventory);
-        clearInputBuffers();
+        TradeInventoryReturn.commit(player, resultingInventory);
+        payments.clear();
         selectedOfferIndex = MerchantOfferComparator.findEquivalentIndex(refreshedOffers, previouslySelected);
         offerAgeTicks = 0;
         restockCheckTicks = 0;
@@ -305,108 +301,12 @@ public final class AutotraderBlockEntity extends PortableMachineBlockEntity impl
             return false;
         }
         MerchantOffer candidate = offers.get(offerIndex);
-        List<Integer> incompatibleSlots = new ArrayList<>();
-        List<ItemStack> toReturn = new ArrayList<>();
-        for (int slot : INPUT_A_SLOTS) {
-            ItemStack stack = items.get(slot);
-            if (!stack.isEmpty() && !candidate.getItemCostA().test(stack)) {
-                incompatibleSlots.add(slot);
-                toReturn.add(stack.copy());
-            }
-        }
-        var secondCost = candidate.getItemCostB();
-        for (int slot : INPUT_B_SLOTS) {
-            ItemStack stack = items.get(slot);
-            if (!stack.isEmpty() && secondCost.map(cost -> !cost.test(stack)).orElse(true)) {
-                incompatibleSlots.add(slot);
-                toReturn.add(stack.copy());
-            }
-        }
-        List<ItemStack> resultingInventory = simulatePlayerInventoryAfterAdding(player, toReturn);
-        if (resultingInventory == null) {
+        if (!payments.returnIncompatible(player, candidate)) {
             return false;
-        }
-        commitPlayerInventory(player, resultingInventory);
-        for (int slot : incompatibleSlots) {
-            items.set(slot, ItemStack.EMPTY);
         }
         selectedOfferIndex = offerIndex;
         markChangedAndSync();
         return true;
-    }
-
-    private List<ItemStack> collectInputBuffers() {
-        List<ItemStack> result = new ArrayList<>();
-        for (int slot : INPUT_A_SLOTS) {
-            if (!items.get(slot).isEmpty()) {
-                result.add(items.get(slot).copy());
-            }
-        }
-        for (int slot : INPUT_B_SLOTS) {
-            if (!items.get(slot).isEmpty()) {
-                result.add(items.get(slot).copy());
-            }
-        }
-        return result;
-    }
-
-    private void clearInputBuffers() {
-        for (int slot : INPUT_A_SLOTS) {
-            items.set(slot, ItemStack.EMPTY);
-        }
-        for (int slot : INPUT_B_SLOTS) {
-            items.set(slot, ItemStack.EMPTY);
-        }
-    }
-
-    private static @Nullable List<ItemStack> simulatePlayerInventoryAfterAdding(Player player, List<ItemStack> stacks) {
-        List<ItemStack> simulated = new ArrayList<>(36);
-        for (int index = 0; index < 36; index++) {
-            simulated.add(player.getInventory().getItem(index).copy());
-        }
-        for (ItemStack source : stacks) {
-            ItemStack remaining = source.copy();
-            mergeIntoExistingStacks(simulated, remaining);
-            fillEmptySlots(simulated, remaining);
-            if (!remaining.isEmpty()) {
-                return null;
-            }
-        }
-        return simulated;
-    }
-
-    private static void mergeIntoExistingStacks(List<ItemStack> simulated, ItemStack remaining) {
-        for (ItemStack target : simulated) {
-            if (remaining.isEmpty()) {
-                return;
-            }
-            if (target.isEmpty() || !ItemStack.isSameItemSameComponents(target, remaining)) {
-                continue;
-            }
-            int move = Math.min(remaining.getCount(), target.getMaxStackSize() - target.getCount());
-            if (move > 0) {
-                target.grow(move);
-                remaining.shrink(move);
-            }
-        }
-    }
-
-    private static void fillEmptySlots(List<ItemStack> simulated, ItemStack remaining) {
-        for (int index = 0; index < simulated.size() && !remaining.isEmpty(); index++) {
-            if (!simulated.get(index).isEmpty()) {
-                continue;
-            }
-            int move = Math.min(remaining.getCount(), remaining.getMaxStackSize());
-            simulated.set(index, remaining.copyWithCount(move));
-            remaining.shrink(move);
-        }
-    }
-
-    private static void commitPlayerInventory(Player player, List<ItemStack> simulated) {
-        for (int index = 0; index < 36; index++) {
-            player.getInventory().setItem(index, simulated.get(index));
-        }
-        player.getInventory().setChanged();
     }
 
     public InteractionResult insertVillagerFromCapturer(ItemStack stack) {
@@ -530,20 +430,14 @@ public final class AutotraderBlockEntity extends PortableMachineBlockEntity impl
             return;
         }
 
-        ItemCost costA = offer.getItemCostA();
-        @Nullable ItemCost costB = offer.getItemCostB().orElse(null);
-        if (countMatching(INPUT_A_SLOTS, costA) < offer.getCostA().getCount()
-                || costB != null && countMatching(INPUT_B_SLOTS, costB) < offer.getCostB().getCount()
+        if (!payments.canPay(offer)
                 || !canStoreOutput(offer.getResult())) {
             return;
         }
 
         ItemStack result = offer.assemble();
         int previousVillagerLevel = villager.getVillagerData().level();
-        consume(INPUT_A_SLOTS, costA, offer.getCostA().getCount());
-        if (costB != null) {
-            consume(INPUT_B_SLOTS, costB, offer.getCostB().getCount());
-        }
+        payments.consume(offer);
         storeOutput(result);
         storedExperience = (int) Math.min(
                 Integer.MAX_VALUE,
@@ -758,6 +652,10 @@ public final class AutotraderBlockEntity extends PortableMachineBlockEntity impl
 
     @Override
     public int @NonNull [] getSlotsForFace(@NonNull Direction direction) {
+        return slotsForFace(direction).clone();
+    }
+
+    private int[] slotsForFace(Direction direction) {
         if (direction == Direction.DOWN) {
             return OUTPUT_SLOTS;
         }
@@ -780,7 +678,7 @@ public final class AutotraderBlockEntity extends PortableMachineBlockEntity impl
         if (direction == null) {
             return false;
         }
-        for (int allowedSlot : getSlotsForFace(direction)) {
+        for (int allowedSlot : slotsForFace(direction)) {
             if (allowedSlot == slot) {
                 return canPlaceItem(slot, stack);
             }
@@ -1027,8 +925,8 @@ public final class AutotraderBlockEntity extends PortableMachineBlockEntity impl
     }
 
     private void prepareAutomaticPrices(Villager villager) {
-        int careerDiscount = Math.max(0, villager.getVillagerData().level() - 1);
-        int cureDiscount = Math.max(0, villager.getPersistentData().getInt(CURE_DISCOUNT_TAG).orElse(0));
+        var discounts = TradeDiscountPolicy.commonDiscounts(villager.getVillagerData().level(),
+                villager.getPersistentData().getInt(CURE_DISCOUNT_TAG).orElse(0));
         MerchantOffers offers = villager.getOffers();
         long gameTime = level == null ? 0L : level.getGameTime();
         TemporaryTradeDiscountStore.ActiveDiscounts temporaryDiscounts =
@@ -1041,12 +939,8 @@ public final class AutotraderBlockEntity extends PortableMachineBlockEntity impl
         nextTemporaryDiscountExpiry = temporaryDiscounts.nextExpiry();
         for (MerchantOffer offer : offers) {
             offer.resetSpecialPriceDiff();
-            long totalDiscount = (long) careerDiscount + cureDiscount;
-            if (temporaryDiscounts.appliesTo(offer)) {
-                totalDiscount += TradeDiscountPolicy.TEMPORARY_DISCOUNT_PER_OFFER;
-            }
-            int discount = (int) Math.clamp(totalDiscount, 0L, Integer.MAX_VALUE);
-            int applied = Math.clamp(discount, 0, offer.getBaseCostA().getCount() - 1);
+            int applied = discounts.automaticReduction(
+                    offer.getBaseCostA().getCount(), temporaryDiscounts.appliesTo(offer));
             offer.addToSpecialPriceDiff(-applied);
         }
     }
@@ -1090,7 +984,7 @@ public final class AutotraderBlockEntity extends PortableMachineBlockEntity impl
 
         if (autotraderService.infiniteTrades()) {
             restockCheckTicks = 0;
-            if (resetUsedOffers(villager.getOffers())) {
+            if (TradeOfferRestock.resetUsedOffers(villager.getOffers())) {
                 prepareAutomaticPrices(villager);
                 persistCachedVillager();
                 markOffersChanged();
@@ -1122,17 +1016,6 @@ public final class AutotraderBlockEntity extends PortableMachineBlockEntity impl
         }
     }
 
-    private static boolean resetUsedOffers(MerchantOffers offers) {
-        boolean changed = false;
-        for (MerchantOffer offer : offers) {
-            if (offer.needsRestock()) {
-                offer.resetUses();
-                changed = true;
-            }
-        }
-        return changed;
-    }
-
     private void tickOfferAge(@Nullable Villager villager) {
         if (villager == null || villager.getOffers().isEmpty()) {
             if (offerAgeTicks != 0) {
@@ -1147,32 +1030,6 @@ public final class AutotraderBlockEntity extends PortableMachineBlockEntity impl
             offerAgeTicks++;
             if (offerAgeTicks % 20 == 0 || offerAgeTicks == maximumAge) {
                 setChanged();
-            }
-        }
-    }
-
-    private int countMatching(int[] slots, ItemCost cost) {
-        int count = 0;
-        for (int slot : slots) {
-            ItemStack stack = items.get(slot);
-            if (cost.test(stack)) {
-                count += stack.getCount();
-            }
-        }
-        return count;
-    }
-
-    private void consume(int[] slots, ItemCost cost, int count) {
-        int remaining = count;
-        for (int slot : slots) {
-            ItemStack stack = items.get(slot);
-            if (remaining > 0 && cost.test(stack)) {
-                int consumed = Math.min(remaining, stack.getCount());
-                stack.shrink(consumed);
-                remaining -= consumed;
-                if (stack.isEmpty()) {
-                    items.set(slot, ItemStack.EMPTY);
-                }
             }
         }
     }

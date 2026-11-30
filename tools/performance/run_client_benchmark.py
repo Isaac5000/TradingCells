@@ -21,6 +21,7 @@ from template_contract import (
     validate_manifest,
 )
 from platform_tools import configure_utf8_stdio, find_jdk_tool, gradle_wrapper
+from client_gpu_telemetry import PROVIDER, collect_metrics, start_sampler
 
 
 def parse_args() -> argparse.Namespace:
@@ -50,9 +51,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--quick-play-world")
     parser.add_argument("--language", help="Minecraft language for visual checks, for example es_es.")
     parser.add_argument("--main-arm", choices=("left", "right"), help="Player's primary arm for held-model checks.")
-    parser.add_argument("--ui-fixture", choices=("pipe", "rules", "interactions", "crafting", "materials", "connections", "caps", "terminals", "simulation", "essences", "simulation-models", "simulation-models-offhand", "simulation-models-thirdperson", "tooltips", "infusion", "infusion-models", "item-textures", "pipe-hands", "essence-automation", "syringe", "interaction-farm", "machine-fixes", "vanilla-icons", "creature-generator", "storm"),
+    parser.add_argument("--ui-fixture", choices=("pipe", "rules", "interactions", "crafting", "materials", "connections", "caps", "terminals", "simulation", "essences", "simulation-models", "simulation-models-offhand", "simulation-models-thirdperson", "tooltips", "infusion", "infusion-models", "item-textures", "pipe-hands", "essence-automation", "syringe", "interaction-farm", "machine-fixes", "vanilla-icons", "creature-generator", "storm", "oil-rig-3d"),
                         help="Install a logistics UI fixture in the disposable cloned world; not a performance baseline.")
     parser.add_argument("--output-directory", type=Path)
+    parser.add_argument("--candidate-overlay", type=Path, help="Detached candidate staging directory with overlay-main and client init script.")
+    parser.add_argument("--process-telemetry", action="store_true",
+                        help="Capture WDDM per-process GPU engine time, memory, CPU and RSS.")
     parser.add_argument("--without-rei", action="store_true")
     parser.add_argument("--without-trading-cells", action="store_true")
     parser.add_argument(
@@ -227,6 +231,8 @@ def run_once(
         f"-PperformanceClientHeight={args.height}",
         f"-PperformanceClientJfr={jfr}",
     ]
+    if args.candidate_overlay:
+        command.extend(("-I", str(args.candidate_overlay/"run-candidate-client.init.gradle")))
     if args.camera:
         command.append(
             "-PperformanceClientCamera=" + ",".join(str(value) for value in args.camera)
@@ -244,22 +250,30 @@ def run_once(
     if args.without_trading_cells:
         command.append("-PperformanceExcludeTradingCells")
     command.extend((task, "--console=plain"))
-    completed = subprocess.run(
-        command,
-        cwd=root,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        timeout=args.warmup_seconds + args.measure_seconds + 240.0,
-    )
-    (run_root / "client.log").write_text(completed.stdout, encoding="utf-8")
+    with (run_root / "telemetry.log").open("wb") as telemetry_log:
+        sampler = start_sampler(result_directory, telemetry_log) if args.process_telemetry else None
+        try:
+            completed = subprocess.run(
+                command, cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                text=True, encoding="utf-8", errors="replace",
+                timeout=args.warmup_seconds + args.measure_seconds + 240.0,
+            )
+            (run_root / "client.log").write_text(completed.stdout, encoding="utf-8")
+            if sampler is not None and completed.returncode == 0:
+                if sampler.wait(timeout=15) != 0:
+                    raise RuntimeError(f"Process telemetry failed; see {run_root / 'telemetry.log'}")
+        finally:
+            if sampler is not None and sampler.poll() is None:
+                sampler.terminate()
+                sampler.wait(timeout=10)
     if completed.returncode != 0:
         raise RuntimeError(
             f"Client run {run_number} failed with code {completed.returncode}; "
             f"see {run_root / 'client.log'}"
         )
+    expected_classes = args.candidate_overlay/"overlay-main" if args.candidate_overlay else root/"build/classes/java/main"
+    if args.scenario.startswith("assembler-") and expected_classes.as_posix() not in completed.stdout.replace("\\","/"):
+        raise RuntimeError("Minecraft did not identify the selected classes directory")
     summary_file = result_directory / "summary.csv"
     if not summary_file.is_file():
         raise RuntimeError(
@@ -275,6 +289,16 @@ def run_once(
             f"got {row.get('screen_class', '')!r}"
         )
     row.update(jfr_metrics(jfr, float(row["measured_seconds"])))
+    if args.process_telemetry:
+        if not jfr.is_file() or "allocation_bytes_per_second" not in row:
+            raise RuntimeError("Missing JFR allocation evidence")
+        row.update(collect_metrics(result_directory, int(row["frames"]), float(row["measured_seconds"])))
+        row["telemetry_file"] = str((result_directory/"process-telemetry.jsonl").relative_to(output))
+        row["telemetry_window_file"] = str((result_directory/"telemetry-window.txt").relative_to(output))
+    if args.scenario.startswith("assembler-"):
+        observed = read_summary(result_directory/"assembler-observed.csv")
+        row.update({"assembler_"+key: value for key,value in observed.items()})
+        row["assembler_evidence_file"] = str((result_directory/"assembler-observed.csv").relative_to(output))
     row["run"] = str(run_number)
     row["jfr_file"] = str(jfr.relative_to(output)) if jfr.is_file() else ""
     screenshots = list((game_directory / "screenshots").glob("*.png"))
@@ -320,6 +344,8 @@ def write_results(output: Path, rows: list[dict[str, str]], args: argparse.Names
         "with_trading_cells": str(not args.without_trading_cells).lower(),
         "ui_fixture": args.ui_fixture or "",
     }
+    if args.process_telemetry:
+        numeric += ("gpu_busy_ms_per_frame", "gpu_dedicated_bytes", "gpu_shared_bytes")
     for metric in numeric:
         summary[f"median_{metric}"] = round(
             statistics.median(float(row[metric]) for row in rows), 6
@@ -383,6 +409,21 @@ def write_metadata(
         "processor": platform.processor(),
         "graphics_adapters": args.graphics_adapter,
     }
+    if args.process_telemetry:
+        # Environment identities from the actual host rather than user-supplied labels.
+        gpu = subprocess.check_output(
+            ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+             "Get-CimInstance Win32_VideoController | Select-Object Name,DriverVersion | ConvertTo-Json -Compress"],
+            text=True, encoding="utf8", errors="replace", timeout=15)
+        devices = json.loads(gpu)
+        devices = devices if isinstance(devices, list) else [devices]
+        devices.sort(key=lambda item: (item["Name"], item["DriverVersion"]))
+        metadata.update(graphics_adapters=[item["Name"] for item in devices],
+                        gpu_driver=[item["DriverVersion"] for item in devices],
+                        gpu_measurement_provider=PROVIDER,
+                        java_runtime=subprocess.check_output([str(find_jdk_tool("java")), "-version"],
+                            stderr=subprocess.STDOUT, text=True, encoding="utf8").strip(),
+                        workload_fingerprint=manifest.get("workload_sha256") or fingerprint)
     (output / "metadata.json").write_text(
         json.dumps(metadata, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
@@ -391,6 +432,8 @@ def write_metadata(
 
 def main() -> None:
     args = parse_args()
+    if args.process_telemetry and (platform.system() != "Windows" or args.warmup_seconds < 5 or args.measure_seconds < 5):
+        raise ValueError("Process telemetry requires Windows and >=5s warmup/measurement")
     if args.runs < 1:
         raise ValueError("--runs must be at least one")
     if args.warmup_seconds < 0.0 or args.measure_seconds <= 0.0:
@@ -400,6 +443,13 @@ def main() -> None:
     if args.open_block and not args.quick_play_world:
         raise ValueError("--open-block requires --quick-play-world")
     root = Path(__file__).resolve().parents[2]
+    if args.candidate_overlay:
+        args.candidate_overlay = args.candidate_overlay.resolve()
+        staging = args.candidate_overlay
+        if not staging.is_relative_to(root/"build/performance/results"):
+            raise ValueError("Candidate overlay must be an isolated performance result")
+        if not all((staging/name).exists() for name in ("manifest.json","overlay-main","run-candidate-client.init.gradle")):
+            raise ValueError("Incomplete candidate overlay")
     tools_directory = Path(__file__).resolve().parent
     properties = read_gradle_properties(root)
     definition = scenario_definition(tools_directory, "client", args.scenario)
@@ -423,6 +473,20 @@ def main() -> None:
             properties.get("neo_version", ""),
         )
         fingerprint = template_fingerprint(args.template_directory)
+        if args.scenario.startswith("assembler-"):
+            from prepare_assembler_matrix import EVIDENCE, camera
+            import hashlib
+            evidence_bytes = (args.template_directory/EVIDENCE).read_bytes()
+            evidence = json.loads(evidence_bytes)
+            if (hashlib.sha256(evidence_bytes).hexdigest() != manifest.get("workload_sha256")
+                    or evidence["scenario"] != args.scenario
+                    or evidence["verified_machine_count"] != definition["machines"]):
+                raise ValueError("Assembler template evidence does not match manifest")
+            required_camera = camera(definition["machines"], definition["view"])
+            if args.camera is None:
+                args.camera = required_camera
+            if list(args.camera) != required_camera or args.quick_play_world != "world":
+                raise ValueError("Assembler benchmark requires its exact camera and --quick-play-world world")
 
     timestamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     output = (
@@ -431,7 +495,23 @@ def main() -> None:
     ).resolve()
     output.mkdir(parents=True, exist_ok=False)
     write_metadata(root, output, args, properties, manifest, fingerprint)
+    if args.scenario.startswith("assembler-"):
+        selected_classes = args.candidate_overlay/"overlay-main" if args.candidate_overlay else root/"build/classes/java/main"
+        fingerprints = {
+            "code_fingerprint": template_fingerprint(selected_classes),
+            "resources_fingerprint": template_fingerprint(root/"build/resources/main"),
+            "harness_fingerprint": template_fingerprint(root/"tools/performance/client"),
+        }
     rows = [run_once(root, output, run, args) for run in range(1, args.runs + 1)]
+    if args.scenario.startswith("assembler-"):
+        if (fingerprints["code_fingerprint"] != template_fingerprint(selected_classes)
+                or fingerprints["resources_fingerprint"] != template_fingerprint(root/"build/resources/main")
+                or fingerprints["harness_fingerprint"] != template_fingerprint(root/"tools/performance/client")):
+            raise RuntimeError("Benchmark binaries or harness changed during the campaign")
+        metadata_path = output/"metadata.json"
+        metadata = json.loads(metadata_path.read_text(encoding="utf8"))
+        metadata.update(fingerprints, candidate_overlay=bool(args.candidate_overlay))
+        metadata_path.write_text(json.dumps(metadata,indent=2)+"\n",encoding="utf8")
     write_results(output, rows, args)
     print(f"Results: {output}")
 

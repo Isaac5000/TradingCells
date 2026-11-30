@@ -8,10 +8,11 @@ import com.cosmocraft.trading_cells.feature.mobfarm.adapters.output.MobFarmRegis
 import com.cosmocraft.trading_cells.gametest.shared.BlockEntityStateFixtures;
 import com.cosmocraft.trading_cells.gametest.shared.GameTestCase;
 import com.cosmocraft.trading_cells.gametest.shared.GameTestFixtures;
-import com.cosmocraft.trading_cells.platform.neoforge.mobfarm.MobFarmLootTables;
-import com.cosmocraft.trading_cells.platform.neoforge.mobfarm.MobFarmSimulationLoot;
+import com.cosmocraft.trading_cells.feature.mobfarm.adapters.minecraft.MobFarmLootTables;
+import com.cosmocraft.trading_cells.feature.mobfarm.adapters.minecraft.MobFarmSimulationLoot;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -20,6 +21,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -29,6 +33,8 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.enchanting.GetEnchantmentLevelEvent;
 
 public final class MobSimulationLootGameTests {
     private MobSimulationLootGameTests() { }
@@ -40,7 +46,103 @@ public final class MobSimulationLootGameTests {
                 new GameTestCase("mob_simulation_reward_failure_context", 40, MobSimulationLootGameTests::failure),
                 new GameTestCase("mob_simulation_equipment_profiles", 40, MobSimulationLootGameTests::equipment),
                 new GameTestCase("mob_simulation_ominous_rewards", 40, MobSimulationLootGameTests::ominous),
-                new GameTestCase("mob_simulation_observed_filter_persistence", 40, MobSimulationLootGameTests::filters));
+                new GameTestCase("mob_simulation_observed_filter_persistence", 40, MobSimulationLootGameTests::filters),
+                new GameTestCase("mob_simulation_dynamic_damage_enchantments", 40, MobSimulationLootGameTests::dynamicDamage),
+                new GameTestCase("mob_simulation_native_damage_parity", 40, MobSimulationLootGameTests::nativeDamageParity),
+                new GameTestCase("mob_simulation_native_only_batches", 40, MobSimulationLootGameTests::nativeOnlyBatches));
+    }
+
+    private static void dynamicDamage(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var plain = Items.NETHERITE_SWORD.getDefaultInstance();
+        helper.assertValueEqual(CombatEnchantments.effectiveDamageLevel(plain, level, EntityTypes.ZOMBIE),
+                0.0D, "Plain sword has no enchantment damage");
+        helper.assertValueEqual(CombatEnchantments.effectiveDamageLevel(ItemStack.EMPTY, level, EntityTypes.ZOMBIE),
+                0.0D, "Empty weapon has no enchantment damage");
+
+        var stored = plain.copy();
+        stored.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SMITE), 3);
+        helper.assertValueEqual(CombatEnchantments.effectiveDamageLevel(stored, level, EntityTypes.ZOMBIE),
+                3.0D, "Stored Smite affects undead");
+        helper.assertValueEqual(CombatEnchantments.effectiveDamageLevel(stored, level, EntityTypes.SPIDER),
+                0.0D, "Stored Smite does not affect arthropods");
+
+        // This is the real NeoForge event, not a fake enchantment component.
+        int[] allQueries = {0};
+        Consumer<GetEnchantmentLevelEvent> listener = event -> {
+            if (event.getStack() != plain) { return; }
+            if (event.getTargetEnchant() == null) { allQueries[0]++; }
+            if (event.isTargetting(Enchantments.SMITE)) {
+                event.getHolder(Enchantments.SMITE).ifPresent(holder -> event.getEnchantments().set(holder, 3));
+            }
+        };
+        NeoForge.EVENT_BUS.addListener(GetEnchantmentLevelEvent.class, listener);
+        try {
+            helper.assertTrue(!plain.isEnchanted(), "Dynamic enchantment is absent from stored components");
+            helper.assertValueEqual(CombatEnchantments.effectiveDamageLevel(plain, level, EntityTypes.ZOMBIE),
+                    3.0D, "Dynamic Smite affects undead");
+            helper.assertValueEqual(CombatEnchantments.effectiveDamageLevel(plain, level, EntityTypes.SPIDER),
+                    0.0D, "Dynamic Smite retains target condition");
+            helper.assertValueEqual(allQueries[0], 2, "One complete enchantment lookup per calculation");
+        } finally {
+            NeoForge.EVENT_BUS.unregister(listener);
+        }
+        helper.assertValueEqual(CombatEnchantments.effectiveDamageLevel(plain, level, EntityTypes.ZOMBIE),
+                0.0D, "Removing listener restores the unenchanted result");
+        helper.succeed();
+    }
+
+    private static void nativeDamageParity(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var registry = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        var plain = Items.NETHERITE_SWORD.getDefaultInstance();
+        var looting = plain.copy();
+        looting.enchant(registry.getOrThrow(Enchantments.LOOTING), 3);
+        var sharpness = plain.copy();
+        sharpness.enchant(registry.getOrThrow(Enchantments.SHARPNESS), 5);
+        var mixed = plain.copy();
+        mixed.enchant(registry.getOrThrow(Enchantments.SMITE), 3);
+        mixed.enchant(registry.getOrThrow(Enchantments.BANE_OF_ARTHROPODS), 2);
+        mixed.enchant(registry.getOrThrow(Enchantments.LOOTING), 3);
+        mixed.enchant(registry.getOrThrow(Enchantments.FIRE_ASPECT), 2);
+        List<EntityType<?>> types = List.of(EntityTypes.ZOMBIE, EntityTypes.SPIDER,
+                EntityTypes.CREEPER, EntityTypes.ENDER_DRAGON, EntityTypes.SLIME);
+        for (var sword : List.of(plain, looting, sharpness, mixed)) {
+            for (var type : types) {
+                var nativeTarget = type.create(level, EntitySpawnReason.LOAD);
+                var attacker = EntityTypes.VILLAGER.create(level, EntitySpawnReason.LOAD);
+                helper.assertTrue(nativeTarget != null && attacker != null, "Native detached entities exist");
+                attacker.setItemSlot(EquipmentSlot.MAINHAND, sword.copy());
+                float damage = EnchantmentHelper.modifyDamage(level, sword, nativeTarget,
+                        level.damageSources().mobAttack(attacker), 1.0F);
+                int sharp = sword.getEnchantmentLevel(registry.getOrThrow(Enchantments.SHARPNESS));
+                double fallback = sharp <= 0 ? 0 : (1.0D + 0.5D * (sharp - 1)) / 2.5D;
+                double expected = Math.max(fallback, Math.max(0.0D, damage - 1.0D) / 2.5D);
+                helper.assertValueEqual(CombatEnchantments.effectiveDamageLevel(sword, level, type),
+                        expected, "Native damage parity: " + type + " / " + sword);
+            }
+        }
+        // A dynamic listener may remove a stored damage enchantment from the full set.
+        var removed = plain.copy();
+        removed.enchant(registry.getOrThrow(Enchantments.SMITE), 3);
+        int[] fullQueries = {0};
+        Consumer<GetEnchantmentLevelEvent> listener = event -> {
+            if (event.getStack() == removed && event.getTargetEnchant() == null) {
+                fullQueries[0]++;
+                event.getHolder(Enchantments.SMITE).ifPresent(holder -> event.getEnchantments().set(holder, 0));
+            }
+        };
+        NeoForge.EVENT_BUS.addListener(GetEnchantmentLevelEvent.class, listener);
+        try {
+            helper.assertValueEqual(CombatEnchantments.effectiveDamageLevel(removed, level, EntityTypes.ZOMBIE),
+                    0.0D, "Dynamic removal prevents stored Smite damage");
+            helper.assertValueEqual(fullQueries[0], 1, "One complete query after dynamic removal");
+        } finally {
+            NeoForge.EVENT_BUS.unregister(listener);
+        }
+        helper.assertValueEqual(CombatEnchantments.effectiveDamageLevel(removed, level, EntityTypes.ZOMBIE),
+                3.0D, "No cross-call damage cache");
+        helper.succeed();
     }
 
     private static LivingEntity target(GameTestHelper helper, String type, String table, boolean charged) {
@@ -70,6 +172,39 @@ public final class MobSimulationLootGameTests {
 
     private static int count(List<ItemStack> loot, Item item) {
         return loot.stream().filter(stack -> stack.is(item)).mapToInt(ItemStack::getCount).sum();
+    }
+
+    private static void nativeOnlyBatches(GameTestHelper helper) {
+        var target = target(helper, "cow", "captured_entity", false);
+        var sword = Items.IRON_SWORD.getDefaultInstance();
+        var ids = MobFarmSimulationLoot.filterItems(target, sword);
+        helper.assertValueEqual(ids, List.of(Identifier.withDefaultNamespace("diamond")),
+                "Native-only filter is exactly the custom table");
+        int[] counts = new int[256];
+        MobFarmSimulationLoot.roll(helper.getLevel(), target, sword, 256, (kill, stack) -> {
+            helper.assertTrue(stack.is(Items.DIAMOND), "No additional loot for native-only creature");
+            counts[kill] += stack.getCount();
+        });
+        for (int count : counts) {
+            helper.assertValueEqual(count, 1, "Each native batch remains correctly indexed");
+        }
+        var attacker = FakePlayerFactory.getMinecraft(helper.getLevel());
+        var original = attacker.getMainHandItem().copy();
+        var sentinel = Items.GOLDEN_AXE.getDefaultInstance();
+        attacker.setItemSlot(EquipmentSlot.MAINHAND, sentinel);
+        try {
+            var expected = new IllegalStateException("Native consumer failure");
+            boolean thrown = false;
+            try {
+                MobFarmSimulationLoot.roll(helper.getLevel(), target, sword, 1, (kill, stack) -> { throw expected; });
+            } catch (IllegalStateException actual) { thrown = actual == expected; }
+            helper.assertTrue(thrown, "Native consumer failure remains visible");
+            helper.assertTrue(ItemStack.matches(attacker.getMainHandItem(), sentinel),
+                    "Native failure restores fake player equipment");
+        } finally {
+            attacker.setItemSlot(EquipmentSlot.MAINHAND, original);
+        }
+        helper.succeed();
     }
 
     private static void chargedRewards(GameTestHelper helper) {

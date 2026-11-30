@@ -31,10 +31,7 @@ public final class MachineCapabilityGameTests {
     }
 
     private static void sidedCapabilityContracts(GameTestHelper helper) {
-        for (Block block : List.of(
-                QuarryRegistrationAdapter.QUARRY_BLOCK.get(),
-                QuarryRegistrationAdapter.PIGLIN_QUARRY_BLOCK.get()
-        )) {
+        for (Block block : List.of(QuarryRegistrationAdapter.QUARRY_BLOCK.get())) {
             helper.setBlock(GameTestFixtures.TEST_POS, block);
             QuarryBlockEntity quarry = helper.getBlockEntity(GameTestFixtures.TEST_POS, QuarryBlockEntity.class);
             for (Direction side : Direction.values()) {

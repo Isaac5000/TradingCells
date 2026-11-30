@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ICI",
+    " M ",
+    "ICI"
+  ],
+  "key": {
+    "I": "trading_cells:iron_plate",
+    "C": "trading_cells:power_controller",
+    "M": "trading_cells:electric_motor"
+  },
+  "result": {
+    "id": "trading_cells:oil_rig_motor",
+    "count": 1
+  },
+  "show_notification": false
+}

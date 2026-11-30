@@ -28,6 +28,8 @@ public final class MobFarmClientRegistrationAdapter {
         event.registerBlockEntityRenderer(MobFarmRegistrationAdapter.BLOCK_ENTITY.get(), MobFarmBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(MobFarmRegistrationAdapter.DISPLAY_PEDESTAL_BLOCK_ENTITY.get(),
                 CreatureDisplayPedestalRenderer::new);
+        event.registerBlockEntityRenderer(MobFarmRegistrationAdapter.STABILIZER_BLOCK_ENTITY.get(),
+                EssenceStabilizerBlockEntityRenderer::new);
     }
     public static void onRegisterSpecialModelRenderers(RegisterSpecialModelRendererEvent event) {
         event.register(Identifier.fromNamespaceAndPath("trading_cells", "entity_module"), EntityModuleItemRenderer.Unbaked.MAP_CODEC);

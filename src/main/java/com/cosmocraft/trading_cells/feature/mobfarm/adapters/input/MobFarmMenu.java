@@ -3,10 +3,10 @@ package com.cosmocraft.trading_cells.feature.mobfarm.adapters.input;
 import com.cosmocraft.trading_cells.feature.captures.adapters.api.CapturedMobStackAdapter;
 import com.cosmocraft.trading_cells.feature.captures.domain.model.CapturedMobKind;
 import com.cosmocraft.trading_cells.feature.mobfarm.adapters.output.MobFarmRegistrationAdapter;
-import com.cosmocraft.trading_cells.platform.neoforge.mobfarm.MobFarmCatalog;
-import com.cosmocraft.trading_cells.platform.neoforge.mobfarm.MobFarmLootTables;
-import com.cosmocraft.trading_cells.platform.neoforge.mobfarm.MobFarmSimulationLoot;
-import com.cosmocraft.trading_cells.platform.neoforge.mobfarm.MobFarmSwordTierCatalog;
+import com.cosmocraft.trading_cells.feature.mobfarm.adapters.minecraft.MobFarmCatalog;
+import com.cosmocraft.trading_cells.feature.mobfarm.adapters.minecraft.MobFarmLootTables;
+import com.cosmocraft.trading_cells.feature.mobfarm.adapters.minecraft.MobFarmSimulationLoot;
+import com.cosmocraft.trading_cells.feature.mobfarm.adapters.minecraft.MobFarmSwordTierCatalog;
 import com.cosmocraft.trading_cells.platform.neoforge.network.MobSimulationLootPayload;
 import java.util.ArrayList;
 import java.util.List;
@@ -43,7 +43,16 @@ public final class MobFarmMenu extends AbstractContainerMenu {
     private int previewKills = -1;
     private Map<Identifier, MobFarmLootTables.DropSummary> probabilities = Map.of();
 
-    public record LootEntry(ItemStack stack, boolean enabled, int probability, int minimum, int maximum) { }
+    public record LootEntry(ItemStack stack, boolean enabled, int probability, int minimum, int maximum) {
+        public LootEntry {
+            stack = stack.copy();
+        }
+
+        @Override
+        public ItemStack stack() {
+            return stack.copy();
+        }
+    }
 
     public MobFarmMenu(int id, Inventory inventory) {
         this(id, inventory, new SimpleContainer(MobFarmBlockEntity.CONTAINER_SIZE), new SimpleContainerData(8));

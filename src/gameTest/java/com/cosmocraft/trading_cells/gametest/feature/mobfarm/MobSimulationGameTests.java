@@ -9,7 +9,7 @@ import com.cosmocraft.trading_cells.feature.mobfarm.adapters.output.MobFarmRegis
 import com.cosmocraft.trading_cells.gametest.shared.BlockEntityStateFixtures;
 import com.cosmocraft.trading_cells.gametest.shared.GameTestCase;
 import com.cosmocraft.trading_cells.gametest.shared.GameTestFixtures;
-import com.cosmocraft.trading_cells.platform.neoforge.mobfarm.MobFarmLootTables;
+import com.cosmocraft.trading_cells.feature.mobfarm.adapters.minecraft.MobFarmLootTables;
 import com.cosmocraft.trading_cells.shared.machines.domain.model.MinecraftExperience;
 import java.util.List;
 import net.minecraft.core.Direction;

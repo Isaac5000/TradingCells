@@ -1,0 +1,1272 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": true,
+  "textures": {
+    "litho_cyan": "trading_cells:block/electronics/material/litho_cyan",
+    "litho_graphite": "trading_cells:block/electronics/material/litho_graphite",
+    "litho_lens": "trading_cells:block/electronics/material/litho_lens",
+    "litho_lining": "trading_cells:block/electronics/material/litho_lining",
+    "litho_steel": "trading_cells:block/electronics/material/litho_steel",
+    "panel_lens_litho_lens_2x2": "trading_cells:block/electronics/material/panel_lens_litho_lens_2x2",
+    "panel_litho_base_litho_graphite_16x2": "trading_cells:block/electronics/material/panel_litho_base_litho_graphite_16x2",
+    "panel_litho_controls_litho_graphite_2x5": "trading_cells:block/electronics/material/panel_litho_controls_litho_graphite_2x5",
+    "panel_litho_header_litho_steel_16x2": "trading_cells:block/electronics/material/panel_litho_header_litho_steel_16x2",
+    "panel_litho_optic_litho_lens_2x1": "trading_cells:block/electronics/material/panel_litho_optic_litho_lens_2x1",
+    "panel_litho_safety_litho_steel_3x2": "trading_cells:block/electronics/material/panel_litho_safety_litho_steel_3x2",
+    "panel_vent_litho_graphite_12x11": "trading_cells:block/electronics/material/panel_vent_litho_graphite_12x11",
+    "panel_vent_litho_graphite_8x7": "trading_cells:block/electronics/material/panel_vent_litho_graphite_8x7",
+    "particle": "trading_cells:block/electronics/material/chassis"
+  },
+  "elements": [
+    {
+      "name": "lithography plinth",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        2,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_litho_base_litho_graphite_16x2",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#litho_graphite",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ],
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#litho_graphite",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ],
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#litho_graphite",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ],
+          "cullface": "east"
+        },
+        "up": {
+          "texture": "#litho_graphite",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#litho_graphite",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "left optical tower",
+      "from": [
+        0,
+        2,
+        2
+      ],
+      "to": [
+        3,
+        13,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#litho_graphite",
+          "uv": [
+            13,
+            3,
+            16,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#litho_graphite",
+          "uv": [
+            0,
+            3,
+            3,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#panel_vent_litho_graphite_12x11",
+          "uv": [
+            0,
+            0,
+            12,
+            11
+          ],
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#litho_graphite",
+          "uv": [
+            2,
+            3,
+            14,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "name": "right optical tower",
+      "from": [
+        13,
+        2,
+        2
+      ],
+      "to": [
+        16,
+        13,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#litho_graphite",
+          "uv": [
+            0,
+            3,
+            3,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#litho_graphite",
+          "uv": [
+            13,
+            3,
+            16,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#litho_graphite",
+          "uv": [
+            2,
+            3,
+            14,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#panel_vent_litho_graphite_12x11",
+          "uv": [
+            0,
+            0,
+            12,
+            11
+          ],
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "name": "optical chamber back",
+      "from": [
+        3,
+        4,
+        14
+      ],
+      "to": [
+        13,
+        13,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#litho_lining",
+          "uv": [
+            3,
+            3,
+            13,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#litho_lining",
+          "uv": [
+            3,
+            3,
+            13,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#litho_lining",
+          "uv": [
+            14,
+            3,
+            15,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#litho_lining",
+          "uv": [
+            1,
+            3,
+            2,
+            12
+          ]
+        },
+        "down": {
+          "texture": "#litho_lining",
+          "uv": [
+            3,
+            1,
+            13,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "name": "precision bed",
+      "from": [
+        3,
+        2,
+        2
+      ],
+      "to": [
+        13,
+        4,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#litho_steel",
+          "uv": [
+            3,
+            12,
+            13,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#litho_steel",
+          "uv": [
+            3,
+            12,
+            13,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#litho_steel",
+          "uv": [
+            3,
+            2,
+            13,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "name": "optical bridge",
+      "from": [
+        0,
+        13,
+        1
+      ],
+      "to": [
+        16,
+        15,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_litho_header_litho_steel_16x2",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#litho_steel",
+          "uv": [
+            0,
+            1,
+            16,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#litho_steel",
+          "uv": [
+            1,
+            1,
+            15,
+            3
+          ],
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#litho_steel",
+          "uv": [
+            1,
+            1,
+            15,
+            3
+          ],
+          "cullface": "east"
+        },
+        "up": {
+          "texture": "#litho_steel",
+          "uv": [
+            0,
+            1,
+            16,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#litho_steel",
+          "uv": [
+            0,
+            1,
+            16,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "name": "optical housing",
+      "from": [
+        4,
+        15,
+        4
+      ],
+      "to": [
+        12,
+        16,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#litho_graphite",
+          "uv": [
+            4,
+            0,
+            12,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#litho_graphite",
+          "uv": [
+            4,
+            0,
+            12,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#litho_graphite",
+          "uv": [
+            4,
+            0,
+            12,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#litho_graphite",
+          "uv": [
+            4,
+            0,
+            12,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#litho_graphite",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "name": "optical barrel",
+      "from": [
+        5,
+        12,
+        5
+      ],
+      "to": [
+        11,
+        13,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#litho_steel",
+          "uv": [
+            5,
+            3,
+            11,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#litho_steel",
+          "uv": [
+            5,
+            3,
+            11,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#litho_steel",
+          "uv": [
+            5,
+            3,
+            11,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#litho_steel",
+          "uv": [
+            5,
+            3,
+            11,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#litho_steel",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
+        }
+      }
+    },
+    {
+      "name": "objective collar",
+      "from": [
+        6,
+        11,
+        6
+      ],
+      "to": [
+        10,
+        12,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#litho_steel",
+          "uv": [
+            6,
+            4,
+            10,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#litho_steel",
+          "uv": [
+            6,
+            4,
+            10,
+            5
+          ]
+        },
+        "west": {
+          "texture": "#litho_steel",
+          "uv": [
+            6,
+            4,
+            10,
+            5
+          ]
+        },
+        "east": {
+          "texture": "#litho_steel",
+          "uv": [
+            6,
+            4,
+            10,
+            5
+          ]
+        },
+        "down": {
+          "texture": "#litho_steel",
+          "uv": [
+            6,
+            6,
+            10,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "name": "objective lens",
+      "from": [
+        7,
+        10,
+        7
+      ],
+      "to": [
+        9,
+        11,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_litho_optic_litho_lens_2x1",
+          "uv": [
+            0,
+            0,
+            2,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#litho_lens",
+          "uv": [
+            7,
+            5,
+            9,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#litho_lens",
+          "uv": [
+            7,
+            5,
+            9,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#litho_lens",
+          "uv": [
+            7,
+            5,
+            9,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#panel_lens_litho_lens_2x2",
+          "uv": [
+            0,
+            0,
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "name": "left chamber rail",
+      "from": [
+        2,
+        4,
+        1
+      ],
+      "to": [
+        3,
+        12,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#litho_cyan",
+          "uv": [
+            13,
+            4,
+            14,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#litho_cyan",
+          "uv": [
+            1,
+            4,
+            2,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#litho_cyan",
+          "uv": [
+            14,
+            4,
+            15,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#litho_cyan",
+          "uv": [
+            2,
+            1,
+            3,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "name": "right chamber rail",
+      "from": [
+        13,
+        4,
+        1
+      ],
+      "to": [
+        14,
+        12,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#litho_cyan",
+          "uv": [
+            2,
+            4,
+            3,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#litho_cyan",
+          "uv": [
+            1,
+            4,
+            2,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#litho_cyan",
+          "uv": [
+            14,
+            4,
+            15,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#litho_cyan",
+          "uv": [
+            13,
+            1,
+            14,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "name": "window sill",
+      "from": [
+        3,
+        3,
+        1
+      ],
+      "to": [
+        13,
+        4,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#litho_steel",
+          "uv": [
+            3,
+            12,
+            13,
+            13
+          ]
+        },
+        "up": {
+          "texture": "#litho_steel",
+          "uv": [
+            3,
+            1,
+            13,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#litho_steel",
+          "uv": [
+            3,
+            14,
+            13,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "name": "window lintel",
+      "from": [
+        3,
+        12,
+        1
+      ],
+      "to": [
+        13,
+        13,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#litho_steel",
+          "uv": [
+            3,
+            3,
+            13,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#litho_steel",
+          "uv": [
+            3,
+            3,
+            13,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#litho_steel",
+          "uv": [
+            1,
+            3,
+            2,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#litho_steel",
+          "uv": [
+            14,
+            3,
+            15,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#litho_steel",
+          "uv": [
+            3,
+            14,
+            13,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "name": "left console",
+      "from": [
+        0,
+        5,
+        1
+      ],
+      "to": [
+        2,
+        10,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_litho_controls_litho_graphite_2x5",
+          "uv": [
+            0,
+            0,
+            2,
+            5
+          ]
+        },
+        "west": {
+          "texture": "#litho_graphite",
+          "uv": [
+            1,
+            6,
+            2,
+            11
+          ],
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#litho_graphite",
+          "uv": [
+            0,
+            1,
+            2,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#litho_graphite",
+          "uv": [
+            0,
+            14,
+            2,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "name": "right console",
+      "from": [
+        14,
+        5,
+        1
+      ],
+      "to": [
+        16,
+        10,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_litho_controls_litho_graphite_2x5",
+          "uv": [
+            0,
+            0,
+            2,
+            5
+          ]
+        },
+        "east": {
+          "texture": "#litho_graphite",
+          "uv": [
+            14,
+            6,
+            15,
+            11
+          ],
+          "cullface": "east"
+        },
+        "up": {
+          "texture": "#litho_graphite",
+          "uv": [
+            14,
+            1,
+            16,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#litho_graphite",
+          "uv": [
+            14,
+            14,
+            16,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "name": "left guard",
+      "from": [
+        0,
+        2,
+        1
+      ],
+      "to": [
+        3,
+        4,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_litho_safety_litho_steel_3x2",
+          "uv": [
+            0,
+            0,
+            3,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#litho_steel",
+          "uv": [
+            1,
+            12,
+            2,
+            14
+          ],
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#litho_steel",
+          "uv": [
+            14,
+            12,
+            15,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#litho_steel",
+          "uv": [
+            0,
+            1,
+            3,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "name": "right guard",
+      "from": [
+        13,
+        2,
+        1
+      ],
+      "to": [
+        16,
+        4,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_litho_safety_litho_steel_3x2",
+          "uv": [
+            0,
+            0,
+            3,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#litho_steel",
+          "uv": [
+            1,
+            12,
+            2,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#litho_steel",
+          "uv": [
+            14,
+            12,
+            15,
+            14
+          ],
+          "cullface": "east"
+        },
+        "up": {
+          "texture": "#litho_steel",
+          "uv": [
+            13,
+            1,
+            16,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "name": "rear cooling bank",
+      "from": [
+        4,
+        5,
+        15
+      ],
+      "to": [
+        12,
+        12,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#panel_vent_litho_graphite_8x7",
+          "uv": [
+            0,
+            0,
+            8,
+            7
+          ],
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#litho_graphite",
+          "uv": [
+            15,
+            4,
+            16,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#litho_graphite",
+          "uv": [
+            0,
+            4,
+            1,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#litho_graphite",
+          "uv": [
+            4,
+            15,
+            12,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#litho_graphite",
+          "uv": [
+            4,
+            0,
+            12,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "name": "left upper trim",
+      "from": [
+        0,
+        15,
+        5
+      ],
+      "to": [
+        3,
+        16,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#litho_steel",
+          "uv": [
+            13,
+            0,
+            16,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#litho_steel",
+          "uv": [
+            0,
+            0,
+            3,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#litho_steel",
+          "uv": [
+            5,
+            0,
+            11,
+            1
+          ],
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#litho_steel",
+          "uv": [
+            5,
+            0,
+            11,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#litho_steel",
+          "uv": [
+            0,
+            5,
+            3,
+            11
+          ],
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "name": "right upper trim",
+      "from": [
+        13,
+        15,
+        5
+      ],
+      "to": [
+        16,
+        16,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#litho_steel",
+          "uv": [
+            0,
+            0,
+            3,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#litho_steel",
+          "uv": [
+            13,
+            0,
+            16,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#litho_steel",
+          "uv": [
+            5,
+            0,
+            11,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#litho_steel",
+          "uv": [
+            5,
+            0,
+            11,
+            1
+          ],
+          "cullface": "east"
+        },
+        "up": {
+          "texture": "#litho_steel",
+          "uv": [
+            13,
+            5,
+            16,
+            11
+          ],
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "name": "lithography bezel",
+      "from": [
+        5,
+        2,
+        1
+      ],
+      "to": [
+        11,
+        3,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#litho_graphite",
+          "uv": [
+            5,
+            13,
+            11,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#litho_graphite",
+          "uv": [
+            1,
+            13,
+            2,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#litho_graphite",
+          "uv": [
+            14,
+            13,
+            15,
+            14
+          ]
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    }
+  }
+}

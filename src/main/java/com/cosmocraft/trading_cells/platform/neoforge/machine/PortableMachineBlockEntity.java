@@ -50,6 +50,7 @@ public abstract class PortableMachineBlockEntity extends BlockEntity
 
     public final boolean isPausedByRedstone() {
         return supportsRedstoneControl()
+                && redstoneMode != MachineRedstoneMode.IGNORE
                 && level != null
                 && redstoneMode.pauses(level.hasNeighborSignal(worldPosition));
     }

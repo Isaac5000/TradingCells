@@ -187,7 +187,11 @@ def validate_pickaxe_coverage(
             block_id = path.relative_to(directory).with_suffix("").as_posix()
             expected_blocks.add(f"{MOD_ID}:{block_id}")
 
-    for identifier in sorted(expected_blocks - tagged_blocks):
+    # Oil is a fluid and oil-bearing bedrock is intentionally unmineable.
+    non_mineable = {f'{MOD_ID}:crude_oil', f'{MOD_ID}:oil_bedrock', f'{MOD_ID}:burning_oil'}
+    for identifier in sorted(tagged_blocks & non_mineable):
+        errors.append(f'{tag_path}: non-mineable oil block in pickaxe tag: {identifier}')
+    for identifier in sorted(expected_blocks - tagged_blocks - non_mineable):
         errors.append(f"{tag_path}: mod block missing from pickaxe tag: {identifier}")
 
 
@@ -448,6 +452,9 @@ def validate_rei_categories(
     category_paths = set(re.findall(r'\bcategory\("([a-z0-9_./-]+)"\)', source))
     if "ArcaneInfusionReiCategory" in source:
         category_paths.add("arcane_infusion")
+    # The blueprint category declares its identifier directly, like arcane infusion.
+    if "OilRigReiCategory" in source:
+        category_paths.add("multiblock")
     expected_keys = {f"category.{MOD_ID}.{path}" for path in category_paths}
 
     language_keys: dict[str, set[str]] = {}

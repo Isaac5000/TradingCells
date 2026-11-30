@@ -1,0 +1,54 @@
+{
+  "status": "historical: original upstream installations, replaced by project-owned skills",
+  "original_lock": {
+    "version": 2,
+    "skills": {
+      "code-review": {
+        "source": "mattpocock/skills",
+        "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
+        "sourceType": "github",
+        "skillPath": "skills/engineering/code-review/SKILL.md",
+        "computedHash": "ce86b40a3d1648a0018b712f0c70704e6c2316b2a9b9e915ab116916a31273dc"
+      },
+      "minecraft-imagegen": {
+        "source": "Jahrome907/minecraft-agent-skills",
+        "commit": "22d61ce6b7a0c5f215008824aa6b94ecc73f2a43",
+        "sourceType": "github",
+        "skillPath": ".agents/skills/minecraft-imagegen/SKILL.md",
+        "computedHash": "5684627107837c2645c908a32b6c976cabf404992cd8651748adc5b81194385d"
+      },
+      "minecraft-modding": {
+        "source": "Jahrome907/minecraft-agent-skills",
+        "commit": "22d61ce6b7a0c5f215008824aa6b94ecc73f2a43",
+        "sourceType": "github",
+        "skillPath": ".agents/skills/minecraft-modding/SKILL.md",
+        "computedHash": "fa3fdaa602dc27f988a67610029a7d0f4b6e8b000005165cf73303409f1dac77"
+      },
+      "minecraft-resource-pack": {
+        "source": "Jahrome907/minecraft-agent-skills",
+        "commit": "22d61ce6b7a0c5f215008824aa6b94ecc73f2a43",
+        "sourceType": "github",
+        "skillPath": ".agents/skills/minecraft-resource-pack/SKILL.md",
+        "computedHash": "cff6c02668b371d122e56f65fabd160d7f039a902334583751c060da6de82ab2"
+      },
+      "minecraft-testing": {
+        "source": "Jahrome907/minecraft-agent-skills",
+        "commit": "22d61ce6b7a0c5f215008824aa6b94ecc73f2a43",
+        "sourceType": "github",
+        "skillPath": ".agents/skills/minecraft-testing/SKILL.md",
+        "computedHash": "aeb24c62d2e198ba3ff084136352652338ef6583825b85028f7ed47544a2304b"
+      },
+      "tdd": {
+        "source": "mattpocock/skills",
+        "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
+        "sourceType": "github",
+        "skillPath": "skills/engineering/tdd/SKILL.md",
+        "computedHash": "e3e0f78ff1c2d52ffefa0378baa1e80e129d359288cf9a56f4e59afcd2aac86c"
+      }
+    }
+  },
+  "graphify": {
+    "previous_version": "0.9.92",
+    "source": "previous tracked project skill; recover through Git history"
+  }
+}

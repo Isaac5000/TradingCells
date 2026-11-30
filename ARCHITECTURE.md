@@ -4,6 +4,69 @@ El mod se organiza por capacidades verticales. Las dependencias de cada feature
 apuntan hacia su dominio y sus puertos, mientras que NeoForge queda en los
 adaptadores y en `platform/neoforge`.
 
+## Microkernel y plugins estaticos
+
+El ADR TC-001 y el ciclo de vida detallado se documentan en
+[PLUGIN_LIFECYCLE.md](docs/architecture/PLUGIN_LIFECYCLE.md).
+Las convenciones Java y GRASP se establecen en
+[CODING_STANDARDS.md](docs/CODING_STANDARDS.md).
+
+La distribucion sigue siendo un unico mod y un unico JAR. El microkernel
+puro, en `kernel/`, contiene `PluginDescriptor` y `PluginPlan`: valida
+identificadores y dependencias, rechaza duplicados, proveedores obligatorios
+ausentes y ciclos (incluidos los opcionales presentes), y obtiene un orden
+topologico estable antes de inicializar contenido.
+
+`platform/neoforge/bootstrap/NeoForgePlugin` adapta ese contrato al ciclo
+de vida de NeoForge. Cada feature posee su clase `adapters/bootstrap/*Plugin`
+para registro de contenido, listeners y capacidades. `PluginCatalog` es la
+composicion explicita de los 16 plugins incluidos, sin reflexion, ServiceLoader,
+classloaders adicionales ni bus de mensajes en los ticks. El catalogo cliente
+es independiente y registra los hooks de renderizado y pantallas por feature.
+Los subscribers anotados de NeoForge que ya son propietarios de una feature
+conservan su mecanismo de registro. No se cargan clases cliente desde el
+catalogo comun.
+
+| Plugin | Dependencias obligatorias directas |
+| --- | --- |
+| energy | ninguna |
+| electronics | ninguna |
+| combat | energy |
+| captures | ninguna |
+| trader | captures |
+| converter | captures |
+| breeders | captures |
+| incubators | captures |
+| infusion | captures |
+| experience | ninguna |
+| logistics | ninguna |
+| farmer | captures |
+| ironfarm | captures |
+| mobfarm | captures, combat |
+| silktouch | ninguna |
+| quarry | captures |
+
+Las dependencias se limitan a los contratos publicos de dominio o
+`adapters/api`. Las capacidades FE e inventario estandar permiten que
+Energy y Logistics colaboren sin depender de sus implementaciones.
+Las reglas de XP compartidas residen en
+`shared/machines/domain/model/ExperienceTransferRules`. MobFarm utiliza
+las APIs publicas de Combat para botin y encantamientos; la seleccion de
+cabezas se centraliza en `CombatHeadDrops`.
+
+No se desactivan registros ni se descargan plugins en caliente: las partidas
+existentes necesitan conservar sus IDs. El kernel admite dependencias
+opcionales, pero no declara ninguna ficticia. Las versiones de todos los
+plugins coinciden con la version del mod. Los paquetes permanecen en un unico
+source set de Gradle; el aislamiento se verifica mediante reglas de arquitectura,
+no mediante classloaders ni compilacion multiproyecto.
+
+Los registros globales de NeoForge, codecs de red, pestanas creativas,
+configuracion e integraciones opcionales son fronteras de composicion de
+plataforma. No se duplican en cada plugin. Las esencias y simulacion de
+criaturas siguen juntas donde comparten catalogos y reglas. No se extraen
+paquetes vacios ni se introduce una abstraccion si no tiene consumidores.
+
 ## Capas
 
 - `domain`: reglas y transiciones puras de Java. No conoce Minecraft, NeoForge,
@@ -26,7 +89,8 @@ las traducciones puras de API permanecen en adaptadores.
 | --- | --- |
 | `trader` | Trader, Autotrader, ofertas de aldeanos y trueque de piglins. |
 | `captures` | Capturadores, datos de entidades capturadas y representacion cliente. |
-| `combat` | Decapitacion, Toque de Guerrero, Fragmentos de la Tormenta y equipo electrico. |
+| `combat` | Decapitacion, Toque de Guerrero, Fragmentos de la Tormenta y armas electricas. |
+| `energy` | Generador, condensadores, cargadores, persistencia y capacidades FE. |
 | `breeders` | Alimentos, coste, tiempo y produccion de criaderos. |
 | `incubators` | Crecimiento de entidades capturadas. |
 | `farmer` | Cultivos para aldeanos y piglins, fortuna, mejora de velocidad y desgaste de azadas. |
@@ -126,7 +190,7 @@ temporizados.
 `MobFarmCycleRules` y `VanillaSwordTier` viven en
 `shared/mobfarm/domain/model`. Son reglas puras para duracion, bajas simuladas,
 progreso y filtros; no conocen entidades,
-inventarios, botin ni NeoForge. `MobFarmWeaponSnapshot` centraliza en la plataforma
+inventarios, botin ni NeoForge. `MobFarmWeaponSnapshot` centraliza en los adaptadores de MobFarm
 la lectura inmutable de tier y encantamientos. No existen Block Entities ni
 pantallas independientes para cada familia. La granja general usa el modelo
 de criatura; la granja de interacciones tiene ejecucion aislada propia, sin
@@ -147,9 +211,11 @@ capa de composicion.
 ## Composicion
 
 Los adaptadores dependen de puertos de entrada, nunca de servicios concretos.
-`FeatureComposition` es el unico lugar que construye servicios. La
-configuracion concreta se instala con `FeatureSettingsProvider` y
-`NeoForgeFeatureSettingsAdapter`.
+Cada feature que necesita casos de uso dispone de su propia clase
+`adapters/bootstrap/*Composition`, unica responsable de construir sus servicios.
+Se conservan las instancias compartidas y las fabricas de la composicion anterior.
+La configuracion concreta se instala con `FeatureSettingsProvider` y
+`NeoForgeFeatureSettingsAdapter`; solo las composiciones locales la consultan.
 
 Los IDs de registro, claves NBT y recursos no dependen del paquete Java, por lo
 que la reorganizacion conserva la compatibilidad de mundos.
@@ -218,7 +284,11 @@ calentamiento para no contaminar las metricas con la carga inicial.
 - acceso a `captures` solo por su frontera publica;
 - acceso a `combat` solo por dominio o su API publica;
 - independencia del shared kernel;
-- composicion de servicios exclusivamente en `FeatureComposition`;
+- composicion de servicios exclusivamente en su raiz local;
+- declaracion exacta de las dependencias laterales, incluyendo referencias Java
+  completamente cualificadas, mediante `checkPluginBoundaries`;
+- independencia del microkernel y de infraestructura de maquinas/XP/fluidos;
+- cobertura de los catalogos comun y cliente por los plugins activos;
 - ausencia de GameTests de produccion en `src/main`.
 
 `checkGraphicsBackendIndependence` recorre todo `src/main/java`, rechaza

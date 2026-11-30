@@ -7,6 +7,7 @@ import com.cosmocraft.trading_cells.feature.infusion.domain.model.ArcaneInfusion
 import com.cosmocraft.trading_cells.feature.infusion.domain.model.ArcaneInfusionDecision;
 import com.cosmocraft.trading_cells.shared.machines.domain.model.MinecraftExperience;
 import com.cosmocraft.trading_cells.platform.neoforge.event.HighLevelEnchantmentPalette;
+import com.cosmocraft.trading_cells.platform.neoforge.experience.MachineExperienceAccount;
 
 final class InfusionExperienceDomainVerification {
     private InfusionExperienceDomainVerification() {
@@ -15,6 +16,7 @@ final class InfusionExperienceDomainVerification {
     static void verify() {
         verifyArcaneInfusion();
         verifyExperienceStorage();
+        verifyMachineExperienceBudget();
         verifyHighLevelEnchantmentColors();
     }
 
@@ -113,6 +115,23 @@ final class InfusionExperienceDomainVerification {
                 "Depositing at int capacity must transfer only the remaining safe points");
         require(storage.withdrawAll(21_863, 0.0F, 100_000) == 75_704,
                 "Withdraw all must stop at the player's remaining int XP capacity");
+    }
+
+    private static void verifyMachineExperienceBudget() {
+        int[] notifications = {0};
+        var account = new MachineExperienceAccount(() -> notifications[0]++);
+        account.setRaw(10);
+        require(account.inputBudget(20) == 10, "Recipe mode accepts only the missing points");
+        require(account.inputBudget(5) == 0, "Surplus XP blocks recipe-mode input");
+        require(account.inputBudget(Integer.MIN_VALUE) == 0, "Invalid negative cost cannot overflow into free capacity");
+        require(!account.spend(11) && account.amount() == 10, "Failed spending leaves the account unchanged");
+        require(account.spend(3) && account.amount() == 7 && notifications[0] == 1,
+                "Successful spending changes the balance and notifies once");
+        account.toggleMode();
+        require(account.inputBudget(0) == Integer.MAX_VALUE - 7 && notifications[0] == 2,
+                "Fill mode is limited only by the remaining capacity");
+        account.clear();
+        require(account.amount() == 0 && !account.fillStorage(), "Clear restores the initial state");
     }
 
     private static void verifyHighLevelEnchantmentColors() {

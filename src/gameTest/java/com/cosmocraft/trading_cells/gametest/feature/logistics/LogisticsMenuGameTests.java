@@ -147,6 +147,11 @@ public final class LogisticsMenuGameTests {
                     helper.assertValueEqual(count(source, Items.OAK_LOG), 7, "Pickup consumes exactly one log");
                     menu.handleAction(player, action(menu, NetworkTerminalActionPayload.Action.GHOST, 1));
                     helper.assertTrue(menu.craftingResult().is(Items.OAK_PLANKS), "Ghost grid previews real recipe");
+                    menu.craftingGrid().stream().filter(stack -> !stack.isEmpty()).findFirst().orElseThrow().setCount(0);
+                    menu.craftingResult().setCount(0);
+                    helper.assertTrue(menu.craftingGrid().stream().anyMatch(stack -> stack.is(Items.OAK_LOG)),
+                            "External ghost-grid mutation cannot alter server ingredients");
+                    helper.assertValueEqual(menu.craftingResult().getCount(), 4, "External preview mutation is isolated");
                     menu.handleAction(player, action(menu, NetworkTerminalActionPayload.Action.CURSOR_DEPOSIT, 1));
                     helper.assertTrue(menu.getCarried().isEmpty(), "Deposit clears only transferred cursor items");
                     menu.handleAction(player, action(menu, NetworkTerminalActionPayload.Action.CRAFT_CURSOR, 1));
@@ -186,6 +191,29 @@ public final class LogisticsMenuGameTests {
         helper.assertTrue(profile.allows(rule -> false), "Blacklist permits other resources");
         var roundTrip = PipeConfigurationClipboard.paste(PipeConfigurationClipboard.copy(pasted), original);
         helper.assertValueEqual(roundTrip.profile(LogisticsResourceType.ITEM), profile, "Clipboard roundtrip exact");
+        var partial = PipeConfigurationClipboard.paste("""
+                {"schema_version":1,"priority":[],"item":{"enabled":"true","channel":{},"mode":"unknown",
+                "routing":null,"rules":[false,{"kind":"ID","id":"minecraft:diamond","action":"unknown",
+                "component_match":"EXACT","components":"not compound",
+                "target":{"dimension":"minecraft:overworld","x":"invalid","y":64,"z":0}}]}}
+                """, pasted);
+        var partialProfile = partial.profile(LogisticsResourceType.ITEM);
+        helper.assertValueEqual(partial.priority(), 35, "Malformed priority preserves current value");
+        helper.assertFalse(partialProfile.enabled(), "Nonboolean activation preserves current value");
+        helper.assertValueEqual(partialProfile.channel(), profile.channel(), "Malformed channel preserves current value");
+        helper.assertValueEqual(partialProfile.filterMode(), profile.filterMode(), "Unknown filter mode preserves current value");
+        helper.assertValueEqual(partialProfile.routingMode(), profile.routingMode(), "Null routing preserves current value");
+        helper.assertValueEqual(partialProfile.filters().size(), 1, "Malformed sibling does not discard valid rule");
+        var partialRule = partialProfile.filters().getFirst();
+        helper.assertValueEqual(partialRule.key(), "minecraft:diamond", "Valid resource retained");
+        helper.assertValueEqual(partialRule.action(), PipeFilterRule.Action.ALLOW, "Invalid action defaults to allow");
+        helper.assertValueEqual(partialRule.componentMatch(), PipeFilterRule.ComponentMatch.IGNORE, "Malformed components ignored");
+        helper.assertTrue(partialRule.target() == null, "Malformed target ignored independently");
+        for (String invalid : List.of("[]", "{", "{\"schema_version\":2}")) {
+            var unchanged = PipeConfigurationClipboard.paste(invalid, pasted);
+            helper.assertValueEqual(unchanged.profile(LogisticsResourceType.ITEM), profile, "Invalid root preserves profile");
+            helper.assertValueEqual(unchanged.priority(), pasted.priority(), "Invalid root preserves priority");
+        }
         var whitelist = new PipeResourceProfile(true, "", List.of(), PipeResourceProfile.FilterMode.WHITELIST);
         helper.assertFalse(whitelist.allows(rule -> false), "Empty whitelist accepts nothing");
         helper.assertTrue(new PipeResourceProfile(true, "", profile.filters(), PipeResourceProfile.FilterMode.OFF)

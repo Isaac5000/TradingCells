@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "OMO",
+    "CPG",
+    "ORO"
+  ],
+  "key": {
+    "O": "minecraft:crying_obsidian",
+    "M": "trading_cells:memory_module",
+    "C": "trading_cells:electromagnetic_coil",
+    "P": "trading_cells:processing_unit",
+    "G": "minecraft:diamond",
+    "R": "trading_cells:io_interface"
+  },
+  "result": {
+    "id": "trading_cells:quantum_synthesizer",
+    "count": 1
+  },
+  "show_notification": false
+}

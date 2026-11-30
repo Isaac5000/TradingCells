@@ -3,7 +3,7 @@ package com.cosmocraft.trading_cells.feature.experience.adapters.input;
 import com.cosmocraft.trading_cells.feature.experience.adapters.output.ExperienceStorageRegistrationAdapter;
 import com.cosmocraft.trading_cells.feature.experience.application.port.input.ExperienceStorageUseCase;
 import com.cosmocraft.trading_cells.feature.experience.domain.model.ExperienceTransferAction;
-import com.cosmocraft.trading_cells.platform.neoforge.bootstrap.FeatureComposition;
+import com.cosmocraft.trading_cells.feature.experience.adapters.bootstrap.ExperienceComposition;
 import com.cosmocraft.trading_cells.platform.neoforge.experience.PlayerExperienceTransfer;
 import com.cosmocraft.trading_cells.platform.neoforge.fluid.ExperienceFluidHandler;
 import com.cosmocraft.trading_cells.platform.neoforge.fluid.ExperienceFluidHandlers;
@@ -29,7 +29,7 @@ public final class ExperienceStorageBlockEntity extends PortableMachineBlockEnti
     public static final int CAPACITY = Integer.MAX_VALUE;
     static final String STORED_EXPERIENCE_TAG = "StoredExperience";
 
-    private final ExperienceStorageUseCase service = FeatureComposition.experienceStorage();
+    private final ExperienceStorageUseCase service = ExperienceComposition.experienceStorage();
     private final ExperienceFluidHandler fluidHandler = ExperienceFluidHandlers.bidirectional(
             this::storedExperience,
             this::setStoredExperienceRaw,

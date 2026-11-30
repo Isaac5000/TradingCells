@@ -52,7 +52,7 @@ public final class LogisticsPipeBlockEntity extends BlockEntity implements Logis
 
                 @Override
                 public ItemStack removeItem(int slot, int count) {
-                    CompoundTag profiles = face(direction).saveActiveProfiles();
+                    CompoundTag profiles = faceForNetwork(direction).saveActiveProfiles();
                     return PipeUpgradeItem.withProfiles(super.removeItem(slot, count), profiles);
                 }
 
@@ -63,7 +63,7 @@ public final class LogisticsPipeBlockEntity extends BlockEntity implements Logis
                     super.setItem(slot, stack);
                     if (!loadingUpgrades && replacement && !stack.isEmpty()) {
                         CompoundTag profile = PipeUpgradeItem.storedProfiles(stack);
-                        face(direction).loadActiveProfiles(profile == null ? new CompoundTag() : profile);
+                        faceForNetwork(direction).loadActiveProfiles(profile == null ? new CompoundTag() : profile);
                         writeInstalledProfile(direction);
                         changed(true);
                     }
@@ -87,7 +87,13 @@ public final class LogisticsPipeBlockEntity extends BlockEntity implements Logis
         return kind().supports(type);
     }
 
+    /** Returns editable settings detached from the live network. Apply them through the validated setters. */
     public PipeFaceConfiguration face(Direction direction) {
+        return faceForNetwork(direction).copy();
+    }
+
+    /** Trusted server-side network readers borrow the configuration without serializing NBT. */
+    PipeFaceConfiguration faceForNetwork(Direction direction) {
         return faces.get(direction);
     }
 
@@ -96,12 +102,12 @@ public final class LogisticsPipeBlockEntity extends BlockEntity implements Logis
     }
 
     public boolean isConnectedToPipe(Direction direction) {
-        if (level == null || face(direction).pipeDisconnected()) {
+        if (level == null || faceForNetwork(direction).pipeDisconnected()) {
             return false;
         }
         BlockEntity neighbor = loadedNeighbor(direction);
         return neighbor instanceof LogisticsPipeBlockEntity other
-                && !other.face(direction.getOpposite()).pipeDisconnected()
+                && !other.faceForNetwork(direction.getOpposite()).pipeDisconnected()
                 && kind().connectsTo(other.kind());
     }
 
@@ -123,12 +129,12 @@ public final class LogisticsPipeBlockEntity extends BlockEntity implements Logis
     }
 
     public void cycleSide(Direction direction) {
-        PipeFaceConfiguration configuration = face(direction);
+        PipeFaceConfiguration configuration = faceForNetwork(direction);
         if (isNeighborPipe(direction)) {
             boolean disconnect = isConnectedToPipe(direction);
             configuration.setPipeDisconnected(disconnect);
             if (loadedNeighbor(direction) instanceof LogisticsPipeBlockEntity other) {
-                other.face(direction.getOpposite()).setPipeDisconnected(disconnect);
+                other.faceForNetwork(direction.getOpposite()).setPipeDisconnected(disconnect);
                 other.changed(true);
             }
             changed(true);
@@ -142,13 +148,13 @@ public final class LogisticsPipeBlockEntity extends BlockEntity implements Logis
     }
 
     public void setMode(Direction direction, PipeSideMode mode) {
-        face(direction).setMode(mode, true);
+        faceForNetwork(direction).setMode(mode, true);
         changed(true);
         refreshConnections();
     }
 
     public void setPriority(Direction direction, int priority) {
-        face(direction).setPriority(priority);
+        faceForNetwork(direction).setPriority(priority);
         changed(true);
     }
 
@@ -164,7 +170,7 @@ public final class LogisticsPipeBlockEntity extends BlockEntity implements Logis
     }
 
     private void upgradesChanged(Direction direction) {
-        face(direction).setUpgradeTier(highestInstalledTier(direction));
+        faceForNetwork(direction).setUpgradeTier(highestInstalledTier(direction));
         changed(true);
     }
 
@@ -174,7 +180,7 @@ public final class LogisticsPipeBlockEntity extends BlockEntity implements Logis
     }
 
     private void writeInstalledProfile(Direction direction) {
-        PipeUpgradeItem.withProfiles(upgrades.get(direction).getItem(0), face(direction).saveActiveProfiles());
+        PipeUpgradeItem.withProfiles(upgrades.get(direction).getItem(0), faceForNetwork(direction).saveActiveProfiles());
     }
 
     public void reclaimLegacyUpgrades(Direction direction, net.minecraft.world.entity.player.Player player) {
@@ -199,14 +205,14 @@ public final class LogisticsPipeBlockEntity extends BlockEntity implements Logis
     }
 
     private void applyFaceConfiguration(Direction direction, PipeFaceConfiguration requested, boolean allowModeChange) {
-        face(direction).applyEditableSettings(requested, allowModeChange);
+        faceForNetwork(direction).applyEditableSettings(requested, allowModeChange);
         writeInstalledProfile(direction);
         changed(true);
         refreshConnections();
     }
 
     public void applyFaceModeAndPriority(Direction direction, PipeFaceConfiguration requested) {
-        PipeFaceConfiguration configuration = face(direction);
+        PipeFaceConfiguration configuration = faceForNetwork(direction);
         configuration.setMode(requested.mode(), true);
         configuration.setPriority(requested.priority());
         changed(true);
@@ -218,7 +224,7 @@ public final class LogisticsPipeBlockEntity extends BlockEntity implements Logis
             PipeUpgradeTier replacement,
             ItemStack replacementStack
     ) {
-        PipeFaceConfiguration configuration = face(direction);
+        PipeFaceConfiguration configuration = faceForNetwork(direction);
         ItemStack returned = PipeUpgradeItem.withProfiles(upgrades.get(direction).getItem(0).copy(),
                 configuration.saveActiveProfiles());
         upgrades.get(direction).setItem(0, replacementStack.copyWithCount(replacement == PipeUpgradeTier.BARE ? 0 : 1));
@@ -240,7 +246,7 @@ public final class LogisticsPipeBlockEntity extends BlockEntity implements Logis
         BlockState updated = current;
         boolean configurationChanged = false;
         for (Direction direction : Direction.values()) {
-            PipeFaceConfiguration face = face(direction);
+            PipeFaceConfiguration face = faceForNetwork(direction);
             PipeConnection connection = PipeConnection.NONE;
             if (isConnectedToPipe(direction) || isConnectedBridge(direction)) {
                 connection = PipeConnection.PIPE;
@@ -286,7 +292,7 @@ public final class LogisticsPipeBlockEntity extends BlockEntity implements Logis
             var inventory = upgrades.get(direction);
             for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
                 if (!inventory.getItem(slot).isEmpty()) {
-                    drops.add(PipeUpgradeItem.withProfiles(inventory.getItem(slot).copy(), face(direction).saveActiveProfiles()));
+                    drops.add(PipeUpgradeItem.withProfiles(inventory.getItem(slot).copy(), faceForNetwork(direction).saveActiveProfiles()));
                 }
             }
             for (ItemStack legacy : legacyUpgrades.get(direction)) { drops.add(legacy.copy()); }
@@ -339,11 +345,11 @@ public final class LogisticsPipeBlockEntity extends BlockEntity implements Logis
             pending.clear();
             for (int slot = 0; slot < (version < 2 ? 4 : 1); slot++) {
                 ItemStack stack = input.read("Upgrade" + direction.getSerializedName() + slot, ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
-                if (version == 0 && slot == 0 && face(direction).upgradeTier() != PipeUpgradeTier.BARE) {
-                    stack = LogisticsRegistrationAdapter.upgradeItem(face(direction).upgradeTier()).get().getDefaultInstance();
+                if (version == 0 && slot == 0 && faceForNetwork(direction).upgradeTier() != PipeUpgradeTier.BARE) {
+                    stack = LogisticsRegistrationAdapter.upgradeItem(faceForNetwork(direction).upgradeTier()).get().getDefaultInstance();
                 }
                 if (stack.getItem() instanceof PipeUpgradeItem) {
-                    candidates.add(PipeUpgradeItem.withProfiles(stack.copyWithCount(1), face(direction).saveActiveProfiles()));
+                    candidates.add(PipeUpgradeItem.withProfiles(stack.copyWithCount(1), faceForNetwork(direction).saveActiveProfiles()));
                 }
             }
             if (version < 2) {
@@ -357,7 +363,7 @@ public final class LogisticsPipeBlockEntity extends BlockEntity implements Logis
                 }
             }
             inventory.setItem(0, candidates.isEmpty() ? ItemStack.EMPTY : candidates.getFirst());
-            face(direction).setUpgradeTier(highestInstalledTier(direction));
+            faceForNetwork(direction).setUpgradeTier(highestInstalledTier(direction));
         }
         loadingUpgrades = false;
         if (level instanceof ServerLevel serverLevel) {
@@ -373,9 +379,9 @@ public final class LogisticsPipeBlockEntity extends BlockEntity implements Logis
         output.putLong("LogisticsRevision", revision);
         output.putInt("UpgradeSlotsVersion", 2);
         for (Direction direction : Direction.values()) {
-            output.store(FACE_PREFIX + direction.getSerializedName(), CompoundTag.CODEC, face(direction).save());
+            output.store(FACE_PREFIX + direction.getSerializedName(), CompoundTag.CODEC, faceForNetwork(direction).save());
             output.store("Upgrade" + direction.getSerializedName() + 0, ItemStack.OPTIONAL_CODEC,
-                    PipeUpgradeItem.withProfiles(upgrades.get(direction).getItem(0).copy(), face(direction).saveActiveProfiles()));
+                    PipeUpgradeItem.withProfiles(upgrades.get(direction).getItem(0).copy(), faceForNetwork(direction).saveActiveProfiles()));
             var pending = legacyUpgrades.get(direction);
             for (int slot = 0; slot < pending.size(); slot++) {
                 output.store("LegacyUpgrade" + direction.getSerializedName() + slot, ItemStack.OPTIONAL_CODEC, pending.get(slot));
@@ -398,7 +404,7 @@ public final class LogisticsPipeBlockEntity extends BlockEntity implements Logis
     }
 
     private boolean isConnectedBridge(Direction direction) {
-        if (level == null || face(direction).pipeDisconnected()) {
+        if (level == null || faceForNetwork(direction).pipeDisconnected()) {
             return false;
         }
         BlockEntity neighbor = loadedNeighbor(direction);

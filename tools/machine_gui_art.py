@@ -6,11 +6,11 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "tools/assets/machine_gui/themes_atlas.png"
 OUTPUT = ROOT / "src/main/resources/assets/trading_cells/textures/gui"
 FRAME_OUTSETS = (21, 12, 6)
-THEMES = ("farmer", "piglin_farmer", "quarry", "piglin_quarry", "villager_breeder",
+THEMES = ("farmer", "piglin_farmer", "quarry", None, "villager_breeder",
           "piglin_breeder", "trader", "piglin_trader", "iron_farm", "converter", "simulation", "infusion")
 SCREENS = {
     "farmer": ("farmer", (348, 204)), "piglin_farmer": ("piglin_farmer", (348, 204)),
-    "quarry": ("quarry", (348, 204)), "piglin_quarry": ("piglin_quarry", (348, 204)),
+    "quarry": ("quarry", (348, 204)),
     "villager_breeder": ("villager_breeder", (204, 204)),
     "piglin_breeder": ("piglin_breeder", (204, 204)),
     "villager_incubator": ("villager_breeder", (204, 204)),
@@ -67,6 +67,8 @@ def generated_assets():
     result = {}
     with Image.open(SOURCE) as atlas:
         for index, name in enumerate(THEMES):
+            if name is None:
+                continue  # Former atlas tile is unused; keep later tile positions unchanged.
             col, row = index % 4, index // 4
             # The generated sheet has a small unused strip below the third row.
             x0, x1 = (0, 362, 724, 1086, 1448)[col:col + 2]

@@ -1,5 +1,9 @@
 package com.cosmocraft.trading_cells.platform.neoforge.registration;
 
+import com.cosmocraft.trading_cells.feature.electronics.adapters.output.ElectronicsRegistrationAdapter;
+import com.cosmocraft.trading_cells.feature.energy.adapters.output.EnergyRegistrationAdapter;
+import com.cosmocraft.trading_cells.feature.energy.adapters.output.OilRegistration;
+
 import com.cosmocraft.trading_cells.feature.trader.adapters.output.AutotraderRegistrationAdapter;
 import com.cosmocraft.trading_cells.feature.breeders.adapters.output.BreederRegistrationAdapter;
 import com.cosmocraft.trading_cells.feature.captures.adapters.output.CaptureRegistrationAdapter;
@@ -41,8 +45,6 @@ public final class CreativeTabRegistration {
                         output.accept(LogisticsRegistrationAdapter.TERMINAL_ITEM.get());
                         output.accept(LogisticsRegistrationAdapter.CRAFTING_TERMINAL_ITEM.get());
                         output.accept(CombatRegistrationAdapter.STORM_SHARD_ITEM.get());
-                        output.accept(CombatRegistrationAdapter.CAPACITOR.get());
-                        output.accept(CombatRegistrationAdapter.STATION_ITEM.get());
                         output.accept(CombatRegistrationAdapter.BATON.get());
                         output.accept(CombatRegistrationAdapter.WELDER.get());
                         parameters.holders().lookup(Registries.ENCHANTMENT)
@@ -116,7 +118,6 @@ public final class CreativeTabRegistration {
                         output.accept(BreederRegistrationAdapter.PIGLIN_BREEDER_ITEM.get());
                         output.accept(IncubatorRegistrationAdapter.PIGLIN_INCUBATOR_ITEM.get());
                         output.accept(FarmerRegistrationAdapter.PIGLIN_FARMER_ITEM.get());
-                        output.accept(QuarryRegistrationAdapter.PIGLIN_QUARRY_ITEM.get());
                     })
                     .build());
 
@@ -134,6 +135,26 @@ public final class CreativeTabRegistration {
                         output.accept(MobFarmRegistrationAdapter.ESSENCE_EXTRACTOR.get());
                         output.accept(MobFarmRegistrationAdapter.EMPTY_VIAL.get());
                         MobFarmRegistrationAdapter.MODEL_BASES.forEach(item -> output.accept(item.get()));
+                    })
+                    .build());
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ELECTRONICS_TAB =
+            Registration.CREATIVE_MODE_TABS.register("electronics_tab", () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup." + TradingCells.MOD_ID + ".electronics"))
+                    .icon(() -> ElectronicsRegistrationAdapter.CIRCUIT_BOARD.get().getDefaultInstance())
+                    .displayItems((parameters, output) -> {
+                        output.accept(EnergyRegistrationAdapter.GENERATOR_ITEM.get());
+                        output.accept(EnergyRegistrationAdapter.STATION_ITEM.get());
+                        output.accept(EnergyRegistrationAdapter.CAPACITOR.get());
+                        output.accept(OilRegistration.DEPOSIT_ITEM.get());
+                        output.accept(OilRegistration.DRILL_ITEM.get());
+                        output.accept(OilRegistration.FRAME_ITEM.get());
+                        output.accept(OilRegistration.MOTOR_ITEM.get());
+                        output.accept(OilRegistration.ENERGY_PORT_ITEM.get());
+                        output.accept(OilRegistration.OUTPUT_PORT_ITEM.get());
+                        output.accept(OilRegistration.BUCKET.get());
+                        ElectronicsRegistrationAdapter.machineItems().forEach(item -> output.accept(item.get()));
+                        ElectronicsRegistrationAdapter.components().forEach(item -> output.accept(item.get()));
                     })
                     .build());
 

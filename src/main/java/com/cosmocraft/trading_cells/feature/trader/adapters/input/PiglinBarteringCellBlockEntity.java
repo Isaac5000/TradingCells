@@ -2,7 +2,7 @@ package com.cosmocraft.trading_cells.feature.trader.adapters.input;
 
 import com.cosmocraft.trading_cells.feature.captures.adapters.api.CapturedMobStackAdapter;
 import com.cosmocraft.trading_cells.feature.captures.domain.model.CapturedMobKind;
-import com.cosmocraft.trading_cells.platform.neoforge.bootstrap.FeatureComposition;
+import com.cosmocraft.trading_cells.feature.trader.adapters.bootstrap.TraderComposition;
 import com.cosmocraft.trading_cells.feature.trader.adapters.output.TraderRegistrationAdapter;
 import com.cosmocraft.trading_cells.feature.trader.application.port.input.PiglinBarterUseCase;
 import com.cosmocraft.trading_cells.feature.trader.domain.model.PiglinBarterCycle;
@@ -57,7 +57,7 @@ public class PiglinBarteringCellBlockEntity extends BlockEntity
     private static final int[] BOTTOM_SLOTS = new int[]{OUTPUT_SLOT};
     private static final int[] NO_SLOTS = new int[0];
 
-    private final PiglinBarterUseCase barterService = FeatureComposition.piglinBarter();
+    private final PiglinBarterUseCase barterService = TraderComposition.piglinBarter();
     private @Nullable CompoundTag storedPiglinData;
     private ItemStack goldBuffer = ItemStack.EMPTY;
     private ItemStack outputBuffer = ItemStack.EMPTY;
@@ -604,10 +604,10 @@ public class PiglinBarteringCellBlockEntity extends BlockEntity
     @Override
     public int @NonNull [] getSlotsForFace(@NonNull Direction direction) {
         if (direction == Direction.UP) {
-            return TOP_SLOTS;
+            return TOP_SLOTS.clone();
         }
         if (direction == Direction.DOWN) {
-            return BOTTOM_SLOTS;
+            return BOTTOM_SLOTS.clone();
         }
         return NO_SLOTS;
     }

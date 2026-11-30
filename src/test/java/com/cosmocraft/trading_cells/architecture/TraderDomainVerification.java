@@ -16,6 +16,7 @@ final class TraderDomainVerification {
         verifyOfferLifecycle();
         verifyOfferSelection();
         verifyTemporaryTradeDiscounts();
+        verifyCommonDiscounts();
         verifyPiglinBarterRules();
     }
 
@@ -83,6 +84,24 @@ final class TraderDomainVerification {
                 "Discount lookup must follow stable offer identity rather than list index");
         require(TradeDiscountPolicy.nextExpiry(reordered) == 300L,
                 "The earliest independent offer expiry must schedule the next price refresh");
+    }
+
+    private static void verifyCommonDiscounts() {
+        var novice = TradeDiscountPolicy.commonDiscounts(1, -5);
+        require(novice.careerReduction() == 0 && novice.cureReduction() == 0
+                        && novice.rawCureDiscount() == -5,
+                "Negative cure data cannot discount prices but stays visible to the cache");
+        require(novice.automaticReduction(8, false) == 0, "No automatic discount without layers");
+        require(novice.automaticReduction(8, true) == 1, "Temporary discount is one unit");
+        var veteran = TradeDiscountPolicy.commonDiscounts(5, 2);
+        require(veteran.careerReduction() == 4 && veteran.cureReduction() == 2,
+                "Career and cure layers are independent");
+        require(veteran.automaticReduction(20, false) == 6, "Both permanent layers apply");
+        require(veteran.automaticReduction(20, true) == 7, "Temporary layer adds once");
+        require(veteran.automaticReduction(4, true) == 3, "Automatic price remains at least one");
+        require(veteran.automaticReduction(1, true) == 0, "One-unit base price cannot be discounted");
+        require(TradeDiscountPolicy.commonDiscounts(5, Integer.MAX_VALUE).automaticReduction(64, true) == 63,
+                "Large discounts must not overflow the automatic calculation");
     }
 
     private static void verifyPiglinBarterRules() {

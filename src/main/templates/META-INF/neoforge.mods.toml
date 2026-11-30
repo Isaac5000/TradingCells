@@ -20,6 +20,9 @@ config="trading_cells.mobfarm.mixins.json"
 config="trading_cells.combat.mixins.json"
 
 [[mixins]]
+config="trading_cells.energy.mixins.json"
+
+[[mixins]]
 config="trading_cells.registry.mixins.json"
 
 [[mixins]]

@@ -69,7 +69,7 @@ abstract class SimulationInventoryBlockEntity extends PortableMachineBlockEntity
         return slot < firstOutput && canChangeInput(slot) && acceptsInput(slot, stack);
     }
 
-    @Override public int[] getSlotsForFace(Direction side) { return side == Direction.DOWN ? outputSlots : allSlots; }
+    @Override public int[] getSlotsForFace(Direction side) { return (side == Direction.DOWN ? outputSlots : allSlots).clone(); }
     @Override public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction side) {
         return side != Direction.DOWN && canPlaceItem(slot, stack);
     }

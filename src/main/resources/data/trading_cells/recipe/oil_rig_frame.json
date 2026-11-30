@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "I I",
+    " I ",
+    "I I"
+  ],
+  "key": {
+    "I": "trading_cells:iron_plate"
+  },
+  "result": {
+    "id": "trading_cells:oil_rig_frame",
+    "count": 8
+  },
+  "show_notification": false
+}

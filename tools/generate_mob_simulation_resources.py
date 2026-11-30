@@ -138,12 +138,9 @@ def resources():
         for z in (2, 12):
             table_boxes.append(([x, 0, z], [x + 2, 10, z + 2]))
     add(f"{ASSETS}/models/block/essence_workbench.json", block_model(outlined_union(table_boxes, "base")))
-    add(f"{ASSETS}/models/block/essence_stabilizer.json", {"parent": "minecraft:block/block",
-        "textures": {"atlas": "trading_cells:block/essence_stabilizer", "particle": "#atlas"},
-        "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": {
-            face: {"texture": "#atlas", "uv": uv, "cullface": face} for face, uv in {
-                "up": [0, 0, 8, 8], "north": [8, 0, 16, 8], "down": [8, 8, 16, 16],
-                "south": [0, 8, 8, 16], "east": [0, 8, 8, 16], "west": [0, 8, 8, 16]}.items()}}]})
+    # Geometry and nine 16x16 textures are owned by generate_essence_stabilizer_model.py.
+    # Keep only its blockstate/item/loot here. Otherwise --write would undo the 3D model.
+    # checkEssenceStabilizer3DAssets validates that independent generated source.
     for name in ("mob_farm", "essence_workbench", "essence_stabilizer", "entity_interaction_farm"):
         add(f"{ASSETS}/blockstates/{name}.json", {"variants": {
             f"facing={facing}": {"model": f"trading_cells:block/{name}", "y": index * 90}

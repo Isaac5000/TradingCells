@@ -1,0 +1,10 @@
+{
+  "dimension": "example_moon:dimension",
+  "biome": "example_moon:dunes",
+  "source_kind": "overworld",
+  "materials": {
+    "trading_cells:stone": 500,
+    "trading_cells:terrain_sand": 6500,
+    "trading_cells:diamond": 200
+  }
+}

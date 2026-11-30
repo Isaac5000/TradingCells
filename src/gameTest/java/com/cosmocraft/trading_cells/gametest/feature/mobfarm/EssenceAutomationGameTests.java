@@ -11,7 +11,7 @@ import com.cosmocraft.trading_cells.feature.mobfarm.domain.model.EssenceTier;
 import com.cosmocraft.trading_cells.gametest.shared.BlockEntityStateFixtures;
 import com.cosmocraft.trading_cells.gametest.shared.GameTestCase;
 import com.cosmocraft.trading_cells.gametest.shared.GameTestFixtures;
-import com.cosmocraft.trading_cells.platform.neoforge.mobfarm.MobFarmLootTables;
+import com.cosmocraft.trading_cells.feature.mobfarm.adapters.minecraft.MobFarmLootTables;
 import com.cosmocraft.trading_cells.platform.neoforge.registration.ExperienceFluidRegistration;
 import java.util.List;
 import net.minecraft.core.Direction;
@@ -35,7 +35,9 @@ public final class EssenceAutomationGameTests {
     private EssenceAutomationGameTests() { }
     public static List<GameTestCase> tests() {
         return List.of(new GameTestCase("essence_external_classification_migration", 40, EssenceAutomationGameTests::classification),
+                new GameTestCase("essence_detached_state_isolation", 40, EssenceAutomationGameTests::detachedStateIsolation),
                 new GameTestCase("essence_stabilization_four_tiers", 40, EssenceAutomationGameTests::stabilization),
+                new GameTestCase("essence_stabilizer_lab_hitbox", 40, EssenceAutomationGameTests::laboratoryHitbox),
                 new GameTestCase("essence_shared_xp_quota_rollback", 40, EssenceAutomationGameTests::experience),
                 new GameTestCase("infuser_locked_continuous_bottles", 40, EssenceAutomationGameTests::bottles),
                 new GameTestCase("infuser_missing_locked_recipe", 40, EssenceAutomationGameTests::missingRecipe),
@@ -47,6 +49,63 @@ public final class EssenceAutomationGameTests {
                 new GameTestCase("essence_directional_inputs", 40, EssenceAutomationGameTests::directionalInputs),
                 new GameTestCase("infuser_shapeless_and_ghost_lock", 40, EssenceAutomationGameTests::shapelessAndGhost),
                 new GameTestCase("infuser_live_datapack_reload", 400, EssenceAutomationGameTests::datapackReload));
+    }
+
+    private static void laboratoryHitbox(GameTestHelper helper) {
+        // The old AbstractPortableMachineBlock cage hitbox must not survive the
+        // switch to a low-profile laboratory analyzer.
+        var pos = helper.absolutePos(GameTestFixtures.TEST_POS);
+        var base = MobFarmRegistrationAdapter.STABILIZER.get().defaultBlockState();
+        var north = net.minecraft.world.phys.shapes.Shapes.or(
+                net.minecraft.world.level.block.Block.box(0, 0, 0, 16, 3.5, 16),
+                net.minecraft.world.level.block.Block.box(2.4, 3.5, 4.65, 5.6, 3.9, 7.85),
+                net.minecraft.world.level.block.Block.box(6.4, 3.5, 7.05, 9.6, 3.9, 10.25),
+                net.minecraft.world.level.block.Block.box(10.4, 3.5, 4.65, 13.6, 3.9, 7.85),
+                net.minecraft.world.level.block.Block.box(6.4, 3.5, 2.25, 9.6, 3.9, 5.45),
+                net.minecraft.world.level.block.Block.box(1.1, 3.5, 10.5, 14.9, 11.8, 16),
+                net.minecraft.world.level.block.Block.box(7.55, 11.8, 10.5, 8.45, 13.6, 11.4),
+                net.minecraft.world.level.block.Block.box(6.9, 13.05, 7.7, 9.1, 13.6, 10.5)
+        ).optimize();
+        var noDifference = net.minecraft.world.phys.shapes.BooleanOp.NOT_SAME;
+        var yesOverlap = net.minecraft.world.phys.shapes.BooleanOp.AND;
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            var state = base.setValue(
+                    com.cosmocraft.trading_cells.platform.neoforge.machine.AbstractPortableMachineBlock.FACING,
+                    facing);
+            var selection = state.getShape(helper.getLevel(), pos);
+            var collision = state.getCollisionShape(helper.getLevel(), pos);
+            helper.assertFalse(net.minecraft.world.phys.shapes.Shapes.joinIsNotEmpty(
+                    selection, collision, noDifference),
+                    "Selection and collision both match the laboratory geometry for " + facing);
+            helper.assertTrue(Math.abs(selection.bounds().maxY - 13.6D / 16.0D) < 1e-6,
+                    "The sensor is the highest part of the hitbox for " + facing);
+            helper.assertTrue(selection == state.getShape(helper.getLevel(), pos),
+                    "Hitbox is precomputed and stable for " + facing);
+            helper.assertTrue(net.minecraft.world.phys.shapes.Shapes.joinIsNotEmpty(
+                    selection, net.minecraft.world.phys.shapes.Shapes.block(), noDifference),
+                    "The old full-block/cage shape must not be reused for " + facing);
+            // A point in front of the workbench at item height should be
+            // targetable through open air, not an imaginary glass/cage wall.
+            double x = switch (facing) {
+                case EAST -> 13.0D;
+                case WEST -> 3.0D;
+                default -> 8.0D;
+            };
+            double z = switch (facing) {
+                case SOUTH -> 13.0D;
+                default -> 3.0D;
+            };
+            var frontAir = net.minecraft.world.level.block.Block.box(
+                    x - 0.1D, 7.0D, z - 0.1D, x + 0.1D, 7.2D, z + 0.1D);
+            helper.assertFalse(net.minecraft.world.phys.shapes.Shapes.joinIsNotEmpty(
+                    selection, frontAir, yesOverlap),
+                    "No hidden selection wall on open workbench front for " + facing);
+        }
+        var northSelection = base.getShape(helper.getLevel(), pos);
+        helper.assertFalse(net.minecraft.world.phys.shapes.Shapes.joinIsNotEmpty(
+                northSelection, north, noDifference),
+                "North hitbox must exactly match the eight visible lab cuboids");
+        helper.succeed();
     }
 
     private static void classification(GameTestHelper helper) {
@@ -80,6 +139,42 @@ public final class EssenceAutomationGameTests {
         var oversized = MobFarmLootTables.createTarget(helper.getLevel(), Identifier.withDefaultNamespace("cow"));
         oversized.getPersistentData().putString("OversizedFixture", "x".repeat(70_000));
         helper.assertTrue(EntityEssenceData.rawEssenceOf(oversized).isEmpty(), "Oversized serialization is rejected before spending resources");
+        helper.succeed();
+    }
+
+    private static void detachedStateIsolation(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var original = MobFarmLootTables.createTarget(level, Identifier.withDefaultNamespace("cow"));
+        original.getPersistentData().putString("IsolationFixture", "original");
+        var core = EntityEssenceData.essenceOf(original);
+        var root = core.get(DataComponents.CUSTOM_DATA).copyTag();
+        var essence = root.getCompoundOrEmpty("TradingCellsEssence");
+        var state = essence.getCompoundOrEmpty("State");
+        state.putInt("Fire", 100);
+        state.putString("DeathLootTable", "trading_cells_gametest:captured_entity");
+        essence.put("State", state);
+        root.put("TradingCellsEssence", essence);
+        core.set(DataComponents.CUSTOM_DATA, CustomData.of(root));
+        var before = core.copy();
+        var first = EntityEssenceData.createEntity(level, core);
+        helper.assertTrue(first != null, "Classified state restores");
+        first.getPersistentData().putString("IsolationFixture", "mutated");
+        var second = EntityEssenceData.createEntity(level, core);
+        helper.assertTrue(second != null && first != second, "Independent detached instances");
+        helper.assertValueEqual(second.getPersistentData().getStringOr("IsolationFixture", ""),
+                "original", "Mutation cannot escape to the next creature");
+        helper.assertValueEqual(second.getLootTable().orElseThrow().identifier(),
+                Identifier.fromNamespaceAndPath("trading_cells_gametest", "captured_entity"), "Custom loot retained");
+        helper.assertTrue(ItemStack.matches(before, core), "Restoring classified state never mutates original NBT");
+        essence.remove("ClassificationVersion");
+        essence.remove("Tier");
+        root.put("TradingCellsEssence", essence);
+        core.set(DataComponents.CUSTOM_DATA, CustomData.of(root));
+        helper.assertTrue(EntityEssenceData.ensureClassified(level, core), "Legacy state migrates");
+        var migrated = core.get(DataComponents.CUSTOM_DATA).copyTag().getCompoundOrEmpty("TradingCellsEssence");
+        helper.assertValueEqual(migrated.getCompoundOrEmpty("State"), state,
+                "Migration preserves even volatile source fields verbatim");
+        helper.assertTrue(EntityEssenceData.classificationVersion(core) >= 1, "Classification persisted");
         helper.succeed();
     }
 

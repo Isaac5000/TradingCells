@@ -30,6 +30,7 @@ final class LogisticsUiFixture {
     private LogisticsUiFixture() { }
 
     static void inspect(net.minecraft.client.Minecraft minecraft) {
+        if (OilRigUiFixture.active()) { OilRigUiFixture.inspect(minecraft); return; }
         if (StormUiFixture.active()) { StormUiFixture.inspect(minecraft); return; }
         if (MachineFixesUiFixture.active()) { MachineFixesUiFixture.inspect(minecraft); return; }
         if (InteractionFarmUiFixture.active()) { InteractionFarmUiFixture.inspect(minecraft); return; }
@@ -147,6 +148,7 @@ final class LogisticsUiFixture {
     }
 
     static boolean readyForCapture() {
+        if (OilRigUiFixture.active()) { return OilRigUiFixture.ready(); }
         if (StormUiFixture.active()) { return StormUiFixture.ready(); }
         if (MachineFixesUiFixture.active()) { return MachineFixesUiFixture.ready(); }
         if (InteractionFarmUiFixture.active()) { return InteractionFarmUiFixture.ready(); }

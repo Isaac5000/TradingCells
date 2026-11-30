@@ -57,6 +57,12 @@ Catalogs are validated and converted to immutable snapshots after server start
 and after a complete datapack reload. Machine cycles only read those snapshots;
 they do not scan registries or tags.
 
+Internally, the package-private FarmerCropCatalog owns discovery, descriptor
+resolution, snapshot publication and the revision counter. FarmerVanillaCatalog
+supplies the built-in options; FarmerCropStackAdapter preserves the public
+lookup, harvest and presentation API. Reload order and fallback behavior are
+unchanged.
+
 ## Discovery and upgrades
 
 Villager farms automatically discover registered BlockItems in

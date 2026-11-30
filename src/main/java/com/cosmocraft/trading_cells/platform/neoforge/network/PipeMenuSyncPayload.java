@@ -13,12 +13,17 @@ public record PipeMenuSyncPayload(int containerId, long revision, long upgradeGe
         buffer.writeContainerId(payload.containerId());
         buffer.writeVarLong(payload.revision());
         buffer.writeVarLong(payload.upgradeGeneration());
-        buffer.writeNbt(payload.configuration());
+        buffer.writeNbt(payload.configuration);
     }, buffer -> new PipeMenuSyncPayload(buffer.readContainerId(), buffer.readVarLong(), buffer.readVarLong(), buffer.readNbt()));
 
     public PipeMenuSyncPayload {
         if (containerId < 0 || revision < 0 || upgradeGeneration < 0 || configuration == null) { throw new IllegalArgumentException("Invalid pipe menu state"); }
         configuration = configuration.copy();
+    }
+
+    @Override
+    public CompoundTag configuration() {
+        return configuration.copy();
     }
 
     @Override

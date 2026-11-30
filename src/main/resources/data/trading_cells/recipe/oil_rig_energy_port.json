@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "IRI",
+    " C ",
+    "IRI"
+  ],
+  "key": {
+    "I": "trading_cells:iron_plate",
+    "R": "trading_cells:power_regulator",
+    "C": "trading_cells:conductive_wire"
+  },
+  "result": {
+    "id": "trading_cells:oil_rig_energy_port",
+    "count": 1
+  },
+  "show_notification": false
+}

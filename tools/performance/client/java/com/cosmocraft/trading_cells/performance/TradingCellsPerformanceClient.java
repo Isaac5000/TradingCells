@@ -50,9 +50,11 @@ public final class TradingCellsPerformanceClient {
     private final CameraPose cameraPose;
     private final BlockPos openBlock;
     private final Path jfrPath;
+    private final AssemblerBenchmarkFixture assemblerFixture;
     private final long[] samples = new long[MAX_SAMPLES];
     private long startedAt;
     private long measurementStartedAt;
+    private long measurementStartedEpochMs;
     private long captureAtNanos;
     private long shutdownAtNanos;
     private int sampleCount;
@@ -78,6 +80,8 @@ public final class TradingCellsPerformanceClient {
         openBlock = parseBlockPos(System.getProperty(OPEN_BLOCK_PROPERTY, ""));
         String jfr = System.getProperty(JFR_PROPERTY, "").trim();
         jfrPath = jfr.isEmpty() ? null : Path.of(jfr).toAbsolutePath();
+        assemblerFixture = outputDirectory == null ? null
+                : AssemblerBenchmarkFixture.create(scenario, () -> serverCameraPositioned);
         if (outputDirectory != null) {
             NeoForge.EVENT_BUS.addListener(this::onFramePre);
             NeoForge.EVENT_BUS.addListener(this::onFramePost);
@@ -147,9 +151,13 @@ public final class TradingCellsPerformanceClient {
         }
         if (!System.getProperty("trading_cells.performance.client.uiFixture", "").isEmpty()
                 && !LogisticsUiFixture.readyForCapture()) { return; }
+        if (assemblerFixture != null && !assemblerFixture.ready()) {
+            return;
+        }
         long now = System.nanoTime();
         if (startedAt == 0L) {
             startedAt = now;
+            writeTelemetryMarker("telemetry-ready.txt", Long.toString(ProcessHandle.current().pid()));
         }
         if (now - startedAt < warmupNanos) {
             return;
@@ -157,6 +165,8 @@ public final class TradingCellsPerformanceClient {
         if (measurementStartedAt == 0L) {
             startRecording();
             measurementStartedAt = System.nanoTime();
+            measurementStartedEpochMs = System.currentTimeMillis();
+            if (assemblerFixture != null) assemblerFixture.begin();
             return;
         }
 
@@ -166,9 +176,22 @@ public final class TradingCellsPerformanceClient {
         }
         if (now - measurementStartedAt >= measureNanos || sampleCount == samples.length) {
             completed = true;
+            writeTelemetryMarker("telemetry-window.txt", ProcessHandle.current().pid() + ","
+                    + measurementStartedEpochMs + "," + System.currentTimeMillis());
             stopRecording();
             writeResults(now - measurementStartedAt);
             captureAtNanos = now + 1_000_000_000L;
+        }
+    }
+
+    private void writeTelemetryMarker(String name, String content) {
+        try {
+            Files.createDirectories(outputDirectory);
+            Path temporary = outputDirectory.resolve(name + ".tmp");
+            Files.writeString(temporary, content, StandardCharsets.UTF_8);
+            Files.move(temporary, outputDirectory.resolve(name));
+        } catch (IOException exception) {
+            throw new IllegalStateException("Could not write measurement marker " + name, exception);
         }
     }
 
@@ -218,6 +241,7 @@ public final class TradingCellsPerformanceClient {
                 raw.append(index + 1).append(',').append(samples[index]).append('\n');
             }
             Files.writeString(outputDirectory.resolve("frames.csv"), raw, StandardCharsets.UTF_8);
+            if (assemblerFixture != null) assemblerFixture.finish(outputDirectory);
         } catch (IOException exception) {
             throw new IllegalStateException("Could not write client performance results", exception);
         }

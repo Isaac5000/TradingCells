@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "trading_cells:block/oil_rig_motor"
+    }
+  }
+}

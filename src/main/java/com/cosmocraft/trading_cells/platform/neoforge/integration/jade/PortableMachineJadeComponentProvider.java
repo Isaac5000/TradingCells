@@ -15,6 +15,8 @@ import snownee.jade.api.ui.ScreenDirection;
 
 /** Client presentation for the compact machine snapshot supplied by the server. */
 public final class PortableMachineJadeComponentProvider implements IBlockComponentProvider {
+    private static final int OIL_BAR_COLOR = 0xFF251B17;
+    private static final int OIL_BAR_WIDTH = 118;
     private static final int EXPERIENCE_TEXT_COLOR = 0x80FF20;
     private static final int PROGRESS_BAR_WIDTH = 69;
     private static final int BAR_HEIGHT = 10;
@@ -45,6 +47,28 @@ public final class PortableMachineJadeComponentProvider implements IBlockCompone
             tooltip.setLineMargin(line, ScreenDirection.UP, 1);
             tooltip.setLineMargin(line, ScreenDirection.DOWN, 1);
         });
+
+        int feCapacity = data.getIntOr(PortableMachineJadeDataProvider.RIG_FE_CAPACITY, 0);
+        if (feCapacity > 0) {
+            int fe = Math.clamp(data.getIntOr(PortableMachineJadeDataProvider.RIG_FE, 0), 0, feCapacity);
+            tooltip.add(new OffsetTextJadeProgressElement(fe / (float) feCapacity, 0xFFAA2222,
+                    Component.translatable("jade.trading_cells.oil_rig.energy", fe, feCapacity),
+                    OIL_BAR_WIDTH, BAR_HEIGHT));
+            int depth = data.getIntOr(PortableMachineJadeDataProvider.RIG_DEPTH, -1);
+            tooltip.add(depth < 0 ? Component.translatable("jade.trading_cells.oil_rig.incomplete")
+                    : Component.translatable("jade.trading_cells.oil_rig.depth", depth));
+        }
+        int oilCapacity = data.getIntOr(PortableMachineJadeDataProvider.OIL_CAPACITY, 0);
+        if (oilCapacity > 0) {
+            int amount = Math.clamp(data.getIntOr(PortableMachineJadeDataProvider.OIL_AMOUNT, 0), 0, oilCapacity);
+            tooltip.add(new OffsetTextJadeProgressElement(
+                    amount / (float) oilCapacity,
+                    OIL_BAR_COLOR,
+                    Component.translatable("jade.trading_cells.oil_storage", amount, oilCapacity),
+                    OIL_BAR_WIDTH,
+                    BAR_HEIGHT
+            ));
+        }
 
         int maximum = data.getIntOr(PortableMachineJadeDataProvider.PROGRESS_MAXIMUM, 0);
         if (maximum > 0) {

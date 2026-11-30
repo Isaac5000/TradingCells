@@ -4,7 +4,7 @@ import com.cosmocraft.trading_cells.feature.breeders.domain.model.BreederKind;
 import com.cosmocraft.trading_cells.feature.breeders.domain.model.BreederFood;
 import com.cosmocraft.trading_cells.feature.breeders.domain.model.BreederRecipe;
 import com.cosmocraft.trading_cells.feature.breeders.application.port.input.BreederUseCase;
-import com.cosmocraft.trading_cells.platform.neoforge.bootstrap.FeatureComposition;
+import com.cosmocraft.trading_cells.feature.breeders.adapters.bootstrap.BreedersComposition;
 import com.cosmocraft.trading_cells.shared.machines.domain.model.TimedProcess;
 import com.cosmocraft.trading_cells.shared.machines.domain.model.MachineActivityController;
 import com.cosmocraft.trading_cells.shared.machines.domain.model.MachineDiagnosticSnapshot;
@@ -67,7 +67,7 @@ public abstract class BreederBlockEntity extends BlockEntity
     private static final int[] NO_SLOTS = new int[0];
 
     private final BreederKind kind;
-    private final BreederUseCase breederService = FeatureComposition.breeder();
+    private final BreederUseCase breederService = BreedersComposition.breeder();
     private final NonNullList<ItemStack> items = NonNullList.withSize(CONTAINER_SIZE, ItemStack.EMPTY);
     private final MachineActivityController activity = new MachineActivityController();
     private int breedTicks;
@@ -576,12 +576,12 @@ public abstract class BreederBlockEntity extends BlockEntity
     @Override
     public int @NonNull [] getSlotsForFace(@NonNull Direction direction) {
         if (direction == Direction.UP) {
-            return TOP_SLOTS;
+            return TOP_SLOTS.clone();
         }
         if (direction == Direction.DOWN) {
-            return BOTTOM_SLOTS;
+            return BOTTOM_SLOTS.clone();
         }
-        return direction.getAxis().isHorizontal() ? SIDE_SLOTS : NO_SLOTS;
+        return (direction.getAxis().isHorizontal() ? SIDE_SLOTS : NO_SLOTS).clone();
     }
 
     @Override

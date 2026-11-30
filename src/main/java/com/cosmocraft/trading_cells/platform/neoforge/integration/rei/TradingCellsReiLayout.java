@@ -77,12 +77,6 @@ enum TradingCellsReiLayout {
             blockTexture("stone"),
             0xFF8AA6B7
     ),
-    PIGLIN_QUARRY(
-            Kind.QUARRY,
-            MachineScreenTheme.PIGLIN_BREEDER,
-            blockTexture("polished_blackstone"),
-            0xFFD06A3A
-    ),
     ARCANE_INFUSION(
             Kind.ARCANE_INFUSION,
             MachineScreenTheme.CONVERTER,
@@ -134,7 +128,6 @@ enum TradingCellsReiLayout {
             case FARMING -> MachineGuiSkin.FARMER;
             case PIGLIN_FARMING -> MachineGuiSkin.PIGLIN_FARMER;
             case QUARRY -> MachineGuiSkin.QUARRY;
-            case PIGLIN_QUARRY -> MachineGuiSkin.PIGLIN_QUARRY;
             case CONVERSION -> MachineGuiSkin.CONVERTER;
             case PIGLIN_BARTERING -> MachineGuiSkin.PIGLIN_BARTERING_CELL;
             case NETHERITE_PIGLIN_BARTERING -> MachineGuiSkin.NETHERITE_PIGLIN_BARTERING_CELL;

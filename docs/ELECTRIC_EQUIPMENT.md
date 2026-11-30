@@ -1,6 +1,15 @@
 # Equipo electrico
 
-## Contrato actual, 2026-10-16
+## Contrato actual, revisado el 2026-11-22
+
+El equipo electrico utiliza FE de NeoForge 26.3 de extremo a extremo:
+generador de combustible, estacion, condensador y armas. Los datos
+anteriores se migran conservando energia y componentes. Ver
+[FE_ENERGY_SYSTEM.md](FE_ENERGY_SYSTEM.md) para combustible, consumo,
+capacidad, automatizacion y compatibilidad.
+Las referencias historicas de octubre documentan el comportamiento anterior.
+
+## Historial de equipo electrico, 2026-10-16
 
 - Fulgurita retirada por peticion expresa: bloque, objeto, generacion natural,
   descarga, loot y recursos. Un mundo que la contenga pierde ese contenido al
@@ -9,30 +18,85 @@
   `electric_baton`, `electric_arc_welder`. Solo existe un condensador, de 256
   cargas. `advanced_voltaic_capacitor` queda como alias de lectura, sin objeto,
   receta ni entrada creativa separados; conserva componentes y carga guardados.
-- No hay descarga pasiva ni FE. La estacion no usa XP; Reparacion en un arma
-  permite recargar el condensador instalado con orbes de XP.
-  `TradingCellsStormCharge` conserva carga previa, nombre y otros componentes.
+- No hay descarga pasiva. El condensador ahora expone Energy.ITEM y
+  conserva su valor historico como FE: TradingCellsStormCharge se lee
+  en mundos antiguos y se migra a TradingCellsFE al escribir. Los
+  nombres y demas componentes del ItemStack permanecen intactos.
+  Reparacion en un arma sigue convirtiendo XP en FE si la bateria esta instalada.
 - Receta: redstone_block arriba, diamond/copper_block/diamond en medio y
   copper_ingot abajo. Apariencia azul de la antigua version de 256 cargas.
   Retirados la receta avanzada y el serializador `capacitor_upgrade`.
 
-## Estacion
+## Estacion de carga (NeoForge FE)
 
-Dos entradas visibles: fragmentos de tormenta (0) y bateria (1). Cada 25 ticks
-consume un fragmento y aporta 16 cargas. Si solo faltan 1-15, gasta igualmente
-el fragmento completo. Sin bateria o estando llena, no consume combustible.
-La bateria permanece en la misma ranura durante y despues de cargar.
+La implementacion y las pruebas estan detalladas en
+[STORM_STATION_3D.md](STORM_STATION_3D.md).
+El bloque mantiene el ID storm_station; el condensador de 256 usos
+ahora almacena 1.024 FE, y la estacion sigue cargandolo con NeoForge,
+sin consumir fragmentos de tormenta.
 
-Los indices 2/3 antiguos solo permiten recuperar contenido guardado; se ocultan
-cuando estan vacios y no bloquean la carga. Una bateria antigua en 2 pasa a 1
-al cargar datos si esa ranura esta libre. El antiguo `StormBuffer`, ligado al
-combustible retirado, deja de utilizarse. Los slots y `ChargeProgress` persisten
-al guardar/romper/recolocar. No se truncan componentes de baterias.
+- Una sola entrada activa, ranura 1, para condensadores.
+- Capabilities.Energy.BLOCK recibe FE por todos los lados mediante
+  transacciones del sistema de transferencia NeoForge.
+- Buffer de 4.096 FE, entrada max. 1.024 FE por operacion, sin extraccion externa.
+- Un uso electrico cuesta 4 FE. Hasta 64 FE cada 5 ticks
+  mientras haya energia y la bateria no este llena.
+- Se conserva la carga de la bateria, el guardado del bloque y la
+  compatibilidad de slots 0/2/3 para recuperar contenido de mundos antiguos.
+  No se admiten mas fragmentos en la estacion; los fragmentos que ya
+  hubiera guardados pueden retirarse sin que creen energia.
+- La GUI muestra la unica bateria activa y los indicadores FE/carga.
+  La seleccion utiliza 19 volumenes precalculados que siguen
+  exactamente los marcos y soportes del modelo. La colision usa una
+  caja completa de bloque: el jugador y las entidades no pueden atravesarla.
+  Las sombras mantienen siete volumenes simplificados ya precalculados.
+  El bloque visual mantiene su estructura industrial (22 cubos,
+  96 caras y 10 texturas 16x16), con vidrio cutout lateral y superior.
+- Las recetas del bloque y los usos de fragmentos de tormenta en otras
+  mecanicas permanecen inalterados.
 
-Tolvas y capabilities insertan fragmentos/baterias por arriba o laterales.
-Extraen bateria llena (desde su misma ranura) o contenido de recuperacion por
-cualquier cara. Una bateria parcial solo se retira manualmente. Las inserciones
-canceladas no dejan cambios. Sin redstone, FE ni consumidores externos nuevos.
+## Generador de FE
+
+La nueva maquina trading_cells:fuel_generator consume combustibles solidos
+y produce **4 FE/tick** durante la combustion. Usa una ranura de combustible,
+almacena hasta 32.000 FE y entrega un maximo de 128 FE por transferencia
+por su capacidad Energy.BLOCK. Puede alimentar la estacion de carga si se
+coloca junto a ella o mediante redes compatibles. Al llenarse el bufer
+interrumpe la combustion sin desperdiciar ticks de combustible.
+
+Tiene receta, modelo de 1 cubo/6 caras, 4 texturas de 16x16,
+GUI de energia y combustion y guardado de inventario/FE/progreso.
+La lista exacta de combustibles y valores esta en
+[FE_ENERGY_SYSTEM.md](FE_ENERGY_SYSTEM.md).
+
+## Condensadores y armas: una sola energia
+
+El condensador voltaico conserva la autonomia de **256 usos**, pero su
+capacidad fisica es ahora **1.024 FE** (4 FE por uso) y expone
+Capabilities.Energy.ITEM de NeoForge mediante transferencias
+transaccionales. La estacion carga esa capacidad; la porra y el soldador
+consumen FE desde la bateria fisica instalada, sin carga ficticia.
+Se mantienen las operaciones anteriores de expulsar/recargar la bateria,
+Irrompibilidad y Reparacion. Las recetas de armas no se cambian.
+
+## Ajuste proporcional de energia (23/11/2026)
+
+La conversion del generador se mantiene en 4 FE/tick. La capacidad
+de cada condensador es ahora 1.024 FE y todas las operaciones
+electricas cuestan cuatro veces mas: 4 FE por golpe electrico
+o por segundo del soldador. Una bateria cargada permite los mismos
+256 usos nominales que antes. El cargador dispone de 4.096 FE
+internos, admite 1.024 FE por transferencia y proporciona 64 FE
+cada 5 ticks. Los buffers de maquina ya guardados mantienen sus
+FE reales.
+
+Las baterias de partidas anteriores se adaptan en su primera
+lectura: valores previos 0..256 se transforman en 0..1.024.
+La primera escritura guarda la version 2, con conversion de una
+sola vez y sin modificar otros componentes NBT. La pantalla de
+durabilidad de las armas representa 256 usos, no 1.024 puntos
+de desgaste: Reparacion restaura 2 usos (8 FE) por XP,
+y la probabilidad de Irrompibilidad permanece intacta.
 
 ## Armas
 
@@ -243,3 +307,24 @@ materiales, haz sostenido en dos fotogramas y menus. Evidencia local:
 Backends reales confirmados en registros. El JAR no contiene fulgurita ni
 modelos visuales retirados. Sin tareas nuevas de GitHub ni pruebas por PNG.
 Esta matriz no certifica todos los drivers o combinaciones de mods.
+
+### Aislamiento de GameTests (2026-11-28)
+
+La repeticion concurrente de storm_charged_explosion_drop evidencio
+interferencia entre escenarios vecinos (19 fallos de 40). Se usa una
+estructura exclusiva de pruebas de 33 x 3 x 33, con creeper centrado,
+sin cambiar la detonacion, loot, reglas ni oraculo de un fragmento
+a tick 60. Resultado 40/40, mas tres campa?as completas de 213/213.
+La prueba de botin letal paso otras 40 repeticiones sin cambios; su
+fallo historico sigue sin causa demostrada. Los recursos de prueba
+no se publican en el JAR. Ver auditoria 20261127 y storm-isolation01.
+
+### Ampliacion del recinto Storm para botin letal
+
+El caso storm_lethal_hits_raw_loot comparte el recinto de combate;
+se amplian sus dimensiones a 33 x 8 x 33 para mantener el haz libre.
+Se exige chunk central cargado y con entidades en ticking.
+40/40 repeticiones dirigidas, 213/213 antes y despues de la
+comparacion comercial. Los fallos historicos coinciden con cruce
+del limite de chunk respecto al origen; causalidad no demostrada.
+Se mantienen dano, botin crudo y ausencia de conversion tras muerte.

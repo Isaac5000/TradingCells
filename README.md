@@ -37,7 +37,7 @@ Contratos, compatibilidad y pruebas: [Granja de interacciones](docs/ENTITY_INTER
   antiguos separados por familia están retirados.
 - **Granja de interacciones**: obtiene recursos mediante un objeto y una
   herramienta en canales independientes, sin matar a la criatura guardada.
-- **Cantera de Aldeanos**: extrae materiales del Overworld con 27 salidas y una mejora de velocidad independiente. El pico conserva su nivel, Fortuna, Toque de Seda y desgaste.
+- **Cantera**: utiliza un aldeano adulto, funciona según el bioma y la dimensión donde está colocada (Overworld, Nether y End), y permite perfiles de dimensiones de otros mods mediante datapacks. Produce piedra, menas y suelos propios del bioma (arena, arenisca, arena roja, podsol, micelio, nylium, basalto, arena de almas, etc.). Conserva 27 salidas, mejoras de materiales y velocidad, Fortuna, Toque de Seda y desgaste del pico. Incluye un slot reservado para una futura esencia de bioma, aún sin efecto. [Perfiles de biomas](docs/QUARRY_BIOMES.md).
 
 ## Máquinas de piglins
 
@@ -45,7 +45,6 @@ Contratos, compatibilidad y pruebas: [Granja de interacciones](docs/ENTITY_INTER
 - **Trocador de Piglins de Netherite**: añade 27 salidas, cinco niveles de mejora y filtros en el nivel de Netherite.
 - **Criadero de Piglins** e **Incubador de Piglins**: reproducen y hacen crecer piglins capturados.
 - **Cultivo de Piglins**: cultiva vegetación del Nether con 27 salidas y mejora de velocidad independiente; Fortuna aumenta cantidades y las probabilidades de hongos, bloques de verrugas y luz de hongo.
-- **Cantera de Piglins**: extrae materiales del Nether con 27 salidas, mejora de velocidad independiente y minado profundo con las mejoras compatibles.
 
 Las máquinas de comercio y trabajo rechazan aldeanos o piglins bebé cuando su función requiere una criatura adulta.
 
@@ -97,16 +96,16 @@ El depósito mantiene entrada y salida de experiencia líquida y transferencias 
 
 ## Equipo eléctrico
 
-Un único condensador de **256 cargas**, recargable en la Estación de tormentas sin cambiar de ranura. Cada fragmento de tormenta aporta **16 cargas**, consumiéndose entero aunque sobre energía. La fulgurita se ha retirado por completo.
+Un único condensador de **1.024 FE**, equivalente a 256 usos eléctricos de 4 FE, recargable en la estación mediante energía de NeoForge. El generador consume combustibles sólidos y produce **4 FE/tick**; no se utilizan fragmentos de tormenta para cargar baterías. La fulgurita se ha retirado.
 
-El soldador mantiene un haz ramificado: gasta una carga al pulsar y otra cada segundo, sujeto a Irrompibilidad. La porra añade **10 puntos de daño** con carga. Ambos usan un condensador instalado mediante recarga con R; no exigen mano secundaria ni generan rayos del cielo. Reparación recupera carga con XP. [Contrato y compatibilidad](docs/ELECTRIC_EQUIPMENT.md).
+El soldador mantiene un haz ramificado: consume 4 FE al pulsar y otros 4 FE por segundo, sujeto a Irrompibilidad. La porra añade **15 puntos de daño** cuando puede pagar 4 FE por golpe. Ambos usan un condensador instalado mediante recarga con R; no exigen mano secundaria ni generan rayos del cielo. Reparación recupera carga con XP. [Contrato y compatibilidad](docs/ELECTRIC_EQUIPMENT.md).
 
 El Warden suelta un fragmento de eco garantizado cuando lo mata un jugador. Botín puede añadir entre cero y su nivel al fragmento y garantiza entre uno y su nivel de catalizadores de sculk adicionales. Las ciudades antiguas mantienen su obtención habitual de fragmentos de eco.
 
 ## Encantamientos
 
 - **Toque de Granjero** evita el desgaste de azadas dentro de ambos Cultivos y de herramientas en la Granja de interacciones.
-- **Toque de Minero** evita el desgaste de picos dentro de ambas Canteras.
+- **Toque de Minero** evita el desgaste del pico en la Cantera.
 - **Toque de Seda II** sigue siendo `minecraft:silk_touch`, por lo que otros mods lo reconocen como Toque de Seda, y permite recoger los bloques especiales documentados en [`docs/SILK_TOUCH_II.md`](docs/SILK_TOUCH_II.md).
 - Los Generadores recogidos muestran una entidad fija en el inventario y pueden convertirse, sin duplicar objetos, en su huevo generador. Las variantes modificadas conservan equipo, efectos, pasajeros y montura.
 - Los Generadores de desafio recogidos conservan prueba, criaturas, participantes y variante ominosa; se rearman tras completar la prueba y exigen salir y volver al radio.

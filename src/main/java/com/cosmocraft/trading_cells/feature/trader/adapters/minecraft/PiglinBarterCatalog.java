@@ -125,5 +125,15 @@ public final class PiglinBarterCatalog {
                 throw new IllegalArgumentException("Invalid piglin barter amount range");
             }
         }
+
+        @Override
+        public ItemStack filter() {
+            return filter.copy();
+        }
+
+        @Override
+        public List<ItemStack> outputs() {
+            return outputs.stream().map(ItemStack::copy).toList();
+        }
     }
 }

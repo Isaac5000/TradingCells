@@ -13,6 +13,13 @@ final class FarmerDomainVerification {
     }
 
     static void verify() {
+        require(FarmerCycle.growthStage(0, 100, 7) == 0, "New crop");
+        require(FarmerCycle.growthStage(50, 100, 7) == 4, "Half-grown crop");
+        require(FarmerCycle.growthStage(100, 100, 7) == 7, "Final crop age");
+        require(FarmerCycle.growthStage(Integer.MAX_VALUE, Integer.MAX_VALUE, 7) == 7,
+                "Long growth duration must not overflow");
+        require(FarmerCycle.growthStage(Integer.MIN_VALUE, 100, 7) == 0, "Negative progress");
+        require(FarmerCycle.growthStage(100, 0, 7) == 0, "Invalid duration");
         verifyFarmerRules();
     }
 

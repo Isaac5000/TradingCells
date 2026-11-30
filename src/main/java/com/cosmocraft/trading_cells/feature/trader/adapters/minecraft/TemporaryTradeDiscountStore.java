@@ -115,7 +115,8 @@ public final class TemporaryTradeDiscountStore {
                 CompoundTag identity = entry.getCompoundOrEmpty(OFFER_TAG);
                 long expiresAt = entry.getLongOr(EXPIRES_AT_TAG, 0L);
                 if (!identity.isEmpty() && expiresAt > 0L) {
-                    discounts.add(new TradeDiscountPolicy.ActiveDiscount<>(identity.copy(), expiresAt));
+                    // Borrow only within this adapter invocation. Public snapshots and writes copy.
+                    discounts.add(new TradeDiscountPolicy.ActiveDiscount<>(identity, expiresAt));
                 }
             }
         }
@@ -160,8 +161,30 @@ public final class TemporaryTradeDiscountStore {
             List<TradeDiscountPolicy.ActiveDiscount<CompoundTag>> entries,
             HolderLookup.Provider registries
     ) {
+        public ActiveDiscounts {
+            entries = copyEntries(entries);
+        }
+
+        @Override
+        public List<TradeDiscountPolicy.ActiveDiscount<CompoundTag>> entries() {
+            return copyEntries(entries);
+        }
+
+        private static List<TradeDiscountPolicy.ActiveDiscount<CompoundTag>> copyEntries(
+                List<TradeDiscountPolicy.ActiveDiscount<CompoundTag>> values) {
+            if (values.isEmpty()) {
+                return List.of();
+            }
+            if (values.size() == 1) {
+                var value = values.getFirst();
+                return List.of(new TradeDiscountPolicy.ActiveDiscount<>(value.offerIdentity().copy(), value.expiresAt()));
+            }
+            return values.stream().map(value -> new TradeDiscountPolicy.ActiveDiscount<>(
+                    value.offerIdentity().copy(), value.expiresAt())).toList();
+        }
+
         public boolean appliesTo(MerchantOffer offer) {
-            return TradeDiscountPolicy.appliesTo(entries, identityOf(offer, registries));
+            return !entries.isEmpty() && TradeDiscountPolicy.appliesTo(entries, identityOf(offer, registries));
         }
 
         public long nextExpiry() {

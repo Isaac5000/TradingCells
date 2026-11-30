@@ -99,8 +99,8 @@ def matrix_commands(args: argparse.Namespace) -> list[str]:
     max_z = max(position[2] for position in extent)
     commands = [
         f"forceload add {min_x} {min_z} {max_x} {max_z}",
-        "gamerule doDaylightCycle false",
-        "gamerule doWeatherCycle false",
+        "gamerule minecraft:advance_time false",
+        "gamerule minecraft:advance_weather false",
         "weather clear",
         "time set noon",
     ]

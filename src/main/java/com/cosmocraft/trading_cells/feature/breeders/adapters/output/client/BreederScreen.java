@@ -164,9 +164,7 @@ public final class BreederScreen extends MachineContainerScreen<BreederMenu> { /
                 theme
         );
 
-        int progress = menu.maxBreedTicks() <= 0
-                ? 0
-                : Math.min(PROGRESS_WIDTH, menu.breedTicks() * PROGRESS_WIDTH / menu.maxBreedTicks());
+        int progress = MachineScreenUtil.scaledProgress(menu.breedTicks(), menu.maxBreedTicks(), PROGRESS_WIDTH);
         if (progress > 0) {
             graphics.fill(
                     x + PROGRESS_X,

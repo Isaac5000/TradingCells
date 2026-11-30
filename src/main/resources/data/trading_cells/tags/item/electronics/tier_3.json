@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "#trading_cells:electronics/quantum_coprocessor",
+    "#trading_cells:electronics/containment_matrix",
+    "#trading_cells:electronics/virtualization_core",
+    "#trading_cells:electronics/superconductor",
+    "#trading_cells:electronics/field_emitter",
+    "#trading_cells:electronics/ai_core"
+  ]
+}

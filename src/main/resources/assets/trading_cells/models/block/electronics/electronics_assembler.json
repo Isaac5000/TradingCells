@@ -1,0 +1,1494 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": true,
+  "textures": {
+    "asm_chrome": "trading_cells:block/electronics/material/asm_chrome",
+    "asm_cyan": "trading_cells:block/electronics/material/asm_cyan",
+    "asm_feed_top": "trading_cells:block/electronics/material/asm_feed_top",
+    "asm_graphite": "trading_cells:block/electronics/material/asm_graphite",
+    "asm_reel_face": "trading_cells:block/electronics/material/asm_reel_face",
+    "asm_steel": "trading_cells:block/electronics/material/asm_steel",
+    "panel_asm_base_asm_graphite_16x2": "trading_cells:block/electronics/material/panel_asm_base_asm_graphite_16x2",
+    "panel_asm_control_asm_graphite_2x6": "trading_cells:block/electronics/material/panel_asm_control_asm_graphite_2x6",
+    "panel_asm_feeder_asm_graphite_3x4": "trading_cells:block/electronics/material/panel_asm_feeder_asm_graphite_3x4",
+    "panel_asm_guide_asm_chrome_12x1": "trading_cells:block/electronics/material/panel_asm_guide_asm_chrome_12x1",
+    "panel_asm_header_asm_steel_16x2": "trading_cells:block/electronics/material/panel_asm_header_asm_steel_16x2",
+    "panel_asm_safety_asm_graphite_2x2": "trading_cells:block/electronics/material/panel_asm_safety_asm_graphite_2x2",
+    "panel_asm_socket_asm_steel_6x8": "trading_cells:block/electronics/material/panel_asm_socket_asm_steel_6x8",
+    "panel_vent_asm_graphite_8x7": "trading_cells:block/electronics/material/panel_vent_asm_graphite_8x7",
+    "particle": "trading_cells:block/electronics/material/chassis"
+  },
+  "elements": [
+    {
+      "name": "assembler plinth",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        2,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_asm_base_asm_graphite_16x2",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#asm_graphite",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ],
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#asm_graphite",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ],
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#asm_graphite",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ],
+          "cullface": "east"
+        },
+        "up": {
+          "texture": "#asm_graphite",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#asm_graphite",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "left tower",
+      "from": [
+        0,
+        2,
+        2
+      ],
+      "to": [
+        2,
+        13,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#asm_graphite",
+          "uv": [
+            14,
+            3,
+            16,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#asm_graphite",
+          "uv": [
+            0,
+            3,
+            2,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#asm_graphite",
+          "uv": [
+            2,
+            3,
+            14,
+            14
+          ],
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#asm_graphite",
+          "uv": [
+            2,
+            3,
+            14,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#asm_graphite",
+          "uv": [
+            0,
+            2,
+            2,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "name": "right tower",
+      "from": [
+        14,
+        2,
+        2
+      ],
+      "to": [
+        16,
+        13,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#asm_graphite",
+          "uv": [
+            0,
+            3,
+            2,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#asm_graphite",
+          "uv": [
+            14,
+            3,
+            16,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#asm_graphite",
+          "uv": [
+            2,
+            3,
+            14,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#asm_graphite",
+          "uv": [
+            2,
+            3,
+            14,
+            14
+          ],
+          "cullface": "east"
+        },
+        "up": {
+          "texture": "#asm_graphite",
+          "uv": [
+            14,
+            2,
+            16,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "name": "rear enclosure",
+      "from": [
+        2,
+        2,
+        14
+      ],
+      "to": [
+        14,
+        13,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#asm_graphite",
+          "uv": [
+            2,
+            3,
+            14,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#asm_graphite",
+          "uv": [
+            2,
+            3,
+            14,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#asm_graphite",
+          "uv": [
+            14,
+            3,
+            15,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#asm_graphite",
+          "uv": [
+            1,
+            3,
+            2,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#asm_graphite",
+          "uv": [
+            2,
+            14,
+            14,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "name": "roof bridge",
+      "from": [
+        0,
+        14,
+        1
+      ],
+      "to": [
+        16,
+        16,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_asm_header_asm_steel_16x2",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#asm_steel",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#asm_steel",
+          "uv": [
+            1,
+            0,
+            15,
+            2
+          ],
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#asm_steel",
+          "uv": [
+            1,
+            0,
+            15,
+            2
+          ],
+          "cullface": "east"
+        },
+        "up": {
+          "texture": "#asm_steel",
+          "uv": [
+            0,
+            1,
+            16,
+            15
+          ],
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#asm_steel",
+          "uv": [
+            0,
+            1,
+            16,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "name": "gantry rail",
+      "from": [
+        2,
+        13,
+        7
+      ],
+      "to": [
+        14,
+        14,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_asm_guide_asm_chrome_12x1",
+          "uv": [
+            0,
+            0,
+            12,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#asm_chrome",
+          "uv": [
+            2,
+            2,
+            14,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#asm_chrome",
+          "uv": [
+            7,
+            2,
+            9,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#asm_chrome",
+          "uv": [
+            7,
+            2,
+            9,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#asm_chrome",
+          "uv": [
+            2,
+            7,
+            14,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "name": "left rail mount",
+      "from": [
+        2,
+        12,
+        9
+      ],
+      "to": [
+        3,
+        13,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#asm_steel",
+          "uv": [
+            13,
+            3,
+            14,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#asm_steel",
+          "uv": [
+            2,
+            3,
+            3,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#asm_steel",
+          "uv": [
+            6,
+            3,
+            7,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#asm_steel",
+          "uv": [
+            2,
+            9,
+            3,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#asm_steel",
+          "uv": [
+            2,
+            6,
+            3,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "name": "right rail mount",
+      "from": [
+        13,
+        12,
+        9
+      ],
+      "to": [
+        14,
+        13,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#asm_steel",
+          "uv": [
+            2,
+            3,
+            3,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#asm_steel",
+          "uv": [
+            13,
+            3,
+            14,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#asm_steel",
+          "uv": [
+            9,
+            3,
+            10,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#asm_steel",
+          "uv": [
+            13,
+            9,
+            14,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#asm_steel",
+          "uv": [
+            13,
+            6,
+            14,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "name": "assembly bed",
+      "from": [
+        5,
+        2,
+        4
+      ],
+      "to": [
+        11,
+        5.5,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#asm_steel",
+          "uv": [
+            5,
+            11,
+            11,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#asm_steel",
+          "uv": [
+            5,
+            11,
+            11,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#asm_steel",
+          "uv": [
+            4,
+            11,
+            12,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#asm_steel",
+          "uv": [
+            4,
+            11,
+            12,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#panel_asm_socket_asm_steel_6x8",
+          "uv": [
+            0,
+            0,
+            6,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "name": "left feeder",
+      "from": [
+        2,
+        2,
+        5
+      ],
+      "to": [
+        5,
+        6,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_asm_feeder_asm_graphite_3x4",
+          "uv": [
+            0,
+            0,
+            3,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#asm_graphite",
+          "uv": [
+            2,
+            10,
+            5,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#asm_graphite",
+          "uv": [
+            4,
+            10,
+            11,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#asm_feed_top",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "name": "right feeder",
+      "from": [
+        11,
+        2,
+        5
+      ],
+      "to": [
+        14,
+        6,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_asm_feeder_asm_graphite_3x4",
+          "uv": [
+            0,
+            0,
+            3,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#asm_graphite",
+          "uv": [
+            11,
+            10,
+            14,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#asm_graphite",
+          "uv": [
+            5,
+            10,
+            12,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#asm_feed_top",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "name": "left tape",
+      "from": [
+        3,
+        5,
+        4
+      ],
+      "to": [
+        5,
+        6,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#asm_steel",
+          "uv": [
+            11,
+            10,
+            13,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#asm_steel",
+          "uv": [
+            4,
+            10,
+            5,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#asm_steel",
+          "uv": [
+            11,
+            10,
+            12,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#asm_steel",
+          "uv": [
+            3,
+            4,
+            5,
+            5
+          ]
+        },
+        "down": {
+          "texture": "#asm_steel",
+          "uv": [
+            3,
+            11,
+            5,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "name": "right tape",
+      "from": [
+        11,
+        5,
+        4
+      ],
+      "to": [
+        13,
+        6,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#asm_steel",
+          "uv": [
+            3,
+            10,
+            5,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#asm_steel",
+          "uv": [
+            4,
+            10,
+            5,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#asm_steel",
+          "uv": [
+            11,
+            10,
+            12,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#asm_steel",
+          "uv": [
+            11,
+            4,
+            13,
+            5
+          ]
+        },
+        "down": {
+          "texture": "#asm_steel",
+          "uv": [
+            11,
+            11,
+            13,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "name": "left reel",
+      "from": [
+        2,
+        6,
+        11
+      ],
+      "to": [
+        5,
+        10,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#asm_reel_face",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#asm_steel",
+          "uv": [
+            2,
+            6,
+            5,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#asm_steel",
+          "uv": [
+            3,
+            6,
+            5,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#asm_steel",
+          "uv": [
+            2,
+            11,
+            5,
+            13
+          ]
+        },
+        "down": {
+          "texture": "#asm_steel",
+          "uv": [
+            2,
+            3,
+            5,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "name": "right reel",
+      "from": [
+        11,
+        6,
+        11
+      ],
+      "to": [
+        14,
+        10,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#asm_reel_face",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#asm_steel",
+          "uv": [
+            11,
+            6,
+            14,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#asm_steel",
+          "uv": [
+            11,
+            6,
+            13,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#asm_steel",
+          "uv": [
+            11,
+            11,
+            14,
+            13
+          ]
+        },
+        "down": {
+          "texture": "#asm_steel",
+          "uv": [
+            11,
+            3,
+            14,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "name": "assembler left console",
+      "from": [
+        0,
+        5,
+        1
+      ],
+      "to": [
+        2,
+        11,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_asm_control_asm_graphite_2x6",
+          "uv": [
+            0,
+            0,
+            2,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#asm_graphite",
+          "uv": [
+            1,
+            5,
+            2,
+            11
+          ],
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#asm_graphite",
+          "uv": [
+            14,
+            5,
+            15,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#asm_graphite",
+          "uv": [
+            0,
+            1,
+            2,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#asm_graphite",
+          "uv": [
+            0,
+            14,
+            2,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "name": "assembler right console",
+      "from": [
+        14,
+        5,
+        1
+      ],
+      "to": [
+        16,
+        11,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_asm_control_asm_graphite_2x6",
+          "uv": [
+            0,
+            0,
+            2,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#asm_graphite",
+          "uv": [
+            1,
+            5,
+            2,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#asm_graphite",
+          "uv": [
+            14,
+            5,
+            15,
+            11
+          ],
+          "cullface": "east"
+        },
+        "up": {
+          "texture": "#asm_graphite",
+          "uv": [
+            14,
+            1,
+            16,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#asm_graphite",
+          "uv": [
+            14,
+            14,
+            16,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "name": "assembler left window rail",
+      "from": [
+        1,
+        4,
+        1
+      ],
+      "to": [
+        2,
+        5,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#asm_cyan",
+          "uv": [
+            14,
+            11,
+            15,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#asm_cyan",
+          "uv": [
+            1,
+            11,
+            2,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#asm_cyan",
+          "uv": [
+            14,
+            11,
+            15,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "name": "assembler right window rail",
+      "from": [
+        14,
+        4,
+        1
+      ],
+      "to": [
+        15,
+        5,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#asm_cyan",
+          "uv": [
+            1,
+            11,
+            2,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#asm_cyan",
+          "uv": [
+            1,
+            11,
+            2,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#asm_cyan",
+          "uv": [
+            14,
+            11,
+            15,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "name": "window lintel",
+      "from": [
+        2,
+        13,
+        1
+      ],
+      "to": [
+        14,
+        14,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#asm_steel",
+          "uv": [
+            2,
+            2,
+            14,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#asm_steel",
+          "uv": [
+            2,
+            2,
+            14,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#asm_steel",
+          "uv": [
+            1,
+            2,
+            2,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#asm_steel",
+          "uv": [
+            14,
+            2,
+            15,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#asm_steel",
+          "uv": [
+            2,
+            14,
+            14,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "name": "window sill",
+      "from": [
+        2,
+        3,
+        1
+      ],
+      "to": [
+        14,
+        4,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#asm_steel",
+          "uv": [
+            2,
+            12,
+            14,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#asm_steel",
+          "uv": [
+            2,
+            12,
+            14,
+            13
+          ]
+        },
+        "up": {
+          "texture": "#asm_steel",
+          "uv": [
+            2,
+            1,
+            14,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#asm_steel",
+          "uv": [
+            2,
+            14,
+            14,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "name": "rear radiator",
+      "from": [
+        4,
+        5,
+        15
+      ],
+      "to": [
+        12,
+        12,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#panel_vent_asm_graphite_8x7",
+          "uv": [
+            0,
+            0,
+            8,
+            7
+          ],
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#asm_graphite",
+          "uv": [
+            15,
+            4,
+            16,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#asm_graphite",
+          "uv": [
+            0,
+            4,
+            1,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#asm_graphite",
+          "uv": [
+            4,
+            15,
+            12,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#asm_graphite",
+          "uv": [
+            4,
+            0,
+            12,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "name": "left safety foot",
+      "from": [
+        0,
+        2,
+        1
+      ],
+      "to": [
+        2,
+        4,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_asm_safety_asm_graphite_2x2",
+          "uv": [
+            0,
+            0,
+            2,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#asm_graphite",
+          "uv": [
+            1,
+            12,
+            2,
+            14
+          ],
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#asm_graphite",
+          "uv": [
+            14,
+            12,
+            15,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#asm_graphite",
+          "uv": [
+            0,
+            1,
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "name": "right safety foot",
+      "from": [
+        14,
+        2,
+        1
+      ],
+      "to": [
+        16,
+        4,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel_asm_safety_asm_graphite_2x2",
+          "uv": [
+            0,
+            0,
+            2,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#asm_graphite",
+          "uv": [
+            1,
+            12,
+            2,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#asm_graphite",
+          "uv": [
+            14,
+            12,
+            15,
+            14
+          ],
+          "cullface": "east"
+        },
+        "up": {
+          "texture": "#asm_graphite",
+          "uv": [
+            14,
+            1,
+            16,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "name": "reflow housing",
+      "from": [
+        5,
+        3,
+        12
+      ],
+      "to": [
+        11,
+        6,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#asm_graphite",
+          "uv": [
+            5,
+            10,
+            11,
+            13
+          ]
+        },
+        "west": {
+          "texture": "#asm_graphite",
+          "uv": [
+            12,
+            10,
+            14,
+            13
+          ]
+        },
+        "east": {
+          "texture": "#asm_graphite",
+          "uv": [
+            2,
+            10,
+            4,
+            13
+          ]
+        },
+        "up": {
+          "texture": "#asm_graphite",
+          "uv": [
+            5,
+            12,
+            11,
+            14
+          ]
+        },
+        "down": {
+          "texture": "#asm_graphite",
+          "uv": [
+            5,
+            2,
+            11,
+            4
+          ]
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    }
+  }
+}

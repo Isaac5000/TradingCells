@@ -1,10 +1,9 @@
 package com.cosmocraft.trading_cells.feature.logistics.adapters.input;
 
+import com.cosmocraft.trading_cells.feature.logistics.adapters.api.LogisticsFailureDiagnostics;
 import com.cosmocraft.trading_cells.feature.logistics.adapters.neoforge.ItemLogisticsAdapter;
 import com.cosmocraft.trading_cells.feature.logistics.adapters.neoforge.LogisticsComponentData;
 import com.cosmocraft.trading_cells.feature.logistics.domain.model.LogisticsResourceType;
-import com.cosmocraft.trading_cells.feature.logistics.domain.model.PipeFilterRule;
-import com.cosmocraft.trading_cells.feature.logistics.domain.model.PipeSideMode;
 import java.util.IdentityHashMap;
 import java.util.ArrayList;
 import java.util.List;
@@ -91,6 +90,8 @@ public final class NetworkCraftingService {
             }
             transaction.commit();
         } catch (RuntimeException exception) {
+            LogisticsFailureDiagnostics.report(recipe.value().getClass(),
+                    LogisticsFailureDiagnostics.Operation.CRAFT_TRANSACTION, exception);
             return false;
         } finally {
             CommonHooks.setCraftingPlayer(previousCraftingPlayer);
@@ -124,7 +125,7 @@ public final class NetworkCraftingService {
             if (moved == amount) {
                 break;
             }
-            boolean allowed = endpoint.configuration().effectiveProfile(LogisticsResourceType.ITEM)
+            boolean allowed = endpoint.configurationForNetwork().effectiveProfile(LogisticsResourceType.ITEM)
                     .allows(rule -> ITEMS.matches(resource, fingerprint, rule));
             if (!allowed) {
                 continue;

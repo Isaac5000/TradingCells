@@ -127,6 +127,11 @@ public record NetworkTerminalSyncPayload(
             icon = icon.copyWithCount(icon.isEmpty() ? 0 : 1);
         }
 
+        @Override
+        public ItemStack icon() {
+            return icon.copy();
+        }
+
         public String key() {
             return adapterId + "\u0000" + resourceId + "\u0000" + componentFingerprint;
         }

@@ -33,7 +33,6 @@ public final class QuarryMenu extends AbstractContainerMenu {
     private static final int PLAYER_INVENTORY_END = PLAYER_INVENTORY_START + 27;
     private static final int PLAYER_HOTBAR_END = PLAYER_INVENTORY_END + 9;
 
-    private final QuarryKind kind;
     private final Container container;
     private final ContainerData data;
     private final Player owner;
@@ -43,37 +42,20 @@ public final class QuarryMenu extends AbstractContainerMenu {
     private boolean catalogDeepMining;
     private int catalogNetworkRevision = -1;
 
-    public static QuarryMenu villager(int containerId, Inventory inventory) {
-        return clientMenu(QuarryKind.VILLAGER, containerId, inventory);
-    }
-
-    public static QuarryMenu piglin(int containerId, Inventory inventory) {
-        return clientMenu(QuarryKind.PIGLIN, containerId, inventory);
-    }
-
-    private static QuarryMenu clientMenu(QuarryKind kind, int containerId, Inventory inventory) {
-        return new QuarryMenu(
-                kind,
-                containerId,
-                inventory,
-                new SimpleContainer(MACHINE_SLOT_COUNT),
-                new SimpleContainerData(10)
-        );
+    public static QuarryMenu quarry(int containerId, Inventory inventory) {
+        return new QuarryMenu(containerId, inventory,
+                new SimpleContainer(MACHINE_SLOT_COUNT), new SimpleContainerData(10));
     }
 
     public QuarryMenu(
-            QuarryKind kind,
             int containerId,
             Inventory inventory,
             Container container,
             ContainerData data
     ) {
-        super(kind == QuarryKind.VILLAGER
-                ? QuarryRegistrationAdapter.QUARRY_MENU.get()
-                : QuarryRegistrationAdapter.PIGLIN_QUARRY_MENU.get(), containerId);
+        super(QuarryRegistrationAdapter.QUARRY_MENU.get(), containerId);
         checkContainerSize(container, MACHINE_SLOT_COUNT);
         checkContainerDataCount(data, 10);
-        this.kind = kind;
         this.container = container;
         this.data = data;
         owner = inventory.player;
@@ -90,7 +72,12 @@ public final class QuarryMenu extends AbstractContainerMenu {
             ));
         }
         addSlot(new com.cosmocraft.trading_cells.platform.neoforge.menu.MachineSpeedUpgradeSlot(
-                container, QuarryBlockEntity.SPEED_SLOT, 17, 142));
+                container, QuarryBlockEntity.SPEED_SLOT,
+                VillagerQuarryMenuLayout.SPEED_SLOT_X, VillagerQuarryMenuLayout.SPEED_SLOT_Y));
+        // Appended after the existing inventory indexes for additive NBT compatibility.
+        addSlot(new BiomeEssenceSlot(container, QuarryBlockEntity.BIOME_ESSENCE_SLOT,
+                VillagerQuarryMenuLayout.BIOME_ESSENCE_SLOT_X,
+                VillagerQuarryMenuLayout.BIOME_ESSENCE_SLOT_Y));
         addStandardInventorySlots(
                 inventory,
                 playerInventoryX(),
@@ -108,10 +95,6 @@ public final class QuarryMenu extends AbstractContainerMenu {
             addSlot(equipmentSlot);
         }
         addDataSlots(data);
-    }
-
-    public QuarryKind kind() {
-        return kind;
     }
 
     public int cycleTicks() {
@@ -212,7 +195,7 @@ public final class QuarryMenu extends AbstractContainerMenu {
             return quarry.catalogSnapshot();
         }
         return QuarryMaterialCatalog.snapshot(
-                kind,
+                QuarryKind.OVERWORLD,
                 QuarryUpgradeItems.tier(upgrade()),
                 pickaxe(),
                 deepMining()
@@ -228,111 +211,75 @@ public final class QuarryMenu extends AbstractContainerMenu {
     }
 
     private int workerSlotX() {
-        return kind == QuarryKind.VILLAGER
-                ? VillagerQuarryMenuLayout.WORKER_SLOT_X
-                : PiglinQuarryMenuLayout.WORKER_SLOT_X;
+        return VillagerQuarryMenuLayout.WORKER_SLOT_X;
     }
 
     private int workerSlotY() {
-        return kind == QuarryKind.VILLAGER
-                ? VillagerQuarryMenuLayout.WORKER_SLOT_Y
-                : PiglinQuarryMenuLayout.WORKER_SLOT_Y;
+        return VillagerQuarryMenuLayout.WORKER_SLOT_Y;
     }
 
     private int pickaxeSlotX() {
-        return kind == QuarryKind.VILLAGER
-                ? VillagerQuarryMenuLayout.PICKAXE_SLOT_X
-                : PiglinQuarryMenuLayout.PICKAXE_SLOT_X;
+        return VillagerQuarryMenuLayout.PICKAXE_SLOT_X;
     }
 
     private int pickaxeSlotY() {
-        return kind == QuarryKind.VILLAGER
-                ? VillagerQuarryMenuLayout.PICKAXE_SLOT_Y
-                : PiglinQuarryMenuLayout.PICKAXE_SLOT_Y;
+        return VillagerQuarryMenuLayout.PICKAXE_SLOT_Y;
     }
 
     private int upgradeSlotX() {
-        return kind == QuarryKind.VILLAGER
-                ? VillagerQuarryMenuLayout.UPGRADE_SLOT_X
-                : PiglinQuarryMenuLayout.UPGRADE_SLOT_X;
+        return VillagerQuarryMenuLayout.UPGRADE_SLOT_X;
     }
 
     private int upgradeSlotY() {
-        return kind == QuarryKind.VILLAGER
-                ? VillagerQuarryMenuLayout.UPGRADE_SLOT_Y
-                : PiglinQuarryMenuLayout.UPGRADE_SLOT_Y;
+        return VillagerQuarryMenuLayout.UPGRADE_SLOT_Y;
     }
 
     private int outputFirstX() {
-        return kind == QuarryKind.VILLAGER
-                ? VillagerQuarryMenuLayout.OUTPUT_FIRST_X
-                : PiglinQuarryMenuLayout.OUTPUT_FIRST_X;
+        return VillagerQuarryMenuLayout.OUTPUT_FIRST_X;
     }
 
     private int outputFirstY() {
-        return kind == QuarryKind.VILLAGER
-                ? VillagerQuarryMenuLayout.OUTPUT_FIRST_Y
-                : PiglinQuarryMenuLayout.OUTPUT_FIRST_Y;
+        return VillagerQuarryMenuLayout.OUTPUT_FIRST_Y;
     }
 
     private int outputColumns() {
-        return kind == QuarryKind.VILLAGER
-                ? VillagerQuarryMenuLayout.OUTPUT_COLUMNS
-                : PiglinQuarryMenuLayout.OUTPUT_COLUMNS;
+        return VillagerQuarryMenuLayout.OUTPUT_COLUMNS;
     }
 
     private int outputSpacing() {
-        return kind == QuarryKind.VILLAGER
-                ? VillagerQuarryMenuLayout.OUTPUT_SPACING
-                : PiglinQuarryMenuLayout.OUTPUT_SPACING;
+        return VillagerQuarryMenuLayout.OUTPUT_SPACING;
     }
 
     private int playerInventoryX() {
-        return kind == QuarryKind.VILLAGER
-                ? VillagerQuarryMenuLayout.PLAYER_INVENTORY_X
-                : PiglinQuarryMenuLayout.PLAYER_INVENTORY_X;
+        return VillagerQuarryMenuLayout.PLAYER_INVENTORY_X;
     }
 
     private int playerInventoryY() {
-        return kind == QuarryKind.VILLAGER
-                ? VillagerQuarryMenuLayout.PLAYER_INVENTORY_Y
-                : PiglinQuarryMenuLayout.PLAYER_INVENTORY_Y;
+        return VillagerQuarryMenuLayout.PLAYER_INVENTORY_Y;
     }
 
     private int equipmentX() {
-        return kind == QuarryKind.VILLAGER
-                ? VillagerQuarryMenuLayout.EQUIPMENT_X
-                : PiglinQuarryMenuLayout.EQUIPMENT_X;
+        return VillagerQuarryMenuLayout.EQUIPMENT_X;
     }
 
     private int equipmentHeadY() {
-        return kind == QuarryKind.VILLAGER
-                ? VillagerQuarryMenuLayout.EQUIPMENT_HEAD_Y
-                : PiglinQuarryMenuLayout.EQUIPMENT_HEAD_Y;
+        return VillagerQuarryMenuLayout.EQUIPMENT_HEAD_Y;
     }
 
     private int equipmentChestY() {
-        return kind == QuarryKind.VILLAGER
-                ? VillagerQuarryMenuLayout.EQUIPMENT_CHEST_Y
-                : PiglinQuarryMenuLayout.EQUIPMENT_CHEST_Y;
+        return VillagerQuarryMenuLayout.EQUIPMENT_CHEST_Y;
     }
 
     private int equipmentLegsY() {
-        return kind == QuarryKind.VILLAGER
-                ? VillagerQuarryMenuLayout.EQUIPMENT_LEGS_Y
-                : PiglinQuarryMenuLayout.EQUIPMENT_LEGS_Y;
+        return VillagerQuarryMenuLayout.EQUIPMENT_LEGS_Y;
     }
 
     private int equipmentFeetY() {
-        return kind == QuarryKind.VILLAGER
-                ? VillagerQuarryMenuLayout.EQUIPMENT_FEET_Y
-                : PiglinQuarryMenuLayout.EQUIPMENT_FEET_Y;
+        return VillagerQuarryMenuLayout.EQUIPMENT_FEET_Y;
     }
 
     private int equipmentOffhandY() {
-        return kind == QuarryKind.VILLAGER
-                ? VillagerQuarryMenuLayout.EQUIPMENT_OFFHAND_Y
-                : PiglinQuarryMenuLayout.EQUIPMENT_OFFHAND_Y;
+        return VillagerQuarryMenuLayout.EQUIPMENT_OFFHAND_Y;
     }
 
     @Override
@@ -383,7 +330,7 @@ public final class QuarryMenu extends AbstractContainerMenu {
         if (index < MACHINE_SLOT_COUNT) {
             return moveItemStackTo(stack, PLAYER_INVENTORY_START, PLAYER_HOTBAR_END, true);
         }
-        if (QuarryBlockEntity.isValidWorker(kind, stack)) {
+        if (QuarryBlockEntity.isValidWorkerInput(stack)) {
             return moveItemStackTo(stack, QuarryBlockEntity.WORKER_SLOT, QuarryBlockEntity.WORKER_SLOT + 1, false);
         }
         if (QuarryPickaxeCatalog.isSupported(stack)) {
@@ -400,6 +347,22 @@ public final class QuarryMenu extends AbstractContainerMenu {
                 : moveItemStackTo(stack, PLAYER_INVENTORY_START, PLAYER_INVENTORY_END, false);
     }
 
+    private static final class BiomeEssenceSlot extends Slot {
+        private BiomeEssenceSlot(Container container, int slot, int x, int y) {
+            super(container, slot, x, y);
+        }
+
+        @Override
+        public boolean mayPlace(@NonNull ItemStack stack) {
+            return container.canPlaceItem(getContainerSlot(), stack);
+        }
+
+        @Override
+        public int getMaxStackSize() {
+            return 1;
+        }
+    }
+
     private final class WorkerSlot extends Slot {
         private WorkerSlot(Container container, int slot, int x, int y) {
             super(container, slot, x, y);
@@ -407,7 +370,7 @@ public final class QuarryMenu extends AbstractContainerMenu {
 
         @Override
         public boolean mayPlace(@NonNull ItemStack stack) {
-            return QuarryBlockEntity.isValidWorker(kind, stack);
+            return QuarryBlockEntity.isValidWorkerInput(stack);
         }
 
         @Override

@@ -1,5 +1,7 @@
 package com.cosmocraft.trading_cells.gametest;
 
+import com.cosmocraft.trading_cells.gametest.feature.electronics.ElectronicsGameTests;
+import com.cosmocraft.trading_cells.gametest.feature.energy.OilGameTests;
 import com.cosmocraft.trading_cells.gametest.feature.silktouch.SilkTouchTwoGameTests;
 import com.cosmocraft.trading_cells.gametest.feature.farmer.FarmerGameTests;
 import com.cosmocraft.trading_cells.gametest.feature.machine.PortableMachineGameTests;
@@ -58,6 +60,8 @@ public final class TradingCellsGameTests {
         List<GameTestCase> tests = new ArrayList<>();
         tests.addAll(com.cosmocraft.trading_cells.gametest.shared.TooltipGameTests.tests());
         tests.addAll(SilkTouchTwoGameTests.tests());
+        tests.addAll(ElectronicsGameTests.tests());
+        tests.addAll(OilGameTests.tests());
         tests.addAll(com.cosmocraft.trading_cells.gametest.feature.combat.StormGameTests.tests());
         tests.addAll(com.cosmocraft.trading_cells.gametest.feature.breeders.BreederGameTests.tests());
         tests.addAll(FarmerGameTests.tests());
@@ -108,7 +112,7 @@ public final class TradingCellsGameTests {
         );
         TestData<Holder<TestEnvironmentDefinition<?>>> data = new TestData<>(
                 environment,
-                Identifier.fromNamespaceAndPath("minecraft", "empty"),
+                test.structure(),
                 test.maxTicks(),
                 0,
                 true

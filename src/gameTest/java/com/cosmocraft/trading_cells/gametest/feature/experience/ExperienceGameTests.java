@@ -3,6 +3,8 @@ package com.cosmocraft.trading_cells.gametest.feature.experience;
 import com.cosmocraft.trading_cells.gametest.shared.GameTestCase;
 import com.cosmocraft.trading_cells.gametest.shared.GameTestFixtures;
 import java.util.List;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.material.Fluids;
 import com.cosmocraft.trading_cells.feature.experience.adapters.input.ExperienceStorageBlockEntity;
 import com.cosmocraft.trading_cells.feature.experience.adapters.output.ExperienceStorageRegistrationAdapter;
 import com.cosmocraft.trading_cells.feature.infusion.adapters.input.ArcaneInfuserBlockEntity;
@@ -27,7 +29,9 @@ public final class ExperienceGameTests {
     public static List<GameTestCase> tests() {
         return List.of(
             new GameTestCase("experience_fluid_contracts", 20,
-                    ExperienceGameTests::experienceFluidContracts)
+                    ExperienceGameTests::experienceFluidContracts),
+            new GameTestCase("experience_external_transfer_capacity_rollback", 20,
+                    ExperienceGameTests::externalTransferCapacity)
         );
     }
 
@@ -112,6 +116,56 @@ public final class ExperienceGameTests {
 
         assertOutputOnlyFluid(helper, TraderRegistrationAdapter.VILLAGER_TRADER_BLOCK.get(), experience);
         assertOutputOnlyFluid(helper, AutotraderRegistrationAdapter.AUTOTRADER_BLOCK.get(), experience);
+        helper.succeed();
+    }
+
+    /** One external transaction spanning two independent capability providers. */
+    private static void externalTransferCapacity(GameTestHelper helper) {
+        var sourcePos = GameTestFixtures.TEST_POS;
+        var sinkPos = sourcePos.east();
+        helper.setBlock(sourcePos, ExperienceStorageRegistrationAdapter.BLOCK.get());
+        helper.setBlock(sinkPos, ExperienceStorageRegistrationAdapter.BLOCK.get());
+        var source = helper.getBlockEntity(sourcePos, ExperienceStorageBlockEntity.class);
+        var sink = helper.getBlockEntity(sinkPos, ExperienceStorageBlockEntity.class);
+        var sourceFluid = helper.requireCapability(Capabilities.Fluid.BLOCK, sourcePos, Direction.EAST);
+        var sinkFluid = helper.requireCapability(Capabilities.Fluid.BLOCK, sinkPos, Direction.WEST);
+        var xp = FluidResource.of(ExperienceFluidRegistration.SOURCE.get());
+        var water = FluidResource.of(Fluids.WATER);
+        int capacity = ExperienceStorageBlockEntity.CAPACITY;
+        try (var tx = Transaction.openRoot()) {
+            helper.assertValueEqual(sourceFluid.insert(0, xp, 100, tx), 100, "Source seed");
+            helper.assertValueEqual(sinkFluid.insert(0, xp, capacity - 7, tx), capacity - 7, "Sink seed");
+            tx.commit();
+        }
+        var registries = helper.getLevel().registryAccess();
+        var sourceBefore = source.saveWithoutMetadata(registries);
+        var sinkBefore = sink.saveWithoutMetadata(registries);
+        try (var tx = Transaction.openRoot()) {
+            helper.assertValueEqual(sourceFluid.extract(0, xp, 100, tx), 100, "Tentative source withdrawal");
+            helper.assertValueEqual(sinkFluid.insert(0, xp, 100, tx), 7, "Sink rejects excess above capacity");
+            // A real external consumer can abandon the mismatched transaction.
+        }
+        helper.assertValueEqual(source.saveWithoutMetadata(registries), sourceBefore, "Source rollback preserves NBT");
+        helper.assertValueEqual(sink.saveWithoutMetadata(registries), sinkBefore, "Sink rollback preserves NBT");
+        try (var tx = Transaction.openRoot()) {
+            helper.assertValueEqual(sinkFluid.insert(0, water, 7, tx), 0, "Foreign fluid rejected");
+            helper.assertValueEqual(sourceFluid.extract(0, xp, 7, tx), 7, "Bounded source withdrawal");
+            helper.assertValueEqual(sinkFluid.insert(0, xp, 7, tx), 7, "Exact sink admission");
+            tx.commit();
+        }
+        helper.assertValueEqual(source.storedExperience(), 93, "Exactly seven XP removed");
+        helper.assertValueEqual(sink.storedExperience(), capacity, "Sink saturated without overflow");
+        helper.assertValueEqual((long) source.storedExperience() + sink.storedExperience(),
+                (long) capacity + 93, "Cross-machine conservation beyond int range");
+        try (var tx = Transaction.openRoot()) {
+            helper.assertValueEqual(sinkFluid.insert(0, xp, 1, tx), 0, "Full sink rejects further XP");
+            tx.commit();
+        }
+        var loaded = BlockEntity.loadStatic(helper.absolutePos(sinkPos), sink.getBlockState(),
+                sink.saveWithFullMetadata(registries), registries);
+        helper.assertTrue(loaded instanceof ExperienceStorageBlockEntity, "Saturated storage reloads");
+        helper.assertValueEqual(((ExperienceStorageBlockEntity) loaded).storedExperience(), capacity,
+                "Reload preserves full capacity");
         helper.succeed();
     }
 

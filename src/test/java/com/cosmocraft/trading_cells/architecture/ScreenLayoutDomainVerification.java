@@ -4,7 +4,6 @@ import com.cosmocraft.trading_cells.feature.trader.domain.model.AutotraderPolicy
 import com.cosmocraft.trading_cells.feature.captures.adapters.output.client.CapturedEntityGuiTransform;
 import com.cosmocraft.trading_cells.feature.farmer.adapters.input.PiglinFarmerMenuLayout;
 import com.cosmocraft.trading_cells.feature.farmer.adapters.input.VillagerFarmerMenuLayout;
-import com.cosmocraft.trading_cells.feature.quarry.adapters.input.PiglinQuarryMenuLayout;
 import com.cosmocraft.trading_cells.feature.quarry.adapters.input.VillagerQuarryMenuLayout;
 import com.cosmocraft.trading_cells.platform.neoforge.client.screen.SlotRenderer;
 import com.cosmocraft.trading_cells.platform.neoforge.client.screen.MachineScreenUtil;
@@ -17,6 +16,7 @@ final class ScreenLayoutDomainVerification {
 
     static void verify() {
         verifyDurationFormatting();
+        verifyBoundedGaugeScaling();
         verifyWideMachineMenuGeometry();
         verifyCapturedEntityGuiCenter();
         verifyVillagerTradeGeometry();
@@ -37,6 +37,22 @@ final class ScreenLayoutDomainVerification {
                 "A finished or invalid countdown has no remaining time");
         require(MachineScreenUtil.durationSeconds(Integer.MAX_VALUE) == 107_374_183,
                 "Rounding must not overflow for the longest supported countdown");
+    }
+
+    private static void verifyBoundedGaugeScaling() {
+        require(MachineScreenUtil.scaledProgress(50, 100, 92) == 46, "Half-filled gauge");
+        require(MachineScreenUtil.scaledProgress(1, 3, 100) == 33, "Gauge rounds down");
+        require(MachineScreenUtil.scaledProgress(-1, 100, 92) == 0, "Negative progress is empty");
+        require(MachineScreenUtil.scaledProgress(101, 100, 92) == 92, "Overfull gauge is full");
+        require(MachineScreenUtil.scaledProgress(1, 0, 92) == 0, "Zero capacity is empty");
+        require(MachineScreenUtil.scaledProgress(1, -1, 92) == 0, "Invalid capacity is empty");
+        require(MachineScreenUtil.scaledProgress(100, 100, -1) == 0, "Invalid width is empty");
+        require(MachineScreenUtil.scaledProgress(Integer.MAX_VALUE, Integer.MAX_VALUE, 92) == 92,
+                "Gauge scaling cannot overflow on the largest supported values");
+        require(MachineScreenUtil.scaledProgress(Integer.MAX_VALUE / 2, Integer.MAX_VALUE, 92) == 45,
+                "Large fractional gauges retain floor rounding");
+        require("5s".equals(MachineScreenUtil.remainingTime(Integer.MIN_VALUE, 100)),
+                "Negative progress must not overflow the remaining duration");
     }
 
     private static void verifyWideMachineMenuGeometry() {
@@ -111,30 +127,6 @@ final class ScreenLayoutDomainVerification {
                 VillagerQuarryMenuLayout.PLAYER_HOTBAR_Y,
                 VillagerQuarryMenuLayout.EQUIPMENT_X,
                 VillagerQuarryMenuLayout.EQUIPMENT_OFFHAND_Y
-        );
-        verifyWideLayout(
-                "Piglin Quarry",
-                PiglinQuarryMenuLayout.WIDTH,
-                PiglinQuarryMenuLayout.HEIGHT,
-                new int[] {
-                        PiglinQuarryMenuLayout.WORKER_SLOT_X,
-                        PiglinQuarryMenuLayout.PICKAXE_SLOT_X,
-                        PiglinQuarryMenuLayout.UPGRADE_SLOT_X
-                },
-                new int[] {
-                        PiglinQuarryMenuLayout.WORKER_SLOT_Y,
-                        PiglinQuarryMenuLayout.PICKAXE_SLOT_Y,
-                        PiglinQuarryMenuLayout.UPGRADE_SLOT_Y
-                },
-                PiglinQuarryMenuLayout.OUTPUT_FIRST_X,
-                PiglinQuarryMenuLayout.OUTPUT_FIRST_Y,
-                PiglinQuarryMenuLayout.OUTPUT_COLUMNS,
-                PiglinQuarryMenuLayout.OUTPUT_SPACING,
-                PiglinQuarryMenuLayout.PLAYER_INVENTORY_X,
-                PiglinQuarryMenuLayout.PLAYER_INVENTORY_Y,
-                PiglinQuarryMenuLayout.PLAYER_HOTBAR_Y,
-                PiglinQuarryMenuLayout.EQUIPMENT_X,
-                PiglinQuarryMenuLayout.EQUIPMENT_OFFHAND_Y
         );
     }
 

@@ -1,5 +1,8 @@
 package com.cosmocraft.trading_cells.feature.logistics.adapters.neoforge;
 
+import com.cosmocraft.trading_cells.feature.logistics.domain.model.NetworkAmounts;
+
+import com.cosmocraft.trading_cells.feature.logistics.adapters.api.LogisticsFailureDiagnostics;
 import com.cosmocraft.trading_cells.feature.logistics.adapters.api.LogisticsResourceAdapter;
 import com.cosmocraft.trading_cells.feature.logistics.adapters.api.LogisticsResourceSnapshot;
 import com.cosmocraft.trading_cells.feature.logistics.domain.model.PipeFilterRule;
@@ -9,7 +12,6 @@ import java.util.Map;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.resource.Resource;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 abstract class AbstractResourceHandlerAdapter<R extends Resource>
         implements LogisticsResourceAdapter<ResourceHandler<R>, R> {
@@ -20,6 +22,7 @@ abstract class AbstractResourceHandlerAdapter<R extends Resource>
         try {
             size = Math.max(0, handler.size());
         } catch (RuntimeException exception) {
+            LogisticsFailureDiagnostics.report(this, LogisticsFailureDiagnostics.Operation.SLOT_COUNT, exception);
             return List.of();
         }
         for (int index = 0; index < size; index++) {
@@ -27,10 +30,11 @@ abstract class AbstractResourceHandlerAdapter<R extends Resource>
                 R resource = handler.getResource(index);
                 long amount = handler.getAmountAsLong(index);
                 if (resource != null && !resource.isEmpty() && amount > 0 && accepts(resource)) {
-                    totals.merge(resource, amount, AbstractResourceHandlerAdapter::saturatedAdd);
+                    totals.merge(resource, amount, NetworkAmounts::saturatedAdd);
                 }
-            } catch (RuntimeException ignored) {
+            } catch (RuntimeException exception) {
                 // A broken external slot must not disable the remaining network.
+                LogisticsFailureDiagnostics.report(this, LogisticsFailureDiagnostics.Operation.SLOT_READ, exception);
             }
         }
         return totals.entrySet().stream()
@@ -82,7 +86,4 @@ abstract class AbstractResourceHandlerAdapter<R extends Resource>
         return Identifier.tryParse(value);
     }
 
-    private static long saturatedAdd(long left, long right) {
-        return Long.MAX_VALUE - left < right ? Long.MAX_VALUE : left + right;
-    }
 }

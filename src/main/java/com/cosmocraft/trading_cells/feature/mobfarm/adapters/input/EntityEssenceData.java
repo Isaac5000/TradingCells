@@ -1,5 +1,6 @@
 package com.cosmocraft.trading_cells.feature.mobfarm.adapters.input;
 
+import com.cosmocraft.trading_cells.platform.neoforge.diagnostics.BoundedFailureLog;
 import com.cosmocraft.trading_cells.feature.mobfarm.adapters.output.MobFarmRegistrationAdapter;
 import com.cosmocraft.trading_cells.feature.mobfarm.domain.model.EssenceClassification;
 import com.cosmocraft.trading_cells.feature.mobfarm.domain.model.EssenceTier;
@@ -7,12 +8,10 @@ import com.cosmocraft.trading_cells.platform.neoforge.bootstrap.TradingCells;
 import java.util.List;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.TagKey;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntitySpawnRequest;
@@ -29,6 +28,7 @@ import org.jspecify.annotations.Nullable;
 
 /** A reusable simulation snapshot, never a live entity or a spawnable captured inventory. */
 public final class EntityEssenceData {
+    private static final BoundedFailureLog<Identifier> RESTORE_FAILURES = new BoundedFailureLog<>(64);
     private static final String ROOT = "TradingCellsEssence";
     private static final int MAX_DATA_BYTES = 65_536;
     private static final List<String> VOLATILE = List.of("UUID", "Pos", "Motion", "Rotation", "Passengers",
@@ -171,6 +171,8 @@ public final class EntityEssenceData {
             }
             return living;
         } catch (RuntimeException | LinkageError invalidEntity) {
+            RESTORE_FAILURES.report(id, "Cannot restore detached essence entity " + id
+                    + "; simulation rejected.", invalidEntity);
             return null;
         }
     }

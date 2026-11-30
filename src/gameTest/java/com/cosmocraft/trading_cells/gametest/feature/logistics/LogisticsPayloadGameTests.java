@@ -1,6 +1,22 @@
 package com.cosmocraft.trading_cells.gametest.feature.logistics;
 
 import com.cosmocraft.trading_cells.feature.logistics.adapters.input.NetworkTerminalMenu;
+import com.cosmocraft.trading_cells.feature.logistics.adapters.input.LogisticsNetworkManager;
+import com.cosmocraft.trading_cells.feature.logistics.adapters.api.LogisticsResourceSnapshot;
+import com.cosmocraft.trading_cells.feature.trader.adapters.minecraft.TemporaryTradeDiscountStore;
+import com.cosmocraft.trading_cells.feature.trader.domain.service.TradeDiscountPolicy;
+import com.cosmocraft.trading_cells.platform.neoforge.diagnostics.BoundedFailureLog;
+import net.minecraft.network.chat.Component;
+import com.cosmocraft.trading_cells.feature.logistics.adapters.input.NetworkCraftingCatalog;
+import com.cosmocraft.trading_cells.feature.mobfarm.adapters.interaction.InteractionHarvestResult;
+import com.cosmocraft.trading_cells.feature.trader.adapters.minecraft.PiglinBarterCatalog;
+import com.cosmocraft.trading_cells.platform.neoforge.network.InfuserAutomationPayload;
+import com.cosmocraft.trading_cells.feature.mobfarm.adapters.input.MobFarmMenu;
+import com.cosmocraft.trading_cells.platform.neoforge.network.MobSimulationLootPayload;
+import com.cosmocraft.trading_cells.platform.neoforge.network.NetworkCraftingSyncPayload;
+import com.cosmocraft.trading_cells.platform.neoforge.network.PipeMenuSyncPayload;
+import com.cosmocraft.trading_cells.platform.neoforge.network.QuarryCatalogSyncPayload;
+import net.minecraft.nbt.CompoundTag;
 import com.cosmocraft.trading_cells.feature.logistics.adapters.input.PipeFaceConfiguration;
 import com.cosmocraft.trading_cells.feature.logistics.domain.model.LogisticsResourceType;
 import com.cosmocraft.trading_cells.gametest.shared.GameTestCase;
@@ -27,10 +43,103 @@ public final class LogisticsPayloadGameTests {
 
     public static List<GameTestCase> tests() {
         return List.of(
+                new GameTestCase("bounded_compatibility_diagnostics", 20, LogisticsPayloadGameTests::boundedDiagnostics),
+                new GameTestCase("machine_snapshot_ownership", 20, LogisticsPayloadGameTests::snapshotOwnership),
                 new GameTestCase("logistics_pipe_payload_bounds", 20, LogisticsPayloadGameTests::pipe),
                 new GameTestCase("logistics_channel_payload_bounds", 20, LogisticsPayloadGameTests::channels),
                 new GameTestCase("logistics_terminal_payload_long_amounts", 20, LogisticsPayloadGameTests::terminal),
                 new GameTestCase("logistics_terminal_ignores_stale_revision", 20, LogisticsPayloadGameTests::revisions));
+    }
+
+    private static void boundedDiagnostics(GameTestHelper helper) {
+        var diagnostics = new BoundedFailureLog<String>(2);
+        var failure = new IllegalStateException("Intentional diagnostic regression probe");
+        helper.assertTrue(diagnostics.report("a", "First probe", failure), "First failure reported");
+        helper.assertFalse(diagnostics.report("a", "Duplicate probe", failure), "Repeated failure suppressed");
+        helper.assertTrue(diagnostics.report("b", "Second probe", failure), "Other key reported");
+        helper.assertFalse(diagnostics.report("c", "Overflow probe", failure), "Capacity is bounded");
+        helper.succeed();
+    }
+
+    private static void snapshotOwnership(GameTestHelper helper) {
+        var input = new ItemStack(Items.DIAMOND, 2);
+        var grid = new java.util.ArrayList<>(java.util.Collections.nCopies(9, ItemStack.EMPTY));
+        grid.set(0, input);
+        var crafting = new NetworkCraftingSyncPayload(7, grid, input);
+        var terminalEntry = new NetworkTerminalSyncPayload.Entry(id("trading_cells", "item"),
+                id("minecraft", "diamond"), "", "Diamond", input, 20);
+        var lootEntry = new MobFarmMenu.LootEntry(input, true, 100, 1, 3);
+        var quarryEntry = new QuarryCatalogSyncPayload.Entry(id("minecraft", "diamond"), input, input, input, input,
+                100, 1, 3, 0, 1.0, true, true, false, 0, "");
+        var infusion = new InfuserAutomationPayload(7, "test:recipe", input, null);
+        var harvest = new InteractionHarvestResult(input, List.of(input), InteractionHarvestResult.Status.READY);
+        var barter = new PiglinBarterCatalog.Entry(input, List.of(input), 1, 3);
+        var ingredients = new java.util.ArrayList<net.minecraft.world.item.crafting.display.SlotDisplay>();
+        var recipe = new NetworkCraftingCatalog.Entry(id("test", "recipe"), input, ingredients, 1);
+        ingredients.add(null);
+        var resource = new LogisticsResourceSnapshot<>("test", id("minecraft", "diamond"), "",
+                Component.literal("Diamond"), input, 20);
+        var aggregate = new LogisticsNetworkManager.AggregatedResource(id("trading_cells", "item"),
+                LogisticsResourceType.ITEM, id("minecraft", "diamond"), "", Component.literal("Diamond"), input, 20);
+        var offerIdentity = new CompoundTag();
+        offerIdentity.putInt("probe", 12);
+        var discounts = new TemporaryTradeDiscountStore.ActiveDiscounts(
+                List.of(new TradeDiscountPolicy.ActiveDiscount<>(offerIdentity, 100L)), helper.getLevel().registryAccess());
+        offerIdentity.putInt("probe", 99);
+        discounts.entries().getFirst().offerIdentity().putInt("probe", 100);
+        helper.assertValueEqual(discounts.entries().getFirst().offerIdentity().getInt("probe").orElseThrow(), 12,
+                "Discount identity cannot be mutated through snapshots");
+        resource.icon().setCount(40);
+        aggregate.icon().setCount(40);
+        input.setCount(32);
+        helper.assertValueEqual(resource.icon().getCount(), 1, "Resource icon stays normalized");
+        helper.assertValueEqual(aggregate.icon().getCount(), 2, "Aggregate owns its icon");
+        grid.set(0, ItemStack.EMPTY);
+        crafting.grid().getFirst().setCount(40);
+        crafting.result().setCount(40);
+        terminalEntry.icon().setCount(40);
+        lootEntry.stack().setCount(40);
+        quarryEntry.preview().setCount(40);
+        quarryEntry.normalResult().setCount(40);
+        quarryEntry.silkResult().setCount(40);
+        quarryEntry.deepResult().setCount(40);
+        infusion.result().setCount(40);
+        harvest.remainder().setCount(40);
+        harvest.products().getFirst().setCount(40);
+        barter.filter().setCount(40);
+        barter.outputs().getFirst().setCount(40);
+        recipe.result().setCount(40);
+        helper.assertValueEqual(roundTrip(helper, InfuserAutomationPayload.STREAM_CODEC, infusion)
+                .result().getCount(), 2, "Infusion sync owns recipe result");
+        helper.assertValueEqual(harvest.remainder().getCount(), 2, "Pending harvest owns remainder");
+        helper.assertValueEqual(harvest.products().getFirst().getCount(), 2, "Pending harvest owns products");
+        helper.assertValueEqual(barter.filter().getCount(), 2, "Barter catalog owns filter");
+        helper.assertValueEqual(barter.outputs().getFirst().getCount(), 2, "Barter catalog owns output");
+        helper.assertValueEqual(recipe.result().getCount(), 2, "Crafting catalog owns result");
+        helper.assertTrue(recipe.ingredients().isEmpty(), "Crafting catalog owns ingredient list");
+        var decoded = roundTrip(helper, NetworkCraftingSyncPayload.STREAM_CODEC, crafting);
+        helper.assertValueEqual(decoded.grid().getFirst().getCount(), 2, "Crafting ingredient owned by message");
+        helper.assertValueEqual(decoded.result().getCount(), 2, "Crafting result owned by message");
+        helper.assertValueEqual(terminalEntry.icon().getCount(), 1, "Terminal icon retains normalized count");
+        var loot = roundTrip(helper, MobSimulationLootPayload.STREAM_CODEC,
+                new MobSimulationLootPayload(7, 1, List.of(lootEntry)));
+        helper.assertValueEqual(loot.entries().getFirst().stack().getCount(), 2, "Loot message owns display stack");
+        for (ItemStack stack : List.of(quarryEntry.preview(), quarryEntry.normalResult(),
+                quarryEntry.silkResult(), quarryEntry.deepResult())) {
+            helper.assertValueEqual(stack.getCount(), 2, "Quarry display owns each stack");
+        }
+        var tag = new CompoundTag();
+        tag.putInt("probe", 12);
+        var pipe = new PipeConfigurationPayload(BlockPos.ZERO, Direction.UP, InteractionHand.MAIN_HAND, 1, tag);
+        var menuState = new PipeMenuSyncPayload(7, 1, 1, tag);
+        tag.putInt("probe", 99);
+        pipe.configuration().putInt("probe", 100);
+        menuState.configuration().putInt("probe", 100);
+        helper.assertValueEqual(roundTrip(helper, PipeConfigurationPayload.STREAM_CODEC, pipe)
+                .configuration().getInt("probe").orElseThrow(), 12, "Pipe request owns original NBT");
+        helper.assertValueEqual(roundTrip(helper, PipeMenuSyncPayload.STREAM_CODEC, menuState)
+                .configuration().getInt("probe").orElseThrow(), 12, "Pipe snapshot owns original NBT");
+        helper.succeed();
     }
 
     private static void channels(GameTestHelper helper) {

@@ -3,7 +3,7 @@ package com.cosmocraft.trading_cells.feature.trader.adapters.input;
 import com.cosmocraft.trading_cells.feature.captures.adapters.api.CapturedMobStackAdapter;
 import com.cosmocraft.trading_cells.feature.captures.domain.model.CapturedMobKind;
 import com.cosmocraft.trading_cells.feature.trader.adapters.minecraft.VillagerPoiAdapter;
-import com.cosmocraft.trading_cells.platform.neoforge.bootstrap.FeatureComposition;
+import com.cosmocraft.trading_cells.feature.trader.adapters.bootstrap.TraderComposition;
 import com.cosmocraft.trading_cells.feature.trader.adapters.output.TraderRegistrationAdapter;
 import com.cosmocraft.trading_cells.feature.trader.adapters.minecraft.TemporaryTradeDiscountStore;
 import com.cosmocraft.trading_cells.feature.trader.application.port.input.VillagerTraderUseCase;
@@ -34,7 +34,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.village.ReputationEventType;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerData;
-import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.trading.MerchantOffer;
@@ -71,16 +70,9 @@ public class VillagerTradingCellBlockEntity extends BlockEntity implements Machi
     private static final String STORED_EXPERIENCE_TAG = "StoredExperience";
     private static final int RESTOCK_CHECK_INTERVAL_TICKS = 300;
 
-    private static final String VILLAGER_DATA_TAG = "VillagerData";
-    private static final String PROFESSION_TAG = "profession";
-    private static final String LEVEL_TAG = "level";
-    private static final String XP_TAG = "Xp";
-    private static final String AGE_TAG = "Age";
-    private static final String NONE_PROFESSION = "minecraft:none";
-
     private static final Map<UUID, GlobalPos> OPEN_TRADING_CELLS_BY_PLAYER = new HashMap<>();
 
-    private final VillagerTraderUseCase villagerTradeService = FeatureComposition.villagerTrader();
+    private final VillagerTraderUseCase villagerTradeService = TraderComposition.villagerTrader();
     private final ExperienceFluidHandler experienceFluidHandler = ExperienceFluidHandlers.source(
             this::getStoredExperienceForFluid,
             this::setStoredExperienceFromFluid,
@@ -393,10 +385,10 @@ public class VillagerTradingCellBlockEntity extends BlockEntity implements Machi
         if (storedEntityData == null) {
             return false;
         }
-        if (isVillagerBaby(storedEntityData)) {
+        if (VillagerPoiAdapter.isBaby(storedEntityData)) {
             return false;
         }
-        if (isVillagerProfessionPersistent(storedEntityData)) {
+        if (VillagerPoiAdapter.hasPersistentProfession(storedEntityData)) {
             return false;
         }
 
@@ -422,8 +414,9 @@ public class VillagerTradingCellBlockEntity extends BlockEntity implements Machi
         CompoundTag previousStoredEntityData = storedEntityData.copy();
         MerchantOffer previouslySelected = openMenu == null ? null : openMenu.selectedOffer();
 
-        clearVillagerProfession(storedEntityData);
-        setVillagerProfession(storedEntityData, professionId);
+        // Both transitions are required even if the first reports no change.
+        VillagerPoiAdapter.clearTransientProfession(storedEntityData);
+        VillagerPoiAdapter.refreshProfession(storedEntityData, professionId);
         reloadMerchantVillagerFromStoredData(villager);
         villager.setTradingPlayer(player);
 
@@ -467,7 +460,7 @@ public class VillagerTradingCellBlockEntity extends BlockEntity implements Machi
 
         MerchantOffers offers = villager.getOffers();
         if (villagerTradeService.infiniteTrades()) {
-            resetUsedOffers(offers);
+            TradeOfferRestock.resetUsedOffers(offers);
         }
         if (offers.isEmpty()) {
             return InteractionResult.SUCCESS_SERVER;
@@ -492,13 +485,13 @@ public class VillagerTradingCellBlockEntity extends BlockEntity implements Machi
     }
 
     public boolean canResetTrades() {
-        if (!hasVillager() || storedEntityData == null || isVillagerBaby(storedEntityData)) {
+        if (!hasVillager() || storedEntityData == null || VillagerPoiAdapter.isBaby(storedEntityData)) {
             return false;
         }
         TradingCellVillager villager = getOrCreateMerchantVillager();
         return villager != null
                 && villager.getVillagerXp() == 0
-                && !isVillagerProfessionPersistent(storedEntityData)
+                && !VillagerPoiAdapter.hasPersistentProfession(storedEntityData)
                 && getProfessionForPoiStack(storedPoiStack) != null;
     }
 
@@ -672,18 +665,12 @@ public class VillagerTradingCellBlockEntity extends BlockEntity implements Machi
         }
 
         saveProxyToStoredData();
-        if (isVillagerProfessionPersistent(storedEntityData)) {
+        if (VillagerPoiAdapter.hasPersistentProfession(storedEntityData)) {
             return;
         }
-        boolean changed;
-        if (isVillagerBaby(storedEntityData)) {
-            changed = clearVillagerProfession(storedEntityData);
-        } else {
-            String professionId = getProfessionForPoiStack(storedPoiStack);
-            changed = professionId == null
-                    ? clearVillagerProfession(storedEntityData)
-                    : setVillagerProfession(storedEntityData, professionId);
-        }
+        String professionId = VillagerPoiAdapter.isBaby(storedEntityData)
+                ? null : getProfessionForPoiStack(storedPoiStack);
+        boolean changed = VillagerPoiAdapter.refreshProfession(storedEntityData, professionId);
         if (changed) {
             merchantVillager = null;
             tradeRefreshTicks = 0;
@@ -697,8 +684,7 @@ public class VillagerTradingCellBlockEntity extends BlockEntity implements Machi
         }
 
         saveProxyToStoredData();
-        if (!isVillagerProfessionPersistent(storedEntityData)
-                && clearVillagerProfession(storedEntityData)) {
+        if (VillagerPoiAdapter.clearTransientProfession(storedEntityData)) {
             merchantVillager = null;
             tradeRefreshTicks = 0;
             markChangedAndSync();
@@ -710,46 +696,7 @@ public class VillagerTradingCellBlockEntity extends BlockEntity implements Machi
         return storedEntityKind == StoredEntityKind.VILLAGER
                 && entityData != null
                 && !entityData.isEmpty()
-                && isVillagerProfessionPersistent(entityData);
-    }
-
-    private static boolean isVillagerProfessionPersistent(CompoundTag villagerData) {
-        if (villagerData.getInt(XP_TAG).orElse(0) > 0) {
-            return true;
-        }
-
-        return villagerData.getCompound(VILLAGER_DATA_TAG)
-                .flatMap(data -> data.getInt(LEVEL_TAG))
-                .map(level -> level > 1)
-                .orElse(false);
-    }
-
-    private static boolean isVillagerBaby(CompoundTag villagerData) {
-        return villagerData.getInt(AGE_TAG).orElse(0) < 0;
-    }
-
-    private static boolean setVillagerProfession(CompoundTag villagerData, String professionId) {
-        CompoundTag data = villagerData.getCompound(VILLAGER_DATA_TAG).map(CompoundTag::copy).orElseGet(CompoundTag::new);
-        String previousProfession = data.getString(PROFESSION_TAG).orElse(NONE_PROFESSION);
-        boolean changed = !professionId.equals(previousProfession);
-        data.putString(PROFESSION_TAG, professionId);
-        if (data.getInt(LEVEL_TAG).isEmpty()) {
-            data.putInt(LEVEL_TAG, 1);
-        }
-        villagerData.put(VILLAGER_DATA_TAG, data);
-        if (changed) {
-            villagerData.remove("Offers");
-        }
-        return changed;
-    }
-
-    private static boolean clearVillagerProfession(CompoundTag villagerData) {
-        boolean changed = setVillagerProfession(villagerData, NONE_PROFESSION);
-        if (villagerData.getInt(XP_TAG).orElse(0) != 0) {
-            villagerData.putInt(XP_TAG, 0);
-            changed = true;
-        }
-        return changed;
+                && VillagerPoiAdapter.hasPersistentProfession(entityData);
     }
 
     private @Nullable String getProfessionForPoiStack(ItemStack stack) {
@@ -884,7 +831,7 @@ public class VillagerTradingCellBlockEntity extends BlockEntity implements Machi
 
         if (villagerTradeService.infiniteTrades()) {
             tradeRefreshTicks = 0;
-            if (resetUsedOffers(villager.getOffers())) {
+            if (TradeOfferRestock.resetUsedOffers(villager.getOffers())) {
                 saveProxyToStoredData();
                 markOffersChanged();
                 villager.sendCurrentOffers();
@@ -916,25 +863,9 @@ public class VillagerTradingCellBlockEntity extends BlockEntity implements Machi
         }
     }
 
-    private static boolean resetUsedOffers(MerchantOffers offers) {
-        boolean changed = false;
-        for (MerchantOffer offer : offers) {
-            if (offer.needsRestock()) {
-                offer.resetUses();
-                changed = true;
-            }
-        }
-        return changed;
-    }
-
     private boolean hasEmployedAdultVillager() {
-        if (!hasVillager() || storedEntityData == null || isVillagerBaby(storedEntityData)) {
-            return false;
-        }
-        String profession = storedEntityData.getCompound(VILLAGER_DATA_TAG)
-                .flatMap(data -> data.getString(PROFESSION_TAG))
-                .orElse(NONE_PROFESSION);
-        return !profession.isBlank() && !NONE_PROFESSION.equals(profession);
+        return hasVillager() && storedEntityData != null
+                && VillagerPoiAdapter.hasEmployedAdult(storedEntityData);
     }
 
     private void markChangedAndSync() {
@@ -1126,7 +1057,7 @@ public class VillagerTradingCellBlockEntity extends BlockEntity implements Machi
                 return;
             }
             if (owner.villagerTradeService.infiniteTrades()) {
-                resetUsedOffers(getOffers());
+                TradeOfferRestock.resetUsedOffers(getOffers());
             }
             preparePrices(tradingPlayer);
             sendPreparedCurrentOffers(tradingPlayer);
@@ -1168,8 +1099,8 @@ public class VillagerTradingCellBlockEntity extends BlockEntity implements Machi
             }
 
             int reputation = getPlayerReputation(player);
-            int careerDiscount = Math.max(0, getVillagerData().level() - 1);
-            int cureDiscount = getPersistentData().getInt(CURE_DISCOUNT_TAG).orElse(0);
+            var discounts = TradeDiscountPolicy.commonDiscounts(getVillagerData().level(),
+                    getPersistentData().getInt(CURE_DISCOUNT_TAG).orElse(0));
             MobEffectInstance hero = player.getEffect(MobEffects.HERO_OF_THE_VILLAGE);
             TemporaryTradeDiscountStore.ActiveDiscounts temporaryDiscounts =
                     TemporaryTradeDiscountStore.activeDiscounts(
@@ -1183,14 +1114,15 @@ public class VillagerTradingCellBlockEntity extends BlockEntity implements Machi
                 if (reputation != 0) {
                     offer.addToSpecialPriceDiff(-Mth.floor(reputation * offer.getPriceMultiplier()));
                 }
-                if (careerDiscount > 0) {
-                    offer.addToSpecialPriceDiff(-careerDiscount);
+                if (discounts.careerReduction() > 0) {
+                    offer.addToSpecialPriceDiff(-discounts.careerReduction());
                 }
-                if (cureDiscount > 0) {
-                    offer.addToSpecialPriceDiff(-cureDiscount);
+                if (discounts.cureReduction() > 0) {
+                    offer.addToSpecialPriceDiff(-discounts.cureReduction());
                 }
-                if (temporaryDiscounts.appliesTo(offer)) {
-                    offer.addToSpecialPriceDiff(-TradeDiscountPolicy.TEMPORARY_DISCOUNT_PER_OFFER);
+                int temporaryReduction = discounts.temporaryReduction(temporaryDiscounts.appliesTo(offer));
+                if (temporaryReduction > 0) {
+                    offer.addToSpecialPriceDiff(-temporaryReduction);
                 }
                 if (hero != null) {
                     double modifier = 0.3D + 0.0625D * hero.getAmplifier();
@@ -1199,15 +1131,15 @@ public class VillagerTradingCellBlockEntity extends BlockEntity implements Machi
                 }
             }
             preparedReputation = reputation;
-            preparedCareerDiscount = careerDiscount;
-            preparedCureDiscount = cureDiscount;
+            preparedCareerDiscount = discounts.careerReduction();
+            preparedCureDiscount = discounts.rawCureDiscount();
             preparedHeroAmplifier = hero == null ? -1 : hero.getAmplifier();
         }
 
         private boolean priceContextChanged(Player player) {
             MobEffectInstance hero = player.getEffect(MobEffects.HERO_OF_THE_VILLAGE);
             return preparedReputation != getPlayerReputation(player)
-                    || preparedCareerDiscount != Math.max(0, getVillagerData().level() - 1)
+                    || preparedCareerDiscount != TradeDiscountPolicy.careerReduction(getVillagerData().level())
                     || preparedCureDiscount != getPersistentData().getInt(CURE_DISCOUNT_TAG).orElse(0)
                     || preparedHeroAmplifier != (hero == null ? -1 : hero.getAmplifier());
         }

@@ -5,7 +5,7 @@ import com.cosmocraft.trading_cells.feature.captures.domain.model.CapturedMobKin
 import com.cosmocraft.trading_cells.feature.ironfarm.adapters.output.IronFarmRegistrationAdapter;
 import com.cosmocraft.trading_cells.feature.ironfarm.application.port.input.IronFarmUseCase;
 import com.cosmocraft.trading_cells.feature.ironfarm.domain.model.IronFarmCycle;
-import com.cosmocraft.trading_cells.platform.neoforge.bootstrap.FeatureComposition;
+import com.cosmocraft.trading_cells.feature.ironfarm.adapters.bootstrap.IronfarmComposition;
 import com.cosmocraft.trading_cells.platform.neoforge.machine.OrderedOutputInserter;
 import com.cosmocraft.trading_cells.platform.neoforge.machine.PortableMachineBlockEntity;
 import com.cosmocraft.trading_cells.platform.neoforge.machine.MachineInventoryDiagnostics;
@@ -57,7 +57,7 @@ public final class IronFarmBlockEntity extends PortableMachineBlockEntity implem
     private static final Identifier NITWIT_PROFESSION = Identifier.withDefaultNamespace("nitwit");
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(CONTAINER_SIZE, ItemStack.EMPTY);
-    private final IronFarmUseCase ironFarmService = FeatureComposition.ironFarm();
+    private final IronFarmUseCase ironFarmService = IronfarmComposition.ironFarm();
     private final MachineActivityController activity = new MachineActivityController();
     private int cycleTicks;
     private boolean flowersEnabled = true;
@@ -305,7 +305,7 @@ public final class IronFarmBlockEntity extends PortableMachineBlockEntity implem
 
     @Override
     public int @NonNull [] getSlotsForFace(@NonNull Direction direction) {
-        return direction == Direction.DOWN ? OUTPUT_SLOTS : VILLAGER_SLOTS;
+        return (direction == Direction.DOWN ? OUTPUT_SLOTS : VILLAGER_SLOTS).clone();
     }
 
     @Override

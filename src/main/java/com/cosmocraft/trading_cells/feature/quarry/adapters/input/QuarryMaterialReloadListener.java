@@ -141,8 +141,8 @@ final class QuarryMaterialReloadListener extends SimpleJsonResourceReloadListene
 
     private static QuarryKind parseKind(String value) {
         return switch (value.toLowerCase(Locale.ROOT)) {
-            case "overworld", "villager", "quarry" -> QuarryKind.VILLAGER;
-            case "nether", "piglin", "piglin_quarry" -> QuarryKind.PIGLIN;
+            case "overworld", "villager", "quarry" -> QuarryKind.OVERWORLD;
+            case "nether", "piglin" -> QuarryKind.NETHER;
             default -> throw new JsonParseException("Unknown quarry kind: " + value);
         };
     }

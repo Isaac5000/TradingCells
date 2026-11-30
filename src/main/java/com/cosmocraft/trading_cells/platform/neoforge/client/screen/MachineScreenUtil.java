@@ -8,7 +8,7 @@ public final class MachineScreenUtil {
     }
 
     public static String remainingTime(int progressTicks, int maxTicks) {
-        int remainingTicks = Math.max(0, maxTicks - progressTicks);
+        int remainingTicks = Math.max(0, Math.max(0, maxTicks) - Math.max(0, progressTicks));
         return formatDuration(remainingTicks);
     }
 
@@ -21,6 +21,14 @@ public final class MachineScreenUtil {
 
     public static int durationSeconds(int ticks) {
         return Math.ceilDiv(Math.max(0, ticks), 20);
+    }
+
+    /** Floor-scaled progress in [0, extent], including invalid or extreme inputs. */
+    public static int scaledProgress(int value, int capacity, int extent) {
+        if (capacity <= 0 || extent <= 0) {
+            return 0;
+        }
+        return (int) ((long) Math.clamp(value, 0, capacity) * extent / capacity);
     }
 
     public static void drawCenteredCountdown(

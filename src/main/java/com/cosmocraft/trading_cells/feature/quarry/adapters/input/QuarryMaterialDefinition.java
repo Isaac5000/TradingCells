@@ -2,6 +2,7 @@ package com.cosmocraft.trading_cells.feature.quarry.adapters.input;
 
 import com.cosmocraft.trading_cells.feature.quarry.domain.model.QuarryKind;
 import com.cosmocraft.trading_cells.feature.quarry.domain.model.QuarryUpgradeTier;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -27,6 +28,11 @@ public record QuarryMaterialDefinition(
         String sourceMod,
         Pool pool
 ) {
+    static final double WOOD_SPEED = 2.0D;
+    static final double STONE_SPEED = 4.0D;
+    static final double IRON_SPEED = 6.0D;
+    static final double DIAMOND_SPEED = 8.0D;
+
     public static final int TIER_COUNT = QuarryUpgradeTier.values().length;
 
     public QuarryMaterialDefinition {
@@ -48,6 +54,14 @@ public record QuarryMaterialDefinition(
             throw new IllegalArgumentException("Invalid quarry output range");
         }
         weights = List.copyOf(weights);
+    }
+
+    static List<Integer> weightsFrom(QuarryUpgradeTier tier, int weight) {
+        List<Integer> result = new ArrayList<>(QuarryMaterialDefinition.TIER_COUNT);
+        for (QuarryUpgradeTier candidate : QuarryUpgradeTier.values()) {
+            result.add(candidate.unlocks(tier) ? weight : 0);
+        }
+        return List.copyOf(result);
     }
 
     public int weight(QuarryUpgradeTier tier) {

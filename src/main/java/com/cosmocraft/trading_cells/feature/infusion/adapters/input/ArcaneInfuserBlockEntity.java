@@ -7,10 +7,8 @@ import com.cosmocraft.trading_cells.feature.infusion.application.port.input.Arca
 import com.cosmocraft.trading_cells.feature.infusion.domain.model.ArcaneInfusionAttempt;
 import com.cosmocraft.trading_cells.feature.infusion.domain.model.ArcaneInfusionDecision;
 import com.cosmocraft.trading_cells.feature.infusion.domain.model.ArcaneInfusionTransferAction;
-import com.cosmocraft.trading_cells.platform.neoforge.bootstrap.FeatureComposition;
-import com.cosmocraft.trading_cells.platform.neoforge.experience.PlayerExperienceTransfer;
+import com.cosmocraft.trading_cells.feature.infusion.adapters.bootstrap.InfusionComposition;
 import com.cosmocraft.trading_cells.platform.neoforge.fluid.ExperienceFluidHandler;
-import com.cosmocraft.trading_cells.platform.neoforge.fluid.ExperienceFluidHandlers;
 import com.cosmocraft.trading_cells.platform.neoforge.machine.PortableMachineBlockEntity;
 import com.cosmocraft.trading_cells.shared.machines.domain.model.MachineDiagnosticSnapshot;
 import com.cosmocraft.trading_cells.shared.machines.domain.model.MachineDiagnosticStatus;
@@ -84,7 +82,7 @@ public final class ArcaneInfuserBlockEntity extends PortableMachineBlockEntity
     };
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(CONTAINER_SIZE, ItemStack.EMPTY);
-    private final ArcaneInfusionUseCase service = FeatureComposition.arcaneInfusion();
+    private final ArcaneInfusionUseCase service = InfusionComposition.arcaneInfusion();
     private final RecipeManager.CachedCheck<ArcaneInfusionInput, ArcaneInfusionRecipe> recipeCheck =
             RecipeManager.createCheck(ArcaneInfuserRegistrationAdapter.RECIPE_TYPE.get());
     private final MachineExperienceAccount experience = new MachineExperienceAccount(this::experienceChanged);
@@ -379,7 +377,7 @@ public final class ArcaneInfuserBlockEntity extends PortableMachineBlockEntity
 
     @Override
     public int @NonNull [] getSlotsForFace(@NonNull Direction direction) {
-        return direction == Direction.DOWN ? OUTPUTS : INPUTS;
+        return (direction == Direction.DOWN ? OUTPUTS : INPUTS).clone();
     }
 
     @Override

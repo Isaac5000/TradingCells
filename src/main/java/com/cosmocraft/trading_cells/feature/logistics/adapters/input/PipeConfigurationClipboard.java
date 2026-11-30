@@ -1,12 +1,18 @@
 package com.cosmocraft.trading_cells.feature.logistics.adapters.input;
 
+import com.cosmocraft.trading_cells.feature.logistics.adapters.api.LogisticsFailureDiagnostics;
 import com.cosmocraft.trading_cells.feature.logistics.domain.model.LogisticsResourceType;
 import com.cosmocraft.trading_cells.feature.logistics.domain.model.PipeFilterRule;
 import com.cosmocraft.trading_cells.feature.logistics.domain.model.PipeResourceProfile;
+import com.cosmocraft.trading_cells.feature.logistics.domain.model.PipeRoutingMode;
+import com.cosmocraft.trading_cells.feature.logistics.domain.model.PipeRuleTarget;
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -56,81 +62,125 @@ public final class PipeConfigurationClipboard {
 
     public static PipeFaceConfiguration paste(String text, PipeFaceConfiguration current) {
         PipeFaceConfiguration result = current.copy();
-        if (text == null || text.length() > 262144) { return result; }
-        JsonObject root;
-        try {
-            root = JsonParser.parseString(text).getAsJsonObject();
-            if (root.get("schema_version").getAsInt() != 1) { return result; }
-        } catch (RuntimeException ignored) { return result; }
-        try { result.setPriority(Integer.parseInt(root.get("priority").getAsString())); }
-        catch (RuntimeException ignored) { }
+        JsonObject root = parseRoot(text);
+        if (root == null) { return result; }
+        Integer priority = integerField(root, "priority");
+        if (priority != null) { result.setPriority(priority); }
         for (LogisticsResourceType type : LogisticsResourceType.values()) {
-            if (!root.has(type.serializedName()) || !root.get(type.serializedName()).isJsonObject()) { continue; }
-            JsonObject data = root.getAsJsonObject(type.serializedName());
-            var previous = result.profile(type);
-            boolean enabled = previous.enabled();
-            String channel = previous.channel();
-            var mode = previous.filterMode();
-            var routing = previous.routingMode();
-            if (data.has("enabled") && data.get("enabled").isJsonPrimitive()
-                    && data.get("enabled").getAsJsonPrimitive().isBoolean()) { enabled = data.get("enabled").getAsBoolean(); }
-            try {
-                String value = data.get("channel").getAsString();
-                if (value.length() <= PipeFilterRule.MAX_CHANNEL_LENGTH) { channel = value; }
-            } catch (RuntimeException ignored) { }
-            try { mode = PipeResourceProfile.FilterMode.valueOf(data.get("mode").getAsString()); }
-            catch (RuntimeException ignored) { }
-            try { routing = com.cosmocraft.trading_cells.feature.logistics.domain.model.PipeRoutingMode.valueOf(data.get("routing").getAsString()); }
-            catch (RuntimeException ignored) { }
-            var rules = new ArrayList<>(previous.filters());
-            if (data.has("rules") && data.get("rules").isJsonArray()) {
-                rules.clear();
-                for (var value : data.getAsJsonArray("rules")) {
-                    if (rules.size() >= PipeResourceProfile.MAX_FILTERS) { break; }
-                    try {
-                        JsonObject entry = value.getAsJsonObject();
-                        var action = enumField(entry, "action", PipeFilterRule.Action.ALLOW);
-                        var match = enumField(entry, "component_match", PipeFilterRule.ComponentMatch.IGNORE);
-                        String components = stringField(entry, "components", 2048);
-                        if (!components.isEmpty()) {
-                            try { net.minecraft.nbt.TagParser.parseCompoundFully(components); }
-                            catch (com.mojang.brigadier.exceptions.CommandSyntaxException ignored) { components = ""; match = PipeFilterRule.ComponentMatch.IGNORE; }
-                        }
-                        var rule = new PipeFilterRule(action,
-                                PipeFilterRule.MatchKind.valueOf(entry.get("kind").getAsString()),
-                                stringField(entry, "id", PipeFilterRule.MAX_KEY_LENGTH), match, components,
-                                stringField(entry, "channel", PipeFilterRule.MAX_CHANNEL_LENGTH),
-                                entry.has("inverted") && entry.get("inverted").isJsonPrimitive()
-                                        && entry.get("inverted").getAsJsonPrimitive().isBoolean() && entry.get("inverted").getAsBoolean(),
-                                targetField(entry));
-                        if (known(type, rule)) { rules.add(rule); }
-                    } catch (RuntimeException ignored) { }
-                }
-            }
-            result.setProfile(type, new PipeResourceProfile(enabled, channel, rules, mode, routing));
+            JsonElement value = root.get(type.serializedName());
+            if (value == null || !value.isJsonObject()) { continue; }
+            result.setProfile(type, readProfile(type, value.getAsJsonObject(), result.profile(type)));
         }
         return result;
     }
 
-    private static String stringField(JsonObject object, String key, int maximum) {
-        try { String text = object.get(key).getAsString(); return text.length() <= maximum ? text : ""; }
-        catch (RuntimeException ignored) { return ""; }
-    }
-
-    private static <T extends Enum<T>> T enumField(JsonObject object, String key, T fallback) {
-        try { return Enum.valueOf(fallback.getDeclaringClass(), object.get(key).getAsString()); }
-        catch (RuntimeException ignored) { return fallback; }
-    }
-
-    private static com.cosmocraft.trading_cells.feature.logistics.domain.model.PipeRuleTarget targetField(JsonObject entry) {
+    private static JsonObject parseRoot(String text) {
+        if (text == null || text.length() > 262144) { return null; }
         try {
-            JsonObject target = entry.getAsJsonObject("target");
-            String dimension = target.get("dimension").getAsString();
-            if (Identifier.tryParse(dimension) == null) { return null; }
-            return new com.cosmocraft.trading_cells.feature.logistics.domain.model.PipeRuleTarget(dimension,
-                    Integer.parseInt(target.get("x").getAsString()), Integer.parseInt(target.get("y").getAsString()),
-                    Integer.parseInt(target.get("z").getAsString()));
-        } catch (RuntimeException ignored) { return null; }
+            JsonElement parsed = JsonParser.parseString(text);
+            if (!parsed.isJsonObject()) { return null; }
+            JsonObject root = parsed.getAsJsonObject();
+            JsonElement schema = root.get("schema_version");
+            return schema != null && schema.getAsInt() == 1 ? root : null;
+        } catch (JsonParseException | IllegalStateException | UnsupportedOperationException | NumberFormatException ignored) {
+            return null;
+        }
+    }
+
+    private static PipeResourceProfile readProfile(LogisticsResourceType type, JsonObject data, PipeResourceProfile previous) {
+        boolean enabled = booleanField(data, "enabled", previous.enabled());
+        String channel = rawString(data, "channel");
+        if (channel == null || channel.length() > PipeFilterRule.MAX_CHANNEL_LENGTH) { channel = previous.channel(); }
+        var mode = enumField(data, "mode", PipeResourceProfile.FilterMode.class, previous.filterMode());
+        var routing = enumField(data, "routing", PipeRoutingMode.class, previous.routingMode());
+        JsonElement rules = data.get("rules");
+        return new PipeResourceProfile(enabled, channel,
+                rules != null && rules.isJsonArray() ? readRules(type, rules.getAsJsonArray()) : previous.filters(),
+                mode, routing);
+    }
+
+    private static List<PipeFilterRule> readRules(LogisticsResourceType type, JsonArray data) {
+        var rules = new ArrayList<PipeFilterRule>();
+        for (JsonElement value : data) {
+            if (rules.size() >= PipeResourceProfile.MAX_FILTERS) { break; }
+            if (!value.isJsonObject()) { continue; }
+            PipeFilterRule rule = readRule(value.getAsJsonObject());
+            if (rule == null) { continue; }
+            try {
+                if (known(type, rule)) { rules.add(rule); }
+            } catch (RuntimeException failure) {
+                // An unavailable external registry/adapter must not discard the rest of the clipboard.
+                LogisticsFailureDiagnostics.report(PipeConfigurationClipboard.class,
+                        LogisticsFailureDiagnostics.Operation.CLIPBOARD_REGISTRY, failure);
+            }
+        }
+        return rules;
+    }
+
+    private static PipeFilterRule readRule(JsonObject entry) {
+        var kind = enumField(entry, "kind", PipeFilterRule.MatchKind.class, null);
+        if (kind == null) { return null; }
+        var action = enumField(entry, "action", PipeFilterRule.Action.class, PipeFilterRule.Action.ALLOW);
+        var match = enumField(entry, "component_match", PipeFilterRule.ComponentMatch.class, PipeFilterRule.ComponentMatch.IGNORE);
+        String components = stringField(entry, "components", 2048);
+        if (!components.isEmpty()) {
+            try { net.minecraft.nbt.TagParser.parseCompoundFully(components); }
+            catch (com.mojang.brigadier.exceptions.CommandSyntaxException ignored) {
+                components = "";
+                match = PipeFilterRule.ComponentMatch.IGNORE;
+            }
+        }
+        return new PipeFilterRule(action, kind,
+                stringField(entry, "id", PipeFilterRule.MAX_KEY_LENGTH), match, components,
+                stringField(entry, "channel", PipeFilterRule.MAX_CHANNEL_LENGTH),
+                booleanField(entry, "inverted", false), targetField(entry));
+    }
+
+    private static String rawString(JsonObject object, String key) {
+        JsonElement value = object.get(key);
+        if (value == null || value.isJsonNull()) { return null; }
+        try { return value.getAsString(); }
+        catch (IllegalStateException | UnsupportedOperationException ignored) { return null; }
+    }
+
+    private static String stringField(JsonObject object, String key, int maximum) {
+        String text = rawString(object, key);
+        return text != null && text.length() <= maximum ? text : "";
+    }
+
+    private static Integer integerField(JsonObject object, String key) {
+        String value = rawString(object, key);
+        if (value == null) { return null; }
+        try { return Integer.parseInt(value); }
+        catch (NumberFormatException ignored) { return null; }
+    }
+
+    private static boolean booleanField(JsonObject object, String key, boolean fallback) {
+        JsonElement value = object.get(key);
+        return value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isBoolean()
+                ? value.getAsBoolean() : fallback;
+    }
+
+    private static <T extends Enum<T>> T enumField(JsonObject object, String key, Class<T> type, T fallback) {
+        String value = rawString(object, key);
+        if (value == null) { return fallback; }
+        try { return Enum.valueOf(type, value); }
+        catch (IllegalArgumentException ignored) { return fallback; }
+    }
+
+    private static PipeRuleTarget targetField(JsonObject entry) {
+        JsonElement value = entry.get("target");
+        if (value == null || !value.isJsonObject()) { return null; }
+        JsonObject target = value.getAsJsonObject();
+        String dimension = rawString(target, "dimension");
+        Integer x = integerField(target, "x");
+        Integer y = integerField(target, "y");
+        Integer z = integerField(target, "z");
+        if (dimension == null || Identifier.tryParse(dimension) == null || x == null || y == null || z == null) {
+            return null;
+        }
+        try { return new PipeRuleTarget(dimension, x, y, z); }
+        catch (IllegalArgumentException ignored) { return null; }
     }
 
     public static boolean known(LogisticsResourceType type, PipeFilterRule rule) {

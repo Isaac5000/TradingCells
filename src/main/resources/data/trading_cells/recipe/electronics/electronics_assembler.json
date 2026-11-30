@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "IRI",
+    "CMC",
+    "ILI"
+  ],
+  "key": {
+    "I": "trading_cells:iron_plate",
+    "R": "minecraft:redstone",
+    "C": "trading_cells:copper_plate",
+    "M": "trading_cells:logic_microchip",
+    "L": "minecraft:dispenser"
+  },
+  "result": {
+    "id": "trading_cells:electronics_assembler",
+    "count": 1
+  },
+  "show_notification": false
+}

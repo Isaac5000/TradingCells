@@ -10,7 +10,7 @@ import com.cosmocraft.trading_cells.feature.infusion.adapters.output.client.Arca
 import com.cosmocraft.trading_cells.feature.quarry.adapters.input.QuarryBlockEntity;
 import com.cosmocraft.trading_cells.feature.trader.adapters.input.NetheritePiglinBarteringCellBlockEntity;
 import com.cosmocraft.trading_cells.feature.trader.adapters.input.NetheritePiglinBarteringCellMenu;
-import com.cosmocraft.trading_cells.platform.neoforge.bootstrap.FeatureComposition;
+import com.cosmocraft.trading_cells.feature.ironfarm.adapters.bootstrap.IronfarmComposition;
 import com.cosmocraft.trading_cells.platform.neoforge.client.screen.MachineScreenLayout;
 import com.cosmocraft.trading_cells.platform.neoforge.client.screen.MachineGuiSkin;
 import com.cosmocraft.trading_cells.platform.neoforge.client.screen.MachineScreenTheme;
@@ -367,7 +367,7 @@ final class TradingCellsReiMachineDisplay {
             Rectangle bounds
     ) {
         int villagers = display.getInputEntries().size();
-        int multiplier = FeatureComposition.ironFarm().cycle().multiplier(villagers);
+        int multiplier = IronfarmComposition.ironFarm().cycle().multiplier(villagers);
         var font = Minecraft.getInstance().font;
         int x = screenX(bounds) + MachineScreenLayout.machineX(88);
         int y = screenY(bounds) + 98;
@@ -644,9 +644,12 @@ final class TradingCellsReiMachineDisplay {
     ) {
         addInput(widgets, bounds, QUARRY_WORKER_X, QUARRY_INPUT_Y, input(display, 0));
         addInput(widgets, bounds, QUARRY_PICKAXE_X, QUARRY_INPUT_Y, input(display, 1));
+        // Keep the original speed-upgrade preview (including its full tooltip).
         addSpeedUpgrades(widgets, bounds, SPEED_INPUT_X, QUARRY_INPUT_Y);
         if (display.getInputEntries().size() > 2 && !input(display, 2).isEmpty()) {
-            addInput(widgets, bounds, QUARRY_UPGRADE_X, QUARRY_INPUT_Y, input(display, 2));
+            // Match the speed slot: cycle the eligible upgrade icons and show
+            // the vanilla name of only the currently visible item on hover.
+            addPreview(widgets, bounds, QUARRY_UPGRADE_X, QUARRY_INPUT_Y, input(display, 2));
         }
         if (!display.getOutputEntries().isEmpty()) {
             addOutput(

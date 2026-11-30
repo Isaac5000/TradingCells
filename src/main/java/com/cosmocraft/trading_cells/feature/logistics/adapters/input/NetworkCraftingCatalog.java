@@ -1,5 +1,6 @@
 package com.cosmocraft.trading_cells.feature.logistics.adapters.input;
 
+import com.cosmocraft.trading_cells.feature.logistics.adapters.api.LogisticsFailureDiagnostics;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -42,18 +43,30 @@ public final class NetworkCraftingCatalog {
                     }
                     ItemStack output = display.result().resolveForFirstStack(context);
                     if (!output.isEmpty()) {
-                        entries.add(new Entry(holder.id().identifier(), output.copy(), ingredients, width));
+                        entries.add(new Entry(holder.id().identifier(), output, ingredients, width));
                     }
                     break;
                 }
-            } catch (RuntimeException ignored) {
+            } catch (RuntimeException failure) {
                 // A malformed optional recipe display does not disable the catalog.
+                LogisticsFailureDiagnostics.report(holder.value().getClass(),
+                        LogisticsFailureDiagnostics.Operation.RECIPE_DISPLAY, failure);
             }
         }
         return List.copyOf(entries);
     }
 
     public record Entry(Identifier id, ItemStack result, List<SlotDisplay> ingredients, int width) {
+        public Entry {
+            result = result.copy();
+            ingredients = List.copyOf(ingredients);
+        }
+
+        @Override
+        public ItemStack result() {
+            return result.copy();
+        }
+
         public List<ItemStack> grid(ServerLevel level, List<ItemStack> available) {
             var context = SlotDisplayContext.fromLevel(level);
             List<ItemStack> grid = new ArrayList<>(Collections.nCopies(9, ItemStack.EMPTY));
